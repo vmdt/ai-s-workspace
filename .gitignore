@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Personal Claude Code config
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Agent scratch files and worktrees
+.claude/worktrees/
+.worktrees/
+.superpowers/
+.playwright-mcp/
+
+# OS
+.DS_Store
