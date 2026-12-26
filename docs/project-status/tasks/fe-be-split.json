@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "id": "fe-be-split",
+  "title": "Split into a Next.js frontend and a Python backend",
+  "kind": "chore",
+  "status": "done",
+  "summary": "fe/ (port 3000) and be/ (port 8000) run separately. On branch refactor/fe-be-split, not merged.",
+  "owner": "",
+  "artifacts": [
+    {
+      "kind": "spec",
+      "path": "docs/specs/2026-12-26-fe-be-split.md"
+    },
+    {
+      "kind": "plan",
+      "path": "docs/plans/2026-12-26-fe-be-split.md"
+    }
+  ],
+  "verification": [
+    {
+      "command": "make check",
+      "result": "passed",
+      "summary": "Exit 0 on 59ccac5: 238 backend, 57 unit and 25 browser tests, 0 failed or skipped",
+      "at": "2026-12-26T06:10:20.847003Z"
+    }
+  ],
+  "blockedReason": "",
+  "completionNote": "All plan tasks complete. The final review had no critical finding and its two important ones are fixed in 59ccac5.",
+  "createdAt": "2026-12-26T06:10:20.847003Z",
+  "updatedAt": "2026-12-26T06:10:20.847003Z",
+  "history": [
+    {
+      "at": "2026-12-26T06:10:20.847003Z",
+      "source": "project-status",
+      "note": "Recorded after the fact when tracking was set up",
+      "from": null,
+      "to": "done",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "make check",
+          "result": "passed",
+          "summary": "Exit 0 on 59ccac5: 238 backend, 57 unit and 25 browser tests, 0 failed or skipped",
+          "at": "2026-12-26T06:10:20.847003Z"
+        }
+      ],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-26-fe-be-split.md"
+        },
+        {
+          "kind": "plan",
+          "path": "docs/plans/2026-12-26-fe-be-split.md"
+        }
+      ]
+    }
+  ],
+  "requiredChecks": [
+    "make check"
+  ]
+}

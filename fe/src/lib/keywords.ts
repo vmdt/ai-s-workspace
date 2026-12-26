@@ -1,0 +1,35 @@
+import { createServerApi, unexpectedAnswer } from "@/lib/api/server";
+import type { components } from "@/lib/api/schema";
+
+export type Keyword = { id: string; text: string; createdAt: Date };
+
+function toKeyword({
+  id,
+  text,
+  created_at,
+}: components["schemas"]["KeywordResponse"]): Keyword {
+  return { id, text, createdAt: new Date(created_at) };
+}
+
+/** The signed-in user's keywords: the backend reads the user from the session. */
+export async function listKeywords(): Promise<Keyword[]> {
+  const api = await createServerApi();
+  const { data, response } = await api.GET("/api/keywords");
+  if (response.status !== 200 || !data) {
+    throw unexpectedAnswer("GET /api/keywords", response);
+  }
+  return data.items.map(toKeyword);
+}
+
+/** Returns null alike for a missing, malformed or someone else's ID. */
+export async function getKeyword(id: string): Promise<Keyword | null> {
+  const api = await createServerApi();
+  const { data, response } = await api.GET("/api/keywords/{keyword_id}", {
+    params: { path: { keyword_id: id } },
+  });
+  if (response.status === 404) return null;
+  if (response.status !== 200 || !data) {
+    throw unexpectedAnswer("GET /api/keywords/{keyword_id}", response);
+  }
+  return toKeyword(data);
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "revision": 4,
+  "id": "project-status-skill",
+  "title": "Project status tracking skill",
+  "kind": "skill",
+  "status": "implemented",
+  "summary": "Skill, hooks and rules are in place; testing stopped by the user after one round. Next: the user's review and make check. Not committed.",
+  "owner": "",
+  "artifacts": [
+    {
+      "kind": "implementation",
+      "path": ".claude/skills/project-status/SKILL.md"
+    }
+  ],
+  "verification": [
+    {
+      "command": "python3 -B -m unittest discover -s .claude/skills/project-status/scripts",
+      "result": "passed",
+      "summary": "21 tests",
+      "at": "2026-12-26T06:15:07.760150Z"
+    }
+  ],
+  "blockedReason": "",
+  "completionNote": "",
+  "createdAt": "2026-12-26T06:10:21.216410Z",
+  "updatedAt": "2026-12-26T06:15:07.760150Z",
+  "history": [
+    {
+      "at": "2026-12-26T06:10:21.216410Z",
+      "source": "skill-creator",
+      "note": "Setup started",
+      "from": null,
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "implementation",
+          "path": ".claude/skills/project-status/SKILL.md"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-26T06:15:07.760150Z",
+      "source": "skill-creator",
+      "note": "Setup written",
+      "from": "implementing",
+      "to": "implemented",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "python3 -B -m unittest discover -s .claude/skills/project-status/scripts",
+          "result": "passed",
+          "summary": "21 tests",
+          "at": "2026-12-26T06:15:07.760150Z"
+        }
+      ],
+      "artifacts": []
+    }
+  ]
+}

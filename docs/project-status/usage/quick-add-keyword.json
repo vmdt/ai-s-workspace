@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "quick-add-keyword",
+  "runs": [
+    {
+      "session": "43b1f8ff-ce2a-46ad-9d12-6841c8f46800",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-26T06:18:32.519Z",
+      "endedAt": "2026-12-26T07:05:53.733Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 19,
+          "input": 56,
+          "cacheWrite": 125881,
+          "cacheRead": 2036391,
+          "output": 17161
+        }
+      }
+    },
+    {
+      "session": "43b1f8ff-ce2a-46ad-9d12-6841c8f46800",
+      "agent": "ad0763ea0cfc4d14b",
+      "step": "explore",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map current keyword code",
+      "startedAt": "2026-12-26T06:19:14.031Z",
+      "endedAt": "2026-12-26T06:21:46.337Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 19,
+          "input": 38,
+          "cacheWrite": 132364,
+          "cacheRead": 1546983,
+          "output": 34806
+        }
+      }
+    }
+  ]
+}

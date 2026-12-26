@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project status</title>
+  <style>
+    :root { color-scheme: light; font-family: 'Segoe UI', Calibri, sans-serif; color: #16324a; background: #edf2f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #123d58; color: white; padding: 28px 32px 24px; }
+    .heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    h1 { font-size: clamp(26px, 3vw, 38px); font-weight: 600; margin: 0 0 8px; letter-spacing: -.7px; }
+    #project { margin: 0; font-size: 17px; }
+    #meta { font-size: 13px; margin: 18px 0 0; color: #d2e4ef; }
+    main { padding: 20px 24px 32px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+    .search { flex: 1 1 250px; max-width: 420px; }
+    input, select, button { font: inherit; border: 1px solid #8599a8; border-radius: 5px; padding: 9px 12px; min-height: 42px; background: white; color: #16324a; }
+    input[type=file] { max-width: 290px; padding: 6px; font-size: 13px; }
+    button { cursor: pointer; font-weight: 600; }
+    button:disabled { cursor: default; opacity: .55; }
+    :focus-visible { outline: 3px solid #d49916; outline-offset: 3px; }
+    #notice, #error { margin: 16px 0; font-size: 14px; }
+    #error { background: #fff0f0; border-left: 4px solid #b83939; padding: 12px; color: #822727; }
+    [hidden] { display: none !important; }
+    .board-wrap { overflow-x: auto; padding-bottom: 16px; }
+    #board { display: grid; grid-template-columns: repeat(7, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+    .column { min-height: 310px; border-top: 4px solid var(--stage); background: #e1e9f0; border-radius: 5px; padding: 12px; }
+    .column h2 { font-size: 15px; margin: 0 0 16px; display: flex; justify-content: space-between; gap: 10px; }
+    .count { font-weight: 400; }
+    article { padding: 16px; margin-bottom: 12px; border: 1px solid #c3d0da; border-radius: 5px; background: white; overflow-wrap: anywhere; }
+    article h3 { font-size: 17px; line-height: 1.4; margin: 8px 0; font-weight: 600; }
+    article p { font-size: 14px; line-height: 1.5; margin: 8px 0; }
+    .item-id, .muted { font-size: 12px; color: #526777; }
+    .blocker { border-left: 3px solid #b83939; padding-left: 9px; color: #822727; }
+    details { border-top: 1px solid #dbe3e9; margin-top: 14px; padding-top: 10px; }
+    summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+    .detail-error { color: #822727; }
+    ul { padding-left: 18px; font-size: 13px; line-height: 1.6; }
+    li { margin-top: 7px; }
+    .tokens { display: block; width: 100%; margin-top: 10px; min-height: 34px; padding: 6px 9px; font-size: 13px; text-align: left; font-variant-numeric: tabular-nums; }
+    dialog { width: min(1080px, 94vw); max-height: 88vh; overflow: auto; border: 1px solid #8599a8; border-radius: 5px; padding: 22px 24px; color: #16324a; }
+    dialog::backdrop { background: rgb(18 61 88 / .45); }
+    dialog h2 { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+    dialog h3 { font-size: 15px; margin: 22px 0 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #dbe3e9; vertical-align: top; }
+    th { white-space: nowrap; }
+    .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    dialog form { margin-top: 18px; text-align: right; }
+    a { color: #135c96; text-underline-offset: 3px; }
+    .empty { color: #526777; font-size: 13px; }
+    footer { font-size: 12px; color: #526777; margin-top: 12px; }
+    @media (max-width: 600px) {
+      header { padding: 22px 16px; } main { padding: 16px; }
+      .heading { align-items: start; flex-direction: column; }
+      #board { grid-template-columns: repeat(7, minmax(270px, 82vw)); }
+      .toolbar label, .toolbar button { width: 100%; max-width: none; }
+      input[type=file] { max-width: 100%; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="heading">
+      <div><h1 data-t="title"></h1><p id="project"></p></div>
+      <label><span data-t="language"></span><select id="language"><option value="en">English</option><option value="vi" selected>Tiếng Việt</option></select></label>
+    </div>
+    <p id="meta" aria-live="polite"></p>
+  </header>
+  <main>
+    <div class="toolbar">
+      <label class="search"><span data-t="search"></span><input id="search" type="search"></label>
+      <label><span data-t="open"></span><input id="file" type="file" webkitdirectory directory multiple></label>
+      <button id="refresh" type="button" data-t="refresh"></button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <p id="notice" role="status"></p>
+    <div class="board-wrap" tabindex="0" id="scroll-region" role="region"><div id="board"></div></div>
+    <footer data-t="footer"></footer>
+    <dialog id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title"></h2>
+      <p class="muted" data-t="usageNote"></p>
+      <div id="usage-body"></div>
+      <form method="dialog"><button data-t="close"></button></form>
+    </dialog>
+  </main>
+  <script>
+    'use strict';
+    const words = {
+      en: {
+        title: 'Project status', language: 'Language', search: 'Search work, owner or ID', open: 'Open project-status folder',
+        refresh: 'Reload status.json', footer: 'Read-only board. Status changes are saved by the project-status skill.',
+        spec: 'Spec', plan: 'Plan', implementing: 'Implementing', implemented: 'Implemented', done: 'Done', blocked: 'Blocked', cancelled: 'Cancelled',
+        feature: 'Feature', bug: 'Bug', skill: 'Skill', chore: 'Chore', implementation: 'Implementation', verification: 'Verification',
+        passed: 'Passed', failed: 'Failed', 'not-run': 'Not run', detail: 'Load task details', detailLoading: 'Loading task details…',
+        detailError: 'Could not load this task detail. Open the project-status folder or serve the repository on localhost.',
+        unassigned: 'Unassigned', empty: 'No items in this stage',
+        noItems: 'No tracking items yet. Create an item with the project-status skill.',
+        noMatch: 'No matching items. Clear or change your search.', showing: 'Showing', of: 'of', items: 'items',
+        local: 'Choose the docs/project-status folder to load the board. Reselect it after updates.',
+        snapshot: 'Folder snapshot. Reselect after updates.', server: 'Server data', adjacent: 'Adjacent status.json', updated: 'Updated', revision: 'Revision',
+        invalid: 'Could not load tracking data. Check the version 3 JSON structure and try again. The previous board is retained.',
+        fetchError: 'Could not fetch status.json. Serve the repository on localhost or choose the project-status folder above. The previous board is retained.',
+        tokens: 'tokens', agents: 'agent runs', usage: 'Token usage', close: 'Close', byRun: 'By run', byAgentType: 'By agent type', byModel: 'By model', byStep: 'By step',
+        agent: 'Agent', step: 'Step', label: 'Label', model: 'Model', started: 'Started', requests: 'Requests', fresh: 'New input', cacheRead: 'Cache read', output: 'Output', total: 'Total', main: 'Main session',
+        usageNote: 'New input is uncached input plus cache writes. Total adds cache reads and output. Calls Claude Code makes internally, such as compaction, are not included.',
+        usageError: 'Could not load token usage for this task.', usageLoading: 'Loading token usage…',
+        region: 'Project Kanban board; scroll horizontally to see all stages', loading: 'Loading tracking data…',
+      },
+      vi: {
+        title: 'Tiến độ dự án', language: 'Ngôn ngữ', search: 'Tìm công việc, người phụ trách hoặc mã', open: 'Mở thư mục project-status',
+        refresh: 'Tải lại status.json', footer: 'Bảng chỉ đọc. Thay đổi trạng thái được lưu bằng skill project-status.',
+        spec: 'Đặc tả', plan: 'Kế hoạch', implementing: 'Đang triển khai', implemented: 'Đã triển khai', done: 'Hoàn tất', blocked: 'Bị chặn', cancelled: 'Đã hủy',
+        feature: 'Tính năng', bug: 'Lỗi', skill: 'Skill', chore: 'Công việc khác', implementation: 'Triển khai', verification: 'Kiểm chứng',
+        passed: 'Đạt', failed: 'Không đạt', 'not-run': 'Chưa chạy', detail: 'Tải chi tiết công việc', detailLoading: 'Đang tải chi tiết…',
+        detailError: 'Không thể tải chi tiết. Hãy mở thư mục project-status hoặc chạy máy chủ localhost.',
+        unassigned: 'Chưa phân công', empty: 'Chưa có công việc ở giai đoạn này',
+        noItems: 'Chưa có công việc theo dõi. Tạo công việc bằng skill project-status.',
+        noMatch: 'Không có công việc phù hợp. Xóa hoặc thay đổi từ khóa.', showing: 'Hiển thị', of: 'trên', items: 'công việc',
+        local: 'Chọn thư mục docs/project-status để tải bảng. Chọn lại sau khi cập nhật.',
+        snapshot: 'Dữ liệu từ thư mục đã chọn. Chọn lại sau khi cập nhật.', server: 'Dữ liệu từ máy chủ', adjacent: 'status.json cùng thư mục', updated: 'Cập nhật', revision: 'Phiên bản',
+        invalid: 'Không thể tải dữ liệu. Kiểm tra cấu trúc JSON phiên bản 3 và thử lại. Bảng trước đó được giữ nguyên.',
+        fetchError: 'Không thể tải status.json. Chạy máy chủ localhost tại thư mục dự án hoặc chọn thư mục project-status ở trên. Bảng trước đó được giữ nguyên.',
+        tokens: 'token', agents: 'lượt agent', usage: 'Token đã dùng', close: 'Đóng', byRun: 'Theo lượt chạy', byAgentType: 'Theo loại agent', byModel: 'Theo model', byStep: 'Theo bước',
+        agent: 'Agent', step: 'Bước', label: 'Nhãn', model: 'Model', started: 'Bắt đầu', requests: 'Lượt gọi', fresh: 'Input mới', cacheRead: 'Đọc cache', output: 'Output', total: 'Tổng', main: 'Phiên chính',
+        usageNote: 'Input mới gồm input chưa cache và phần ghi cache. Tổng cộng thêm phần đọc cache và output. Không tính các lần Claude Code tự gọi nội bộ, như nén hội thoại.',
+        usageError: 'Không thể tải số token của công việc này.', usageLoading: 'Đang tải số token…',
+        region: 'Bảng Kanban dự án; cuộn ngang để xem tất cả giai đoạn', loading: 'Đang tải dữ liệu…',
+      },
+    };
+    const stages = ['spec', 'plan', 'implementing', 'implemented', 'done', 'blocked', 'cancelled'];
+    const colors = ['#607e96', '#3972a4', '#bb7b11', '#268486', '#39754f', '#b83939', '#777986'];
+    let language = 'vi', current = null, source = '', errorKey = '', request = 0, snapshot = null, usage = {};
+    const byId = id => document.getElementById(id);
+    const t = key => words[language][key] || key;
+    const element = (tag, value, className) => {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    };
+    const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+    const safePath = value => nonempty(value) && !/[\\:]/.test(value) && !value.startsWith('/') &&
+      value.split('/').every(part => part && part !== '.' && part !== '..');
+    function validate(data) {
+      if (!data || data.schemaVersion !== 3 || !nonempty(data.project) || !Number.isInteger(data.revision) || data.revision < 0 ||
+          !nonempty(data.updatedAt) || !Array.isArray(data.items)) throw new Error('Invalid index');
+      const ids = new Set();
+      for (const item of data.items) {
+        if (!item || !nonempty(item.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) || ids.has(item.id) ||
+            !nonempty(item.title) || !stages.includes(item.status) || !['feature', 'bug', 'skill', 'chore'].includes(item.kind) ||
+            !['summary', 'owner', 'updatedAt'].every(key => typeof item[key] === 'string')) throw new Error('Invalid index item');
+        ids.add(item.id);
+      }
+    }
+    function validateDetail(detail, item) {
+      if (!detail || detail.schemaVersion !== 1 || detail.id !== item.id || !Number.isInteger(detail.revision) ||
+          detail.revision > current.revision ||
+          detail.title !== item.title || detail.kind !== item.kind || detail.status !== item.status ||
+          detail.summary !== item.summary || detail.owner !== item.owner || detail.updatedAt !== item.updatedAt ||
+          !Array.isArray(detail.artifacts) || !Array.isArray(detail.verification) || !Array.isArray(detail.history) ||
+          !detail.history.length || detail.history.at(-1).to !== detail.status) throw new Error('Invalid task details');
+      for (const artifact of detail.artifacts) {
+        if (!artifact || !['spec', 'plan', 'implementation', 'verification'].includes(artifact.kind) || !safePath(artifact.path)) throw new Error('Invalid artifact');
+      }
+      for (const check of detail.verification) {
+        if (!check || !nonempty(check.command) || !nonempty(check.summary) || !nonempty(check.at) ||
+            !['passed', 'failed', 'not-run'].includes(check.result)) throw new Error('Invalid verification');
+      }
+      for (const event of detail.history) {
+        if (!event || !stages.includes(event.to) || !['at', 'source', 'note'].every(key => nonempty(event[key]))) throw new Error('Invalid history');
+      }
+      if (detail.status === 'blocked' && !nonempty(detail.blockedReason)) throw new Error('Missing blocker');
+      if (detail.status === 'done') {
+        const latest = new Map(detail.verification.map(check => [check.command, check.result]));
+        if (!nonempty(detail.completionNote) || !Array.isArray(detail.requiredChecks) || !latest.size || !detail.requiredChecks.every(command => latest.get(command) === 'passed') ||
+            [...latest.values()].some(result => result !== 'passed')) throw new Error('Unverified completion');
+      }
+    }
+    async function readData(path, files = snapshot) {
+      if (files) {
+        const file = files.get(path);
+        if (!file) throw new Error('File missing');
+        return JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      }
+      const response = await fetch('./' + path, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Request failed');
+      return response.json();
+    }
+    // Usage is optional: a project that has none yet still gets its board.
+    async function readUsage(files) {
+      try {
+        const data = await readData('usage.json', files);
+        return data.schemaVersion === 1 && data.tasks && typeof data.tasks === 'object' ? data.tasks : {};
+      } catch { return {}; }
+    }
+    const count = value => Number.isFinite(value) ? value : 0;
+    const short = value => new Intl.NumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+    const totalOf = use => count(use.input) + count(use.cacheWrite) + count(use.cacheRead) + count(use.output);
+    function numbers(uses) {
+      const sum = key => uses.reduce((value, use) => value + count(use[key]), 0);
+      return [sum('requests'), sum('input') + sum('cacheWrite'), sum('cacheRead'), sum('output'), uses.reduce((value, use) => value + totalOf(use), 0)];
+    }
+    function usageTable(title, headers, rows) {
+      const section = element('section'), wrap = element('div', undefined, 'table-wrap'), grid = element('table');
+      const head = element('tr'), body = element('tbody'), top = element('thead');
+      for (const [index, name] of [...headers, 'requests', 'fresh', 'cacheRead', 'output', 'total'].entries()) {
+        const cell = element('th', t(name), index >= headers.length ? 'number' : '');
+        cell.scope = 'col'; head.append(cell);
+      }
+      for (const { cells, uses } of rows) {
+        const row = element('tr');
+        cells.forEach(value => row.append(element('td', value || '–')));
+        numbers(uses).forEach(value => row.append(element('td', value.toLocaleString(language), 'number')));
+        body.append(row);
+      }
+      top.append(head); grid.append(top, body); wrap.append(grid);
+      section.append(element('h3', t(title)), wrap);
+      return section;
+    }
+    function grouped(runs, name) {
+      const groups = new Map();
+      for (const run of runs) for (const [model, use] of Object.entries(run.models)) {
+        const key = name(run, model);
+        groups.set(key, [...(groups.get(key) || []), use]);
+      }
+      return [...groups].map(([key, uses]) => ({ cells: [key], uses }))
+        .sort((a, b) => numbers(b.uses).at(-1) - numbers(a.uses).at(-1));
+    }
+    const agentName = run => run.agent === 'main' ? t('main') : run.agentType;
+    async function openUsage(item) {
+      const body = byId('usage-body');
+      byId('usage-title').textContent = `${t('usage')}: ${item.title}`;
+      body.replaceChildren(element('p', t('usageLoading')));
+      byId('usage').showModal();
+      try {
+        const { runs } = await readData(`usage/${item.id}.json`);
+        body.replaceChildren(
+          usageTable('byRun', ['agent', 'step', 'label', 'model', 'started'], runs.map(run => ({
+            cells: [agentName(run), run.step, run.label, Object.keys(run.models).join(', '), new Date(run.startedAt).toLocaleString(language)],
+            uses: Object.values(run.models) }))),
+          usageTable('byAgentType', ['agent'], grouped(runs, agentName)),
+          usageTable('byModel', ['model'], grouped(runs, (run, model) => model)));
+        if (runs.some(run => run.step)) body.append(usageTable('byStep', ['step'], grouped(runs, run => run.step)));
+      } catch {
+        body.replaceChildren(element('p', t('usageError'), 'detail-error'));
+      }
+    }
+    async function loadDetails(item, section) {
+      const list = section.querySelector('ul');
+      list.replaceChildren(element('li', t('detailLoading')));
+      try {
+        let detail;
+        detail = await readData(`tasks/${item.id}.json`);
+        validateDetail(detail, item);
+        list.replaceChildren();
+        for (const artifact of detail.artifacts) {
+          const row = element('li');
+          const link = element('a', `${t(artifact.kind)}: ${artifact.path}`);
+          link.href = '../../' + artifact.path.split('/').map(encodeURIComponent).join('/');
+          row.append(link); list.append(row);
+        }
+        for (const check of detail.verification) {
+          list.append(element('li', `${check.command}: ${t(check.result)} — ${check.summary} (${check.at})`));
+        }
+        if (detail.blockedReason) list.append(element('li', detail.blockedReason, 'detail-error'));
+        if (detail.completionNote) list.append(element('li', detail.completionNote));
+        for (const event of [...detail.history].reverse()) {
+          list.append(element('li', `${event.at} · ${t(event.to)} · ${event.source}: ${event.note}`));
+        }
+        section.dataset.loaded = 'true';
+      } catch {
+        list.replaceChildren(element('li', t('detailError'), 'detail-error'));
+      }
+    }
+    function card(item) {
+      const node = element('article');
+      node.append(element('span', item.id, 'item-id'), element('h3', item.title),
+        element('p', `${t(item.kind)} · ${item.owner || t('unassigned')}`, 'muted'));
+      if (item.summary) node.append(element('p', item.summary));
+      const use = Object.hasOwn(usage, item.id) ? usage[item.id] : null;
+      if (use) {
+        const button = element('button', `${short(totalOf(use))} ${t('tokens')} · ${short(count(use.output))} ${t('output').toLowerCase()} · ${count(use.agents)} ${t('agents')}`, 'tokens');
+        button.type = 'button';
+        button.addEventListener('click', () => openUsage(item));
+        node.append(button);
+      }
+      const details = element('details');
+      details.append(element('summary', t('detail')), element('ul'));
+      details.addEventListener('toggle', () => {
+        if (details.open && !details.dataset.loaded) loadDetails(item, details);
+      });
+      node.append(details);
+      return node;
+    }
+    function render() {
+      document.documentElement.lang = language;
+      document.title = t('title');
+      document.querySelectorAll('[data-t]').forEach(node => { node.textContent = t(node.dataset.t); });
+      byId('scroll-region').setAttribute('aria-label', t('region'));
+      byId('error').hidden = !errorKey;
+      byId('error').textContent = errorKey ? t(errorKey) : '';
+      byId('project').textContent = current ? current.project : '';
+      const sourceLabel = typeof source === 'string' ? t(source) : `${source.file} · ${t('snapshot')}`;
+      const used = Object.values(usage).reduce((value, use) => value + totalOf(use), 0);
+      byId('meta').textContent = current ? `${t('revision')} ${current.revision} · ${t('updated')} ${current.updatedAt} · ${sourceLabel}` + (used ? ` · ${short(used)} ${t('tokens')}` : '') : '';
+      const query = byId('search').value.toLocaleLowerCase(language).trim();
+      const items = (current?.items || []).filter(item =>
+        [item.title, item.id, item.owner, item.summary].join(' ').toLocaleLowerCase(language).includes(query));
+      const board = byId('board'); board.replaceChildren();
+      stages.forEach((stage, index) => {
+        const column = element('section', undefined, 'column');
+        column.dataset.status = stage; column.style.setProperty('--stage', colors[index]);
+        const matching = items.filter(item => item.status === stage);
+        const heading = element('h2', t(stage)); heading.append(element('span', String(matching.length), 'count'));
+        column.append(heading);
+        if (!matching.length) column.append(element('p', t('empty'), 'empty'));
+        matching.forEach(item => column.append(card(item)));
+        board.append(column);
+      });
+      byId('notice').textContent = !current ? t('local') : !current.items.length ? t('noItems') : !items.length ? t('noMatch') :
+        `${t('showing')} ${items.length} ${t('of')} ${current.items.length} ${t('items')}.`;
+    }
+    function load(data, label, files = null, used = {}) {
+      validate(data); current = data; usage = used; source = label; snapshot = files; errorKey = ''; render();
+    }
+    async function refresh() {
+      const token = ++request;
+      byId('notice').textContent = t('loading');
+      try {
+        const response = await fetch('./status.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Fetch failed');
+        const data = await response.json();
+        const used = await readUsage(null);
+        if (token === request) load(data, location.protocol === 'file:' ? 'adjacent' : 'server', null, used);
+      } catch {
+        if (token === request) { errorKey = 'fetchError'; render(); }
+      }
+    }
+    byId('file').addEventListener('change', async event => {
+      const files = [...event.target.files]; if (!files.length) return;
+      const token = ++request;
+      try {
+        const statusFile = files.find(file => file.name === 'status.json');
+        if (!statusFile) throw new Error('status.json missing');
+        const data = JSON.parse((await statusFile.text()).replace(/^\uFEFF/, ''));
+        const statusPath = statusFile.webkitRelativePath || statusFile.name;
+        const folder = statusPath.replace(/[^/]*$/, '');
+        const byPath = new Map(files.map(file => [file.webkitRelativePath || file.name, file])
+          .filter(([path]) => path.startsWith(folder)).map(([path, file]) => [path.slice(folder.length), file]));
+        const used = await readUsage(byPath);
+        if (token === request) load(data, { file: statusPath }, byPath, used);
+      } catch {
+        if (token === request) { errorKey = 'invalid'; render(); }
+      } finally { event.target.value = ''; }
+    });
+    byId('search').addEventListener('input', render);
+    byId('language').addEventListener('change', event => { language = event.target.value; render(); });
+    byId('refresh').addEventListener('click', refresh);
+    window.projectBoard = Object.freeze({ load });
+    render();
+    refresh();
+  </script>
+</body>
+</html>

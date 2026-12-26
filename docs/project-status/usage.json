@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "tasks": {
+    "fe-be-split": {
+      "agents": 32,
+      "requests": 410,
+      "input": 866,
+      "cacheWrite": 2730123,
+      "cacheRead": 38785112,
+      "output": 758331
+    },
+    "project-status-skill": {
+      "agents": 0,
+      "requests": 33,
+      "input": 76,
+      "cacheWrite": 223556,
+      "cacheRead": 6499248,
+      "output": 36821
+    },
+    "quick-add-keyword": {
+      "agents": 1,
+      "requests": 38,
+      "input": 94,
+      "cacheWrite": 258245,
+      "cacheRead": 3583374,
+      "output": 51967
+    },
+    "sign-in": {
+      "agents": 1,
+      "requests": 67,
+      "input": 160,
+      "cacheWrite": 441901,
+      "cacheRead": 13325315,
+      "output": 146842
+    }
+  }
+}
