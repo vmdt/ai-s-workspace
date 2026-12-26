@@ -20,7 +20,20 @@ export default defineConfig({
     baseURL: env.BETTER_AUTH_URL,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
+  projects: [
+    {
+      name: "chromium",
+      use: devices["Desktop Chrome"],
+      testIgnore: "outage.spec.ts",
+    },
+    {
+      // Breaks the shared database for a moment, so it runs after the rest.
+      name: "outage",
+      use: devices["Desktop Chrome"],
+      testMatch: "outage.spec.ts",
+      dependencies: ["chromium"],
+    },
+  ],
   webServer: {
     command: `npm run build && npm run start -- -p ${port}`,
     // Wait for the port, not a page: a broken page should fail its own test.

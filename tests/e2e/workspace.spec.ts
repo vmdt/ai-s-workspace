@@ -1,4 +1,5 @@
 import {
+  ageSession,
   expect,
   fillSignIn,
   htmlKeyword,
@@ -111,11 +112,20 @@ test("a failed sign-out is reported", async ({ page, accountA }) => {
   await expect(page).toHaveURL("/library");
 });
 
-test("opening a page renews the session", async ({ page, accountA }) => {
-  await signIn(page, accountA);
-  const renewal = page.waitForResponse("**/api/auth/get-session");
+test("a daily visitor gets a renewed cookie, not only a renewed session", async ({
+  page,
+  accountEmpty,
+}) => {
+  const isRenewal = "**/api/auth/get-session";
+  const firstVisit = page.waitForResponse(isRenewal);
+  await signIn(page, accountEmpty);
+  await firstVisit;
+
+  await ageSession(accountEmpty.email, 2);
+  const nextVisit = page.waitForResponse(isRenewal);
   await page.goto("/library");
-  expect((await renewal).status()).toBe(200);
+  const cookies = await (await nextVisit).headerValue("set-cookie");
+  expect(cookies).toContain("session_token=");
 });
 
 test("works with the keyboard alone", async ({ page, accountA }) => {

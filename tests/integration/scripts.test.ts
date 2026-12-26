@@ -53,6 +53,13 @@ test("user-reset-password prints a new password, or fails for an unknown email",
   expectFailure(run("user-reset-password", ["--email", "x@example.test"]), /No account/);
 });
 
+test("a command names the cause when the database is unreachable", () => {
+  const result = run("user-reset-password", ["--email", "an@example.test"], {
+    DATABASE_URL: "postgres://app:app@localhost:1/ai_study_test",
+  });
+  expectFailure(result, /^Database error: .*ECONNREFUSED/);
+});
+
 test("seed refuses a database on another machine", () => {
   const result = run("seed", [], {
     DATABASE_URL: "postgres://app:app@db.example.com:5432/ai_study",

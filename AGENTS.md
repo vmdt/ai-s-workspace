@@ -11,10 +11,13 @@ Architecture and decisions: `docs/specs/2026-12-26-architecture.md`. Read it bef
 
 ## Commands
 Use Node 24 (`nvm use`). Docker must be running for the database and for integration and E2E tests.
-- Install: `npm ci`
+- Install: `npm ci`, then `npx playwright install chromium`
+- Configure once: copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` as it explains
 - Start the database: `npm run db:up`
 - Apply migrations: `npm run db:migrate`
+- Create sample accounts, printing their passwords: `npm run db:seed`
 - Run: `npm run dev`
+- Manage accounts: `npm run user:create -- --email <email> --name <name>`, `npm run user:reset-password -- --email <email>`
 - Test one file: `npm test -- <path>`
 - Test one E2E file: `npm run test:e2e -- <path>`
 - Final check: `npm run check` (typecheck, lint, all tests, build)

@@ -1,8 +1,9 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { test as base, expect, type Page } from "@playwright/test";
+import { eq } from "drizzle-orm";
 import { createAccount } from "@/server/accounts";
 import { db } from "@/server/db";
-import { keyword } from "@/server/db/schema";
+import { keyword, session, user } from "@/server/db/schema";
 
 export { expect };
 
@@ -82,4 +83,11 @@ export async function signIn(page: Page, account: TestAccount): Promise<void> {
   await page.goto("/sign-in");
   await fillSignIn(page, account.email, account.password);
   await page.waitForURL("**/library");
+}
+
+/** Makes the account's sessions look last renewed this many days ago. */
+export async function ageSession(email: string, days: number): Promise<void> {
+  const [{ id }] = await db.select().from(user).where(eq(user.email, email));
+  const expiresAt = new Date(Date.now() + (7 - days) * 24 * 60 * 60 * 1000);
+  await db.update(session).set({ expiresAt }).where(eq(session.userId, id));
 }
