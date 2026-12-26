@@ -34,8 +34,8 @@ GUARDED_READ_TOOLS = {"Read", "Grep", "Glob"}
 EDIT_PATH_KEYS = ("file_path", "notebook_path", "path")
 READ_PATH_KEYS = ("file_path", "path")
 # Application source. Update this, SKILL.md and AGENTS.md together when a source directory is added.
-SOURCE_PREFIXES = (("src",), ("scripts",), ("tests",), ("drizzle",))
-SOURCE_NAMES = "src/, scripts/, tests/ or drizzle/"
+SOURCE_PREFIXES = (("fe",), ("be",))
+SOURCE_NAMES = "fe/ or be/"
 GLOBAL_READ_ROOTS = (Path.home() / ".claude",)
 MARKER_NAME = ".fable-opus-armed"
 # When each subagent last stopped; an agent idle past the prompt-cache lifetime is not continued.
@@ -60,7 +60,7 @@ SESSION_START_CONTEXT = (
     "to about 10 files, tests and per-task review to sonnet-high (model sonnet); only big or hard "
     "work to opus-medium (model opus). Set both subagent_type and model on every dispatch. The root "
     "keeps architecture, decomposition and acceptance, and may read and edit everything outside "
-    "those directories, such as docs/, AGENTS.md and .claude/, so work on docs or configuration "
+    "those directories, such as docs/, AGENTS.md, Makefile and .claude/, so work on docs or configuration "
     "needs no delegation. Hooks deny the root thread: Read, Grep, Glob, Edit, Write and NotebookEdit "
     "in those directories; an unscoped Grep or Glob; shell searches, listings and file readers that "
     "reach them; and build, test and lint commands. Only haiku-xhigh may search or list those "
@@ -78,10 +78,11 @@ HEREDOC_RE = re.compile(
 QUOTED_RE = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
 BUILD_TEST_LINT_RE = re.compile(
     r"(?:^|[;&|(`])\s*(?:\w+=\S*\s+)*"
-    r"(?:npm\s+run\s+(?:-\S+\s+)*(?:build|typecheck|lint|test|check)"
-    r"|npm\s+(?:test|t)"
-    r"|npx\s+(?:-\S+\s+)*(?:vitest|tsc|eslint|playwright\s+test|next\s+build)"
-    r"|vitest)\b",
+    r"(?:npm\s+(?:--prefix\s+\S+\s+)?(?:run\s+(?:-\S+\s+)*(?:build|typecheck|lint|test|check)|test|t)"
+    r"|npx\s+(?:-\S+\s+)*(?:vitest|tsc|eslint|openapi-typescript|playwright\s+test|next\s+build)"
+    r"|vitest"
+    r"|make\s+(?:-\S+\s+)*check"
+    r"|(?:uv\s+run\s+(?:--directory\s+\S+\s+|-\S+\s+)*(?:python\s+-m\s+)?)?(?:pytest|ruff|mypy))\b",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -159,7 +160,7 @@ def _candidate_parts(path: str, cwd: Path, root: Path) -> list[list[str]]:
     if raw.is_absolute():
         candidates = [raw]
     elif _exists(cwd / raw):
-        # scripts/ and tests/ are common names: from a skill's directory, `scripts` is its own.
+        # fe/ and be/ are short names: another directory may have its own.
         candidates = [cwd / raw]
     else:
         candidates = [cwd / raw, root / raw]
@@ -344,7 +345,8 @@ GLOB_CHARS_RE = re.compile(r"[*?\[{]")
 def _shell_lines(command: str) -> list[list[str]]:
     lines = []
     for line in HEREDOC_RE.sub(r"\3", command).splitlines():
-        lexer = shlex.shlex(line, posix=False, punctuation_chars=SHELL_PUNCTUATION)
+        # shlex ends a quoted string at an escaped quote unless it is removed first.
+        lexer = shlex.shlex(line.replace('\\"', ""), posix=False, punctuation_chars=SHELL_PUNCTUATION)
         lexer.whitespace_split = True
         try:
             lines.append(list(lexer))
@@ -417,7 +419,7 @@ def _is_recursive(name: str, args: list[str]) -> bool:
 def _operands(name: str, args: list[str]) -> list[str]:
     """The arguments that can be paths.
 
-    The source directories have ordinary names (scripts, tests), so a search pattern or a
+    The source directories have short names (fe, be), so a search pattern or a
     find expression that contains one must not be mistaken for the directory.
     """
     if name == "find":

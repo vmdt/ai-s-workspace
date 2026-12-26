@@ -17,15 +17,12 @@ class HookTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name).resolve()
-        (self.root / 'src' / 'server').mkdir(parents=True)
-        (self.root / 'src-other').mkdir()
-        (self.root / 'srcfoo').mkdir()
-        (self.root / 'scripts').mkdir()
-        (self.root / 'scripts-old').mkdir()
-        (self.root / 'tests' / 'unit').mkdir(parents=True)
-        (self.root / 'tests-old').mkdir()
-        (self.root / 'drizzle' / 'meta').mkdir(parents=True)
-        (self.root / 'drizzle-old').mkdir()
+        (self.root / 'fe' / 'src').mkdir(parents=True)
+        (self.root / 'fe-old').mkdir()
+        (self.root / 'fex').mkdir()
+        (self.root / 'be' / 'app' / 'services').mkdir(parents=True)
+        (self.root / 'be' / 'tests' / 'unit').mkdir(parents=True)
+        (self.root / 'be-old').mkdir()
         (self.root / 'docs' / 'plans').mkdir(parents=True)
         (self.root / 'docs' / 'specs').mkdir(parents=True)
         (self.root / '.claude' / 'skills' / 'fable-opus-orchestrator').mkdir(parents=True)
@@ -187,15 +184,15 @@ class HookTests(unittest.TestCase):
     # guard-edit ---------------------------------------------------------
 
     def test_edit_under_src_server_is_denied(self) -> None:
-        payload = self._edit_payload(str(self.root / 'src' / 'server' / 'foo.ts'), armed=True)
+        payload = self._edit_payload(str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_edit_under_src_app_is_denied(self) -> None:
-        payload = self._edit_payload('src/app/library/page.tsx', armed=True)
+        payload = self._edit_payload('fe/src/app/library/page.tsx', armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_edit_under_src_components_is_denied(self) -> None:
-        payload = self._edit_payload('src/components/sign-out-button.tsx', armed=True)
+        payload = self._edit_payload('fe/src/components/sign-out-button.tsx', armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_edit_of_root_config_is_allowed(self) -> None:
@@ -203,19 +200,19 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self._run(hook.guard_edit, payload), {})
 
     def test_edit_under_drizzle_is_denied(self) -> None:
-        payload = self._edit_payload(str(self.root / 'drizzle' / 'a.ts'), armed=True)
+        payload = self._edit_payload(str(self.root / 'be' / 'migrations' / 'a.ts'), armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_relative_source_path_is_denied(self) -> None:
-        payload = self._edit_payload('src/server/keywords.ts', armed=True)
+        payload = self._edit_payload('fe/src/server/keywords.ts', armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_edit_under_scripts_is_denied(self) -> None:
-        payload = self._edit_payload('scripts/seed.ts', armed=True)
+        payload = self._edit_payload('be/app/seed.ts', armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_edit_under_tests_is_denied(self) -> None:
-        payload = self._edit_payload('tests/unit/a.test.ts', armed=True)
+        payload = self._edit_payload('be/tests/unit/a.test.ts', armed=True)
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_docs_edit_is_allowed(self) -> None:
@@ -227,12 +224,12 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self._run(hook.guard_edit, payload), {})
 
     def test_source_edit_allowed_when_disarmed(self) -> None:
-        payload = self._edit_payload(str(self.root / 'src' / 'server' / 'foo.ts'), armed=False)
+        payload = self._edit_payload(str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=False)
         self.assertEqual(self._run(hook.guard_edit, payload), {})
 
     def test_source_edit_allowed_for_subagent(self) -> None:
         payload = self._edit_payload(
-            str(self.root / 'src' / 'server' / 'foo.ts'), armed=True, root_call=False
+            str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=True, root_call=False
         )
         self.assertEqual(self._run(hook.guard_edit, payload), {})
 
@@ -240,66 +237,66 @@ class HookTests(unittest.TestCase):
         self.marker.touch()
         payload = {
             'tool_name': 'NotebookEdit',
-            'tool_input': {'notebook_path': str(self.root / 'src' / 'server' / 'a.ipynb')},
+            'tool_input': {'notebook_path': str(self.root / 'fe' / 'src' / 'server' / 'a.ipynb')},
             'cwd': str(self.root),
             'scratchpad_dir': str(self.scratchpad),
         }
         self._assert_denied(self._run(hook.guard_edit, payload))
 
     def test_unguarded_tool_is_ignored(self) -> None:
-        payload = self._edit_payload(str(self.root / 'src' / 'server' / 'foo.ts'), armed=True)
+        payload = self._edit_payload(str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=True)
         payload['tool_name'] = 'Read'
         self.assertEqual(hook.guard_edit(payload), {})
 
-    # guard-read: src/, scripts/, tests/ and drizzle/ are blocked --
+    # guard-read: fe/ and be/ are blocked --
 
     def test_read_under_src_server_is_denied(self) -> None:
         payload = self._read_payload(
-            'Read', str(self.root / 'src' / 'server' / 'foo.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=True, key='file_path'
         )
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_relative_read_under_src_server_is_denied(self) -> None:
         payload = self._read_payload(
-            'Read', 'src/server/keywords.ts', armed=True, key='file_path'
+            'Read', 'fe/src/server/keywords.ts', armed=True, key='file_path'
         )
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_read_directly_under_src_is_denied(self) -> None:
         payload = self._read_payload(
-            'Read', str(self.root / 'src' / 'instrumentation.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'fe' / 'src' / 'instrumentation.ts'), armed=True, key='file_path'
         )
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_read_traversal_into_src_is_denied(self) -> None:
         payload = self._read_payload(
-            'Read', '.claude/../src/server/a.ts', armed=True, key='file_path'
+            'Read', '.claude/../fe/src/server/a.ts', armed=True, key='file_path'
         )
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_read_under_drizzle_is_denied(self) -> None:
         payload = self._read_payload(
-            'Read', str(self.root / 'drizzle' / 'a.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'be' / 'migrations' / 'a.ts'), armed=True, key='file_path'
         )
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_grep_with_path_src_is_denied(self) -> None:
-        payload = self._read_payload('Grep', str(self.root / 'src'), armed=True)
+        payload = self._read_payload('Grep', str(self.root / 'fe' / 'src'), armed=True)
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_grep_without_path_key_is_denied(self) -> None:
-        # An unscoped Grep/Glob would sweep src/ too, so it is denied outright.
+        # An unscoped Grep/Glob would sweep fe/ and be/ too, so it is denied outright.
         payload = self._read_payload('Grep', None, armed=True)
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_glob_with_path_src_is_denied(self) -> None:
-        payload = self._read_payload('Glob', str(self.root / 'src'), armed=True)
+        payload = self._read_payload('Glob', str(self.root / 'fe' / 'src'), armed=True)
         self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_read_under_scripts_is_denied(self) -> None:
         for path in (
-            str(self.root / 'scripts' / 'run.ts'),
-            'scripts/user-create.ts',
+            str(self.root / 'be' / 'app' / 'run.ts'),
+            'be/app/user-create.ts',
         ):
             with self.subTest(path=path):
                 payload = self._read_payload('Read', path, armed=True, key='file_path')
@@ -308,14 +305,14 @@ class HookTests(unittest.TestCase):
     def test_grep_and_glob_with_path_scripts_are_denied(self) -> None:
         for tool in ('Grep', 'Glob'):
             with self.subTest(tool=tool):
-                payload = self._read_payload(tool, 'scripts', armed=True)
+                payload = self._read_payload(tool, 'be/app', armed=True)
                 self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_read_grep_and_glob_under_tests_are_denied(self) -> None:
         for tool, path, key in (
-            ('Read', str(self.root / 'tests' / 'unit' / 'a.test.ts'), 'file_path'),
-            ('Grep', 'tests', 'path'),
-            ('Glob', 'tests/unit', 'path'),
+            ('Read', str(self.root / 'be' / 'tests' / 'unit' / 'a.test.ts'), 'file_path'),
+            ('Grep', 'be/tests', 'path'),
+            ('Glob', 'be/tests/unit', 'path'),
         ):
             with self.subTest(tool=tool):
                 payload = self._read_payload(tool, path, armed=True, key=key)
@@ -323,7 +320,7 @@ class HookTests(unittest.TestCase):
 
     def test_read_under_tests_lookalike_dir_is_allowed(self) -> None:
         payload = self._read_payload(
-            'Read', str(self.root / 'tests-old' / 'x.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'be-old' / 'x.ts'), armed=True, key='file_path'
         )
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
@@ -355,27 +352,27 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_read_under_src_lookalike_dirs_is_allowed(self) -> None:
-        # Component-wise prefix match: src-other/ and srcfoo/ are not src/.
+        # Component-wise prefix match: fe-old/ and fex/ are not fe/.
         payload = self._read_payload(
-            'Read', str(self.root / 'src-other' / 'x.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'fe-old' / 'x.ts'), armed=True, key='file_path'
         )
         self.assertEqual(self._run(hook.guard_read, payload), {})
         payload = self._read_payload(
-            'Read', str(self.root / 'srcfoo' / 'x.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'fex' / 'x.ts'), armed=True, key='file_path'
         )
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_read_under_drizzle_lookalike_dir_is_allowed(self) -> None:
-        # Component-wise prefix match: drizzle-old/ is not drizzle/.
+        # Component-wise prefix match: be-old/ is not be/.
         payload = self._read_payload(
-            'Read', str(self.root / 'drizzle-old' / 'x.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'be-old' / 'x.ts'), armed=True, key='file_path'
         )
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_read_under_scripts_lookalike_dir_is_allowed(self) -> None:
-        # Component-wise prefix match: scripts-old/ is not scripts/.
+        # Component-wise prefix match: be-old/ is not be/.
         payload = self._read_payload(
-            'Read', str(self.root / 'scripts-old' / 'x.ts'), armed=True, key='file_path'
+            'Read', str(self.root / 'be-old' / 'x.ts'), armed=True, key='file_path'
         )
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
@@ -394,14 +391,14 @@ class HookTests(unittest.TestCase):
         for agent_type in ('sonnet-high', 'opus-medium', 'haiku-xhigh'):
             with self.subTest(agent_type=agent_type):
                 payload = self._read_payload(
-                    'Read', str(self.root / 'src' / 'server' / 'foo.ts'), armed=True,
+                    'Read', str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=True,
                     root_call=False, key='file_path', agent_type=agent_type,
                 )
                 self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_source_search_denied_for_non_explorer_subagent(self) -> None:
         for agent_type in ('sonnet-high', 'opus-medium', 'Explore'):
-            for tool, path in (('Grep', None), ('Glob', str(self.root / 'src')), ('Grep', 'tests')):
+            for tool, path in (('Grep', None), ('Glob', str(self.root / 'fe' / 'src')), ('Grep', 'be/tests')):
                 with self.subTest(agent_type=agent_type, tool=tool, path=path):
                     payload = self._read_payload(
                         tool, path, armed=True, root_call=False, agent_type=agent_type
@@ -409,7 +406,7 @@ class HookTests(unittest.TestCase):
                     self._assert_denied(self._run(hook.guard_read, payload))
 
     def test_source_search_allowed_for_explorer_and_disarmed_subagent(self) -> None:
-        for tool, path in (('Grep', None), ('Glob', str(self.root / 'src'))):
+        for tool, path in (('Grep', None), ('Glob', str(self.root / 'fe' / 'src'))):
             with self.subTest(tool=tool):
                 self.marker.unlink(missing_ok=True)  # an armed payload leaves it behind
                 payload = self._read_payload(
@@ -428,11 +425,11 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_read_allowed_when_disarmed(self) -> None:
-        payload = self._read_payload('Read', str(self.root / 'src' / 'server' / 'foo.ts'), armed=False)
+        payload = self._read_payload('Read', str(self.root / 'fe' / 'src' / 'server' / 'foo.ts'), armed=False)
         self.assertEqual(self._run(hook.guard_read, payload), {})
         payload = self._read_payload('Grep', None, armed=False)
         self.assertEqual(self._run(hook.guard_read, payload), {})
-        payload = self._read_payload('Glob', str(self.root / 'src'), armed=False)
+        payload = self._read_payload('Glob', str(self.root / 'fe' / 'src'), armed=False)
         self.assertEqual(self._run(hook.guard_read, payload), {})
 
     def test_unguarded_tool_is_ignored_by_guard_read(self) -> None:
@@ -538,6 +535,14 @@ class HookTests(unittest.TestCase):
             'npx playwright test',
             'npx --no-install eslint .',
             'npx next build',
+            'npm --prefix fe run check',
+            'make check',
+            'make -j2 check-be',
+            'cd be && uv run pytest -q',
+            'uv run --directory be ruff check .',
+            'uv run mypy .',
+            'uv run python -m pytest',
+            'npx openapi-typescript be/openapi.json --check',
             'source ~/.nvm/nvm.sh && nvm use 24 && npm run check 2>&1 | tail -n 25',
         ):
             with self.subTest(command=command):
@@ -564,6 +569,9 @@ class HookTests(unittest.TestCase):
             'cat vitest.config.mts',
             'npm run db:up',
             'npm run dev',
+            'make dev',
+            'make seed',
+            'cd be && uv run python -m app.cli seed',
         ):
             with self.subTest(command=command):
                 self.assertEqual(hook.guard_bash(self._bash_payload(command, armed=True)), {})
@@ -575,23 +583,23 @@ class HookTests(unittest.TestCase):
 
     def test_shell_search_of_source_is_denied(self) -> None:
         for tool_name, command in (
-            ('Bash', 'rg listKeywords src/server'),
-            ('Bash', 'grep -rn foo src'),
+            ('Bash', 'rg listKeywords fe/src/server'),
+            ('Bash', 'grep -rn foo fe/src'),
             ('Bash', 'grep -rn foo .'),
             ('Bash', 'rg foo'),
             ('Bash', 'find . -name "*.ts"'),
             ('Bash', 'git grep foo'),
-            ('Bash', 'git ls-files src/server'),
-            ('Bash', 'git -C tests grep foo'),
-            ('Bash', 'ls src/server'),
-            ('Bash', 'cd src/server && ls'),
-            ('Bash', 'echo x; rg -l foo tests'),
-            ('Bash', 'rg foo "drizzle/a b"'),
-            ('Bash', 'ls src/server/**/*.ts'),
-            ('PowerShell', 'Get-ChildItem -Recurse -Path src -Filter *.ts'),
-            ('PowerShell', 'Select-String -Path src/server/*.ts -Pattern foo'),
+            ('Bash', 'git ls-files fe/src/server'),
+            ('Bash', 'git -C be/tests grep foo'),
+            ('Bash', 'ls fe/src/server'),
+            ('Bash', 'cd fe/src/server && ls'),
+            ('Bash', 'echo x; rg -l foo be/tests'),
+            ('Bash', 'rg foo "be/migrations/a b"'),
+            ('Bash', 'ls fe/src/server/**/*.ts'),
+            ('PowerShell', 'Get-ChildItem -Recurse -Path fe/src -Filter *.ts'),
+            ('PowerShell', 'Select-String -Path fe/src/server/*.ts -Pattern foo'),
             ('PowerShell', 'gci -r | Select-String foo'),
-            ('PowerShell', 'dir /s scripts'),
+            ('PowerShell', 'dir /s be/app'),
         ):
             for agent_type in ('sonnet-high', 'opus-medium'):
                 with self.subTest(command=command, agent_type=agent_type):
@@ -615,8 +623,8 @@ class HookTests(unittest.TestCase):
             'grep -rn foo .claude AGENTS.md',
             'ls',
             'find docs -name "*.md"',
-            'git commit -m "rg foo src"',
-            'git diff -- src/server',
+            'git commit -m "rg foo fe/src"',
+            'git diff -- fe/src/server',
             'cd docs && rg foo',
         ):
             with self.subTest(command=command):
@@ -626,15 +634,16 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(self._run(hook.guard_bash, payload), {})
 
     def test_directory_name_used_as_pattern_is_allowed(self) -> None:
-        # src, scripts, tests and drizzle are ordinary words: a search for one of them
+        # fe and be are ordinary words: a search for one of them
         # outside the source directories is not a search of that directory.
         (self.root / 'package.json').write_text('{}', encoding='utf-8')
         for command in (
-            'grep -n scripts package.json',
-            'grep -rn tests docs',
-            'rg drizzle docs package.json',
-            'find .claude -name scripts',
-            'grep -e tests package.json',
+            'grep -n fe package.json',
+            'grep -rn be docs',
+            'rg be docs package.json',
+            'find .claude -name be',
+            'grep -e fe package.json',
+            'grep -nE "be|\\"fe|x/ \'be\'" package.json',
         ):
             with self.subTest(command=command):
                 payload = self._bash_payload(command, armed=True)
@@ -642,12 +651,12 @@ class HookTests(unittest.TestCase):
 
     def test_pattern_does_not_hide_a_searched_source_directory(self) -> None:
         for command in (
-            'grep -n foo src/server/a.ts',
-            'grep -rn -e foo scripts',
-            'rg --files tests',
-            'rg scripts',
-            'find docs drizzle -name "*.sql"',
-            'find -L src -type f',
+            'grep -n foo fe/src/server/a.ts',
+            'grep -rn -e foo be/app',
+            'rg --files be/tests',
+            'rg be',
+            'find docs be/migrations -name "*.sql"',
+            'find -L fe/src -type f',
         ):
             with self.subTest(command=command):
                 self._assert_denied(
@@ -655,17 +664,17 @@ class HookTests(unittest.TestCase):
                 )
 
     def test_same_named_directory_elsewhere_is_allowed(self) -> None:
-        # A skill has its own scripts/ directory; the working directory decides which is meant.
+        # The working directory decides which directory is meant.
         skill = self.root / '.claude' / 'skills' / 'fable-opus-orchestrator'
-        (skill / 'scripts').mkdir()
-        command = 'cd .claude/skills/fable-opus-orchestrator && ls scripts'
+        (skill / 'be').mkdir()
+        command = 'cd .claude/skills/fable-opus-orchestrator && ls be'
         self.assertEqual(
             self._run(hook.guard_bash, self._bash_payload(command, armed=True)), {}
         )
 
     def test_shell_read_of_named_source_file(self) -> None:
         # Subagents may read a named file, as with Read; the root may not.
-        command = 'cat src/server/a.ts'
+        command = 'cat fe/src/server/a.ts'
         payload = self._bash_payload(
             command, armed=True, root_call=False, agent_type='sonnet-high'
         )
@@ -674,11 +683,11 @@ class HookTests(unittest.TestCase):
 
     def test_shell_search_allowed_for_explorer_and_when_disarmed(self) -> None:
         payload = self._bash_payload(
-            'rg foo src', armed=False, root_call=False, agent_type='sonnet-high'
+            'rg foo fe/src', armed=False, root_call=False, agent_type='sonnet-high'
         )
         self.assertEqual(self._run(hook.guard_bash, payload), {})
         payload = self._bash_payload(
-            'rg foo src', armed=True, root_call=False, agent_type='haiku-xhigh'
+            'rg foo fe/src', armed=True, root_call=False, agent_type='haiku-xhigh'
         )
         self.assertEqual(self._run(hook.guard_bash, payload), {})
 

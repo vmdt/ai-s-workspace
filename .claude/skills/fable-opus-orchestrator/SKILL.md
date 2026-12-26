@@ -18,7 +18,7 @@ description: >
 
 The currently selected Fable or Opus root owns the work as an orchestrator. This skill does not switch the root model. Delegate exploration and mechanical reporting (lookups, listings, short traces, gate runs) to `haiku-xhigh`; implementation of a decided design up to about 10 files, tests and per-task review to `sonnet-high`; and only big or hard work to `opus-medium`. Keep architecture and acceptance with the root.
 
-**Application source** means `src/`, `scripts/`, `tests/` and `drizzle/`. Everything else, such as `docs/`, `AGENTS.md`, `.claude/` and root config files, the root may read and edit itself. Work that touches only those files needs no delegation.
+**Application source** means everything in `fe/` and `be/`. Everything else, such as `docs/`, `AGENTS.md`, `.claude/`, `Makefile` and `compose.yaml`, the root may read and edit itself. Work that touches only those files needs no delegation.
 
 If you are a subagent, this skill does not apply to you: follow your brief.
 
@@ -43,7 +43,7 @@ The root must not edit, read or search application source, implement fixes, or r
 
 **Only `haiku-xhigh` explores source.** Every other subagent dispatches `haiku-xhigh` itself to find, search or explore, then Reads only the files Haiku named or its brief lists. A writer must Read a file before Edit accepts it, and a reviewer Reads the files in its diff.
 
-`haiku-xhigh` searches with `rg`, which skips gitignored and hidden paths. A brief that needs `.claude/` or dotfiles must say `--hidden`; one that needs `node_modules/`, such as the Next.js guides in `node_modules/next/dist/docs/`, must say `--no-ignore` and name that directory. The report states the flags used.
+`haiku-xhigh` searches with `rg`, which skips gitignored and hidden paths. A brief that needs `.claude/` or dotfiles must say `--hidden`; one that needs `node_modules/`, such as the Next.js guides in `fe/node_modules/next/dist/docs/`, must say `--no-ignore` and name that directory. The report states the flags used.
 
 ### What the hooks enforce
 
@@ -53,7 +53,7 @@ The root must not edit, read or search application source, implement fixes, or r
 | --- | --- |
 | No Read, Grep, Glob, Edit, Write or NotebookEdit in application source, and no Grep or Glob without a path | Root |
 | No shell file readers (`cat`, `head`, `sed`) on application source | Root |
-| No build, test or lint commands (`npm run check`, `npm test`, `npx vitest` and similar) | Root |
+| No build, test or lint commands (`make check`, `npm test`, `uv run pytest`, `uv run ruff` and similar) | Root |
 | Only the three tier types, each with its matching `model`. `fork` and `web-fetch` may omit it | Root |
 | No search or listing that reaches application source, by tool or by shell (`rg`, `grep`, `find`, `ls`, `git grep`, `git ls-files`) | Everyone but `haiku-xhigh` |
 | No `model: "haiku"` on any other agent type | Everyone |
@@ -75,9 +75,9 @@ Set both `subagent_type` and the matching `model` on every dispatch. The call ha
 
 - sign-in, sessions and account commands
 - the database schema and migrations
-- `src/server/` functions that read or write a user's data (those that take `userId`)
+- functions that read or write a user's data (those that take the user's ID)
 - anything that could let AI output overwrite notes or other learner choices
-- the AI pipeline's handling of quota, sources and untrusted web content (`src/worker/`, once it exists)
+- the AI pipeline's handling of quota, sources and untrusted web content (`be/app/worker/`, once it exists)
 
 Choose by size first, then by judgment. Before using Opus because of size, try to split the work by layer into tasks of about 10 files or fewer against a fixed contract. Work stays on Sonnet only while the brief leaves no real design choice. When unsure between `haiku-xhigh` and `sonnet-high`, take the higher one: a redo costs more than the effort saved.
 
@@ -103,7 +103,7 @@ A UI feature is a new page, screen, form, table, dialog, layout, visual state or
 
 Backend, data and documentation work skips this gate, and so does a small change to an existing screen that adds no layout or state.
 
-- **Design tokens:** the source of truth is the `@theme` block in `src/app/globals.css`. Browsers do not understand `@theme`, so the prototype copies the tokens it needs, with the same names and values, into one `:root` block. Outside that block it contains no colour literals: no hex, `rgb()`, `hsl()` or `oklch()`. A missing token goes in the handoff as a proposal.
+- **Design tokens:** the source of truth is the `@theme` block in `fe/src/app/globals.css`. Browsers do not understand `@theme`, so the prototype copies the tokens it needs, with the same names and values, into one `:root` block. Outside that block it contains no colour literals: no hex, `rgb()`, `hsl()` or `oklch()`. A missing token goes in the handoff as a proposal.
 - **Text:** Vietnamese, using the exact copy from the spec.
 - **Handoff:** the file path, the states shown, and any unresolved assumptions.
 - **Acceptance:** the root checks the prototype against the spec and the token rule, then the user accepts it. No UI writer starts before that.
@@ -134,22 +134,22 @@ Before the first dispatch of a wave, write a task table. A single read-only look
 
 `budget` is the task's ceiling, for example `6 files / 60 calls / 45 min`. It goes into slot 9 unchanged.
 
-- **Contracts first.** Put the shared surface (schema, validation, `src/server/` signatures, shared types, error codes) in one small first task, so later writers code against a fixed contract.
+- **Contracts first.** Put the shared surface (schema, validation, service signatures, API contract, error codes) in one small first task, so later writers code against a fixed contract.
 - **Split by write set, not by topic.** Overlapping paths mean one task, not two.
-- **Right-size.** Merge tasks smaller than the cost of loading an agent's context. Keep a writer to about 10 files, 80 tool calls and 60 minutes, because every request re-reads everything before it. Split larger work by layer: schema and `src/server/`, then Server Actions and routes, then components and pages.
+- **Right-size.** Merge tasks smaller than the cost of loading an agent's context. Keep a writer to about 10 files, 80 tool calls and 60 minutes, because every request re-reads everything before it. Split larger work by layer: schema and services, then API endpoints, then frontend components and pages.
 - **Fan out read-only work.** Dispatch all explorers, researchers and reviewers of a wave in one message.
 - **One writer at a time in one checkout.** Meanwhile, explore for the next wave or review the previous one. Use one git worktree per writer only for three or more substantial, disjoint tasks; the root integrates the branches.
-- **One test or build command at a time, across all worktrees.** Integration and E2E tests share their databases and port 3100.
+- **One test or build command at a time, across all worktrees.** Integration and E2E tests share their databases and ports.
 
 ## Brief a coding subagent
 
 **The root designs; the writer implements.** Anything the writer has to invent is a decision made outside the root's review. Fill every slot. A slot you cannot fill means more design is needed before dispatching.
 
 1. **Goal and acceptance.** The user-visible outcome and the checks that prove it, including the acceptance criteria from the spec.
-2. **The design, decided.** Exact files to create and modify; every exported signature; what runs on the server and what is a client component; data flow; the error codes and what the user sees for each. For UI, add a **Prototype** line: its path, the states this task must reproduce, and any ruling that overrides it. Where the prototype and the brief disagree, the writer stops and reports.
+2. **The design, decided.** Exact files to create and modify; every exported signature; for the frontend, what runs on the server and what is a client component; data flow; the error codes and what the user sees for each. For UI, add a **Prototype** line: its path, the states this task must reproduce, and any ruling that overrides it. Where the prototype and the brief disagree, the writer stops and reports.
 3. **Context pack.** Findings already collected: existing symbols with `path:line`, contracts, fixtures, and the relevant Next.js guide. Name one sibling file as the style exemplar.
 4. **Business rules, verbatim.** Quote the rule with its ID and source (`BR-02`, `NFR-05`), plus exact UI copy, validation and limits. Never paraphrase.
-5. **Constraints this task can violate.** Pick from the mandatory rules in `AGENTS.md`, for example `userId` as the first parameter, the session check in each page or action, and the same "not found" result for missing data and someone else's data.
+5. **Constraints this task can violate.** Pick from the mandatory rules in `AGENTS.md`, for example the user's ID as a required parameter, the session check in each page and endpoint, and the same "not found" result for missing data and someone else's data.
 6. **Tests to write.** Name each case and what it asserts. Every new feature has a cross-account test. This slot goes to the test writer's brief, not the writer's.
 7. **Out of scope.** Files and behavior not to touch. If commits are authorized, give the commit pathspec: `git commit -m "..." -- <paths>`, never a bare `git commit`, because the user may have unrelated staged work.
 8. **Handoff.** Changed files, a concise diff summary, validation output, assumptions and blockers.
@@ -160,7 +160,7 @@ Before the first dispatch of a wave, write a task table. A single read-only look
    - To find, search or explore source, dispatch a haiku-xhigh subagent (subagent_type "haiku-xhigh", model "haiku"); Read only files this brief lists or Haiku reports.
    - This brief is self-contained. Do not read plans, specs or other briefs. If something you need is missing, report it as a blocker. Exception: open the prototype named in the Prototype line before writing or reviewing UI.
    - Read large files with offset and limit around the lines you need.
-   - Use Node 24: start each npm or npx command with `source ~/.nvm/nvm.sh && nvm use >/dev/null &&`.
+   - In `be/`, run Python tools through `uv run`. In `fe/`, use Node 24: start each npm or npx command with `source ~/.nvm/nvm.sh && nvm use >/dev/null &&`.
    - Keep check output short without losing the exit status: `set -o pipefail; <command> 2>&1 | tail -n 25`.
    - Do not re-run a check that already passed unless you changed code since.
    - If a contract, business rule or design point is missing or contradictory, stop and report it instead of choosing.
@@ -180,7 +180,7 @@ For a read-only task, give the exact question, the scope and the expected handof
 5. Dispatch the writer, then a separate test writer.
 6. Review the diff and evidence against the acceptance criteria and the prototype. Send fixes back. After two fix rounds, report to the user instead of starting a third.
 7. Dispatch `opus-medium` for the final review, and send serious findings through step 6.
-8. Dispatch `haiku-xhigh` to run `npm run check` once, on the final code. Docker must be running; if it is not, report that instead of skipping tests.
+8. Dispatch `haiku-xhigh` to run the final check from `AGENTS.md` once, on the final code. Docker must be running; if it is not, report that instead of skipping tests.
 9. Report what passed, what failed or was skipped, and any remaining risk.
 
 A check counts as passing only when a subagent reported its exact command, exit status and output summary for the current code. Tick a plan's checkbox only after that.

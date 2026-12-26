@@ -81,17 +81,17 @@ Tasks run one after another, because each relies on the previous one's code. Aft
 A pure move. The app still uses its TypeScript backend, so every existing test must still pass.
 
 **Files:**
-- Move to `fe/`: `src/`, `scripts/`, `drizzle/`, `tests/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `drizzle.config.ts`, `vitest.config.mts`, `playwright.config.ts`, `.env.example`, and the local `.env` without opening it
+- Move to `fe/`: `src/`, `scripts/`, `drizzle/`, `tests/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `drizzle.config.ts`, `vitest.config.mts`, `playwright.config.ts`, `.env.example`. The local `.env` stays at the root: moving it was not permitted, and the new backend does not use it
 - Stay at the root: `compose.yaml`, `.nvmrc`, `.gitignore`, `docs/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`
 - Create: `fe/AGENTS.md` (the two Next.js blocks from the root file), `fe/CLAUDE.md` (`@AGENTS.md`)
 - Modify: `fe/package.json` (`db:up` uses `docker compose -f ../compose.yaml`), `.gitignore`, `AGENTS.md`, the orchestrator `SKILL.md`, `hook.py`, `test_hook.py`, `.claude/agents/*.md`
 
 - [x] **Step 1:** Commit the approved specs and this plan: `docs: plan the frontend and backend split`.
-- [ ] **Step 2:** Root changes the hook tests first: `fe/` and `be/` are the source directories; `docs/`, `Makefile` and `compose.yaml` are not. Run `python3 -B -m unittest discover -s .claude/skills/fable-opus-orchestrator/scripts`. Expected: failures about `fe` and `be`.
-- [ ] **Step 3:** Set `SOURCE_PREFIXES = (("fe",), ("be",))`. Add `make check…`, `uv run … pytest|ruff|mypy` and `openapi-typescript` to the blocked gate commands. Update the skill, agents and `AGENTS.md` to the new directories. Run the hook tests again. Expected: OK.
-- [ ] **Step 4:** Move the files with `git mv`, delete the old root `node_modules/`, `.next/`, `test-results/`, `next-env.d.ts` and `tsconfig.tsbuildinfo`, and run `npm ci` in `fe/`.
-- [ ] **Step 5:** Run `npm run check` in `fe/`. Expected: 64 Vitest and 24 Playwright tests pass, and `git status` shows no new generated file.
-- [ ] **Step 6:** Commit: `refactor: move the Next.js app to fe`.
+- [x] **Step 2:** Root changes the hook tests first: `fe/` and `be/` are the source directories; `docs/`, `Makefile` and `compose.yaml` are not. Run `python3 -B -m unittest discover -s .claude/skills/fable-opus-orchestrator/scripts`. Expected: failures about `fe` and `be`.
+- [x] **Step 3:** Set `SOURCE_PREFIXES = (("fe",), ("be",))`. Add `make check…`, `uv run … pytest|ruff|mypy` and `openapi-typescript` to the blocked gate commands. Update the skill, agents and `AGENTS.md` to the new directories. Run the hook tests again. Expected: OK.
+- [x] **Step 4:** Move the files with `git mv`, delete the old root `node_modules/`, `.next/`, `test-results/`, `next-env.d.ts` and `tsconfig.tsbuildinfo`, and run `npm ci` in `fe/`.
+- [x] **Step 5:** Run `npm run check` in `fe/`. Expected: 64 Vitest and 24 Playwright tests pass, and `git status` shows no new generated file.
+- [x] **Step 6:** Commit: `refactor: move the Next.js app to fe`.
 
 ---
 
@@ -210,7 +210,7 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 - Modify: `AGENTS.md`, `.gitignore`, `compose.yaml` if needed, the orchestrator `SKILL.md`, `.claude/agents/*.md`, the status line of `docs/plans/2026-12-26-sign-in.md`
 
 - [ ] **Step 1:** Write the `Makefile` with the targets in split spec section 7. It must work with GNU Make 3.81 and pick Node 24 itself. `make setup` creates a missing `.env` from its example and never overwrites one. `make check` stops at the first failure and runs the contract check through `export-openapi --check` and `openapi-typescript --check`.
-- [ ] **Step 2:** Replace the local `fe/.env`, which only holds the old backend's settings, with `fe/.env.example`. Create `be/.env` from its example.
+- [ ] **Step 2:** Create the local `fe/.env` and `be/.env` from their examples. Leave the old root `.env` for the project owner to delete.
 - [ ] **Step 3:** Update `AGENTS.md`: commands, architecture, and the rules on database access, `user_id` and session checks. Name sign-in, `be/app/services/` and `be/migrations/` as the Opus-only areas in the skill.
 - [ ] **Step 4:** Mark the old sign-in plan as replaced by this one for everything server-side.
 - [ ] **Step 5:** Change a response model. Expected: `make check` fails at the contract check. Undo it.

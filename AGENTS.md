@@ -10,6 +10,8 @@ Architecture and decisions: `docs/specs/2026-12-26-architecture.md`. Read it bef
 - Never push, merge or open a PR unless asked.
 
 ## Commands
+The app is moving to `fe/` (Next.js) and `be/` (Python), following `docs/plans/2026-12-26-fe-be-split.md`. Until that is done, run these in `fe/`.
+
 Use Node 24 (`nvm use`). Docker must be running for the database and for integration and E2E tests.
 - Install: `npm ci`, then `npx playwright install chromium`
 - Configure once: copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` as it explains
@@ -23,15 +25,14 @@ Use Node 24 (`nvm use`). Docker must be running for the database and for integra
 - Final check: `npm run check` (typecheck, lint, all tests, build)
 
 ## Architecture
-- `src/app/`: Next.js pages and routes. Gets data only through functions in `src/server/`.
-- `src/server/`: database, sign-in and domain logic. Server only; never import it from a client component.
-- `src/worker/`: background AI jobs, reuses `src/server/`. Does not exist until US-ENR-01.
-- `scripts/`: account commands and sample data.
-- `drizzle/`: generated migrations. Never edit one that has been committed; generate a new one.
+- `fe/src/app/`: Next.js pages and routes. Gets data only through functions in `fe/src/server/`.
+- `fe/src/server/`: database, sign-in and domain logic. Server only; never import it from a client component.
+- `fe/scripts/`: account commands and sample data.
+- `fe/drizzle/`: generated migrations. Never edit one that has been committed; generate a new one.
 
 ## Mandatory rules
 - Never commit secrets or real customer data.
-- Only `src/server/` and `scripts/` import the database.
+- Only `fe/src/server/` and `fe/scripts/` import the database.
 - Every function that reads or writes a user's data takes `userId` as its first parameter. In the web app it comes from the session, never from the request.
 - Every page or action that needs sign-in checks the session itself. Do not rely on a layout or `proxy.ts`.
 - Every domain table has a required `user_id`, and foreign keys between domain tables include it.
@@ -59,7 +60,7 @@ Use Node 24 (`nvm use`). Docker must be running for the database and for integra
 
 ## Mandatory orchestration for source work
 
-**Claude Code:** Use the [Fable/Opus orchestrator skill](.claude/skills/fable-opus-orchestrator/SKILL.md) for any work that implements, migrates, refactors, reviews, investigates or debugs application source (`src/`, `scripts/`, `tests/`, `drizzle/`). Invoke it on its own, before the first source search, read or edit, including when executing an approved plan. Do not run other tools in the same step. This is a standing request to use subagents for that work. It does not apply to work that touches only docs or configuration.
+**Claude Code:** Use the [Fable/Opus orchestrator skill](.claude/skills/fable-opus-orchestrator/SKILL.md) for any work that implements, migrates, refactors, reviews, investigates or debugs application source (`fe/`, `be/`). Invoke it on its own, before the first source search, read or edit, including when executing an approved plan. Do not run other tools in the same step. This is a standing request to use subagents for that work. It does not apply to work that touches only docs or configuration.
 
 - The root (main session) keeps architecture, decomposition and acceptance. Subagents follow their brief and do not invoke this skill.
 - `haiku-xhigh` (`model: haiku`): locating files, reading named files, short traces, running named gate commands. It never writes source.
@@ -75,21 +76,3 @@ Use Node 24 (`nvm use`). Docker must be running for the database and for integra
 - If a skill conflicts with this file, follow this file. This includes where documents are saved, when to commit, and when to run the full suite.
 - Skills are installed in the repo without a prefix: read `superpowers:<name>` in a skill as `<name>`.
 - Do not edit the skills listed in `skills-lock.json`; put project overrides here.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

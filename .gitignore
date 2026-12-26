@@ -18,6 +18,10 @@ CLAUDE.local.md
 
 # Dependencies and build output
 __pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
 node_modules/
 .next/
 next-env.d.ts
