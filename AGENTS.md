@@ -1,8 +1,8 @@
 # Instructions for AI agents
 
-<TODO: one sentence: what the product is, who uses it, what matters most.>
+AI Study Workspace is a web app where a small invited group captures keywords, gets AI summaries with sources, and explores them as mind maps. What matters most: one account never sees another account's data, and AI never overwrites what a learner wrote.
 
-Values marked `<TODO: ...>` are not decided yet. If a task depends on one, ask; do not guess.
+Architecture and decisions: `docs/specs/2026-12-26-architecture.md`. Read it before designing a feature.
 
 ## Branches
 - Work on a branch created from `main`. Never commit directly to `main`.
@@ -10,18 +10,31 @@ Values marked `<TODO: ...>` are not decided yet. If a task depends on one, ask; 
 - Never push, merge or open a PR unless asked.
 
 ## Commands
-- Install: `<TODO: install command>`
-- Run: `<TODO: dev command>`
-- Test one file: `<TODO: single-file test command>`
-- Final check: `<TODO: typecheck, lint and full test command>`
+Use Node 24 (`nvm use`). Docker must be running for the database and for integration and E2E tests.
+- Install: `npm ci`
+- Start the database: `npm run db:up`
+- Apply migrations: `npm run db:migrate`
+- Run: `npm run dev`
+- Test one file: `npm test -- <path>`
+- Test one E2E file: `npm run test:e2e -- <path>`
+- Final check: `npm run check` (typecheck, lint, all tests, build)
 
 ## Architecture
-- `<TODO: source directory>`: <TODO: what it contains, who imports it>
-- `<TODO: read-only directory, if any>`: read only, never edit.
+- `src/app/`: Next.js pages and routes. Gets data only through functions in `src/server/`.
+- `src/server/`: database, sign-in and domain logic. Server only; never import it from a client component.
+- `src/worker/`: background AI jobs, reuses `src/server/`. Does not exist until US-ENR-01.
+- `scripts/`: account commands and sample data.
+- `drizzle/`: generated migrations. Never edit one that has been committed; generate a new one.
 
 ## Mandatory rules
 - Never commit secrets or real customer data.
-- <TODO: project rules, written so that they can be checked>
+- Only `src/server/` and `scripts/` import the database.
+- Every function that reads or writes a user's data takes `userId` as its first parameter. In the web app it comes from the session, never from the request.
+- Every page or action that needs sign-in checks the session itself. Do not rely on a layout or `proxy.ts`.
+- Every domain table has a required `user_id`, and foreign keys between domain tables include it.
+- Someone else's data and missing data give the same "not found" result. Every new feature has a cross-account test.
+- Only the worker calls AI and web search services. Their API keys never reach the web app or the browser.
+- UI text is in Vietnamese. Code, comments, specs and plans are in English.
 
 ## Ask first
 - Changing an API contract.
