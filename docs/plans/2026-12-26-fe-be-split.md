@@ -172,11 +172,11 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 - `python -m app.cli user-create | user-reset-password | seed | export-openapi [--check]`. Output text matches today's, except that usage lines name the new commands. `export-openapi` needs no environment variables.
 - `python -m tests.support.e2e prepare | create-user | age-session | break-keywords | restore-keywords`, which print JSON and refuse any database except `ai_study_e2e`
 
-- [ ] **Step 1:** Write the code. `seed` uses the same accounts and keywords as `fe/scripts/seed.ts`.
-- [ ] **Step 2:** Tests in `test_keywords`: every case of `keywords.test.ts`; both endpoints return 401 without a session; someone else's, unknown and malformed IDs give identical 404 responses; other UUID spellings are "not found".
-- [ ] **Step 3:** Tests in `test_cli`: every case of `scripts.test.ts`; `export-openapi --check` fails after a change to a response model.
-- [ ] **Step 4:** Run the backend checks. Expected: all pass.
-- [ ] **Step 5:** Commit: `feat: add keywords and account commands to the backend`.
+- [x] **Step 1:** Write the code. `seed` uses the same accounts and keywords as `fe/scripts/seed.ts`.
+- [x] **Step 2:** Tests in `test_keywords`: every case of `keywords.test.ts`; both endpoints return 401 without a session; someone else's, unknown and malformed IDs give identical 404 responses; other UUID spellings are "not found".
+- [x] **Step 3:** Tests in `test_cli`: every case of `scripts.test.ts`; `export-openapi --check` fails after a change to a response model.
+- [x] **Step 4:** Run the backend checks. Expected: all pass.
+- [x] **Step 5:** Commit: `feat: add keywords and account commands to the backend`.
 
 ---
 

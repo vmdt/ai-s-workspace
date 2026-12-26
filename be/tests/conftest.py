@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal
 
+import psycopg
 import pytest
 from argon2 import PasswordHasher
 from fastapi import FastAPI
@@ -73,6 +74,17 @@ def make_session(db: Session, account: Account) -> str:
     token = create_session(db, verified)
     assert token is not None
     return token
+
+
+@pytest.fixture
+def no_connections(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail the test if anything tries to connect to a database."""
+
+    def connect(*args: object, **kwargs: object) -> None:
+        # Not an Exception, so a command cannot catch it and report it as its own failure.
+        pytest.fail("a database connection was attempted")
+
+    monkeypatch.setattr(psycopg, "connect", connect)
 
 
 @pytest.fixture

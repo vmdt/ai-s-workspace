@@ -1,8 +1,9 @@
+from collections.abc import Set
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import inspect, make_url, text
+from sqlalchemy import URL, inspect, make_url, text
 
 from app.db.session import make_engine
 
@@ -10,15 +11,21 @@ ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 ALLOWED_DATABASES = frozenset({"ai_study_test", "ai_study_e2e"})
 
 
+def check_database(url: str, allowed: Set[str]) -> URL:
+    """Return the address for psycopg, or raise if it names a database that is not allowed."""
+    target = make_url(url).set(drivername="postgresql+psycopg")
+    # A `dbname` query parameter would override the name checked here.
+    if target.database not in allowed or "dbname" in target.query:
+        raise ValueError(f"Only these databases can be prepared: {sorted(allowed)}")
+    return target
+
+
 def prepare_database(url: str) -> None:
     """Create the database if it is missing, then migrate it to the latest version.
 
     Tables left by the old TypeScript backend are dropped, so only test databases are accepted.
     """
-    target = make_url(url).set(drivername="postgresql+psycopg")
-    # A `dbname` query parameter would override the name checked here.
-    if target.database not in ALLOWED_DATABASES or "dbname" in target.query:
-        raise ValueError(f"Only these databases can be prepared: {sorted(ALLOWED_DATABASES)}")
+    target = check_database(url, ALLOWED_DATABASES)
 
     server = make_engine(target.set(database="postgres").render_as_string(hide_password=False))
     try:
