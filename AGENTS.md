@@ -46,7 +46,7 @@ Use Node 24 (`nvm use`). Docker must be running for the database and for integra
 
 ## Tests
 - While coding, run only the related tests. Run the full suite once, at the final check.
-- Report a check as passing only after running it and reading its output.
+- Report a check as passing only after running it and reading its output, or after a subagent reports its exact command, exit status and output summary.
 
 ## Workflow
 - Question or feasibility check: answer it, and discard any trial code.
@@ -56,6 +56,20 @@ Use Node 24 (`nvm use`). Docker must be running for the database and for integra
 - Specs go in `docs/specs/YYYY-MM-DD-<name>.md`, plans in `docs/plans/YYYY-MM-DD-<name>.md`. Do not use `docs/superpowers/`.
 - UI prototypes are a single HTML file in `docs/design/<name>/`.
 - Briefs, logs and screenshots are temporary: keep them in gitignored directories and delete them when done.
+
+## Mandatory orchestration for source work
+
+**Claude Code:** Use the [Fable/Opus orchestrator skill](.claude/skills/fable-opus-orchestrator/SKILL.md) for any work that implements, migrates, refactors, reviews, investigates or debugs application source (`src/`, `scripts/`, `tests/`, `drizzle/`). Invoke it on its own, before the first source search, read or edit, including when executing an approved plan. Do not run other tools in the same step. This is a standing request to use subagents for that work. It does not apply to work that touches only docs or configuration.
+
+- The root (main session) keeps architecture, decomposition and acceptance. Subagents follow their brief and do not invoke this skill.
+- `haiku-xhigh` (`model: haiku`): locating files, reading named files, short traces, running named gate commands. It never writes source.
+- `sonnet-high` (`model: sonnet`): implementation of a decided design up to about 10 files, test writing, reproductions and per-task review.
+- `opus-medium` (`model: opus`): only big or hard work, meaning changes over about 10 files that cannot be split, UI prototypes, debugging, any change to sign-in, the database schema or functions that handle user data, and final review.
+- Only `haiku-xhigh` may search application source. Every other subagent dispatches `haiku-xhigh` to find, search or explore, and reads only named files.
+- The root does not edit, read or search application source (including with `grep` or `rg` across the whole repository) and does not run build, test or lint commands. It works from subagent reports and git diffs.
+- Hooks in `.claude/settings.json` enforce these rules from the start of every session and need `python3`. A denied call means delegate; do not bypass it with another tool or script.
+- Do not continue a subagent idle for more than one hour. Dispatch a fresh agent with the earlier findings in its brief.
+- If another skill conflicts on roles, parallel writers or who writes and runs tests, the orchestrator skill wins. The approval and commit rules in this file still apply.
 
 ## Skills
 - If a skill conflicts with this file, follow this file. This includes where documents are saved, when to commit, and when to run the full suite.

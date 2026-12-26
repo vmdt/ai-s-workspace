@@ -17,6 +17,7 @@ CLAUDE.local.md
 .DS_Store
 
 # Dependencies and build output
+__pycache__/
 node_modules/
 .next/
 next-env.d.ts
@@ -25,3 +26,5 @@ next-env.d.ts
 # Test output
 test-results/
 playwright-report/
+
+.temp
