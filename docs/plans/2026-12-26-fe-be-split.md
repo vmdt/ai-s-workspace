@@ -210,20 +210,22 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 - Create: `Makefile`
 - Modify: `AGENTS.md`, `.gitignore`, `compose.yaml` if needed, the orchestrator `SKILL.md`, `.claude/agents/*.md`, the status line of `docs/plans/2026-12-26-sign-in.md`
 
-- [ ] **Step 1:** Write the `Makefile` with the targets in split spec section 7. It must work with GNU Make 3.81 and pick Node 24 itself. `make setup` creates a missing `.env` from its example and never overwrites one. `make check` stops at the first failure and runs the contract check through `export-openapi --check` and `openapi-typescript --check`.
-- [ ] **Step 2:** Create the local `fe/.env` and `be/.env` from their examples. Leave the old root `.env` for the project owner to delete.
-- [ ] **Step 3:** Update `AGENTS.md`: commands, architecture, and the rules on database access, `user_id` and session checks. Name sign-in, `be/app/services/` and `be/migrations/` as the Opus-only areas in the skill.
-- [ ] **Step 4:** Mark the old sign-in plan as replaced by this one for everything server-side.
-- [ ] **Step 5:** Change a response model. Expected: `make check` fails at the contract check. Undo it.
-- [ ] **Step 6:** Run `make db && make seed && make dev`, then sign in with a printed account at http://localhost:3000 and open a keyword. Stop the servers. Expected: it works, and `git status` shows no generated file.
-- [ ] **Step 7:** Commit: `chore: add shared commands and update the instructions`.
+- [x] **Step 1:** Write the `Makefile` with the targets in split spec section 7. It must work with GNU Make 3.81 and pick Node 24 itself. `make setup` creates a missing `.env` from its example and never overwrites one. `make check` stops at the first failure and runs the contract check through `export-openapi --check` and `openapi-typescript --check`.
+- [x] **Step 2:** Create the local `fe/.env` and `be/.env` from their examples. Leave the old root `.env` for the project owner to delete.
+- [x] **Step 3:** Update `AGENTS.md`: commands, architecture, and the rules on database access, `user_id` and session checks. Name sign-in, `be/app/services/` and `be/migrations/` as the Opus-only areas in the skill.
+- [x] **Step 4:** Mark the old sign-in plan as replaced by this one for everything server-side.
+- [x] **Step 5:** Change a response model. Expected: `make check` fails at the contract check. Undo it.
+- [x] **Step 6:** Run `make db && make seed && make dev`, then sign in with a printed account at http://localhost:3000 and open a keyword. Stop the servers. Expected: it works, and `git status` shows no generated file.
+- [x] **Step 7:** Commit: `chore: add shared commands and update the instructions`.
 
 ---
 
 ### Task 7: Final review and check
 
-- [ ] **Step 1:** A fresh `opus-medium` agent reviews `git diff feat/phase-1-capture-library...HEAD` against the three specs and the Review Focus list.
+- [x] **Step 1:** A fresh `opus-medium` agent reviews `git diff feat/phase-1-capture-library...HEAD` against the three specs and the Review Focus list.
 - [ ] **Step 2:** Fix every serious finding, with a failing test first. After two rounds, report instead of starting a third.
+- Found on 2026-12-26: no Critical. Important: no test pinned the 7-day lifetime a session gets at sign-in; API answers had no `Cache-Control`. Both are fixed in Step 2, along with tests for the renewal threshold and the 10-second limit.
+- Left for later: a `statement_timeout` for queries, and the "system interrupted" page a learner sees when the session ends within the few milliseconds between two calls of one page.
 - [ ] **Step 3:** `make check` on the final code. Expected: exit code 0, with at least 25 browser tests.
 - [ ] **Step 4:** Tick the boxes, set the status, commit, and ask the project owner how to integrate the branch.
 

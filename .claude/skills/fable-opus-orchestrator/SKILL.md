@@ -73,9 +73,9 @@ Set both `subagent_type` and the matching `model` on every dispatch. The call ha
 
 **Opus-only areas in this repository, however small the change:**
 
-- sign-in, sessions and account commands
-- the database schema and migrations
-- functions that read or write a user's data (those that take the user's ID)
+- sign-in, sessions and account commands, in both parts (`fe/src/lib/session.ts`, `fe/src/lib/api/server.ts` and `fe/src/proxy.ts` included)
+- the database schema and `be/migrations/`
+- everything in `be/app/services/`, which reads and writes users' data
 - anything that could let AI output overwrite notes or other learner choices
 - the AI pipeline's handling of quota, sources and untrusted web content (`be/app/worker/`, once it exists)
 

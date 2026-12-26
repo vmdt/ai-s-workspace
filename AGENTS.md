@@ -10,35 +10,45 @@ Architecture and decisions: `docs/specs/2026-12-26-architecture.md`. Read it bef
 - Never push, merge or open a PR unless asked.
 
 ## Commands
-The app is moving to `fe/` (Next.js) and `be/` (Python), following `docs/plans/2026-12-26-fe-be-split.md`. Until that is done, run these in `fe/`.
+The app has two parts that run as separate processes: `fe/` (Next.js, port 3000) and `be/` (Python, port 8000). Run the `make` commands from the root.
 
-Use Node 24 (`nvm use`). Docker must be running for the database and for integration and E2E tests.
-- Install: `npm ci`, then `npx playwright install chromium`
-- Configure once: copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` as it explains
-- Start the database: `npm run db:up`
-- Apply migrations: `npm run db:migrate`
-- Create sample accounts, printing their passwords: `npm run db:seed`
-- Run: `npm run dev`
-- Manage accounts: `npm run user:create -- --email <email> --name <name>`, `npm run user:reset-password -- --email <email>`
+You need Node 24 (`nvm install`), `uv` and a running Docker.
+- Set up once: `make setup`. It also creates a missing `fe/.env` and `be/.env` from their examples.
+- Start the database and apply migrations: `make db`. If it fails because a table already exists, the database still has the tables of the old TypeScript backend: drop and recreate `ai_study`.
+- Create sample accounts, printing their passwords: `make seed`
+- Run both parts: `make dev`, then open http://localhost:3000. To run one alone: `npm run dev` in `fe/`, or `uv run python -m app --reload` in `be/`.
+- After changing the API: `make api-types`, and commit both generated files
+- Final check: `make check` (types, lint, API contract, all tests, build)
+
+In `be/`:
+- Manage accounts: `uv run python -m app.cli user-create --email <email> --name <name>`, `uv run python -m app.cli user-reset-password --email <email>`
+- Test one file: `uv run pytest <path>`
+- Create a migration: `uv run alembic revision --autogenerate -m "<message>"`, then review it
+
+In `fe/`:
 - Test one file: `npm test -- <path>`
-- Test one E2E file: `npm run test:e2e -- <path>`
-- Final check: `npm run check` (typecheck, lint, all tests, build)
+- Test one E2E file: `npm run test:e2e -- <path>`. It starts its own servers. Do not run it at the same time as `pytest`: both use the `ai_study_e2e` database.
 
 ## Architecture
-- `fe/src/app/`: Next.js pages and routes. Gets data only through functions in `fe/src/server/`.
-- `fe/src/server/`: database, sign-in and domain logic. Server only; never import it from a client component.
-- `fe/scripts/`: account commands and sample data.
-- `fe/drizzle/`: generated migrations. Never edit one that has been committed; generate a new one.
+- `be/app/api/`: HTTP routes. Get data only through `be/app/services/`.
+- `be/app/services/`: business rules and all queries on users' data.
+- `be/app/db/`, `be/app/core/`: tables and database sessions; configuration, passwords and tokens.
+- `be/app/cli/`: account commands, sample data and the OpenAPI export.
+- `be/migrations/`: Alembic migrations. Never edit one that has been committed; create a new one.
+- `be/openapi.json`: the only contract between the two parts. It is generated, and so is `fe/src/lib/api/schema.d.ts`. Never edit either.
+- `fe/src/app/`, `fe/src/components/`: pages and UI. Pages get data through functions in `fe/src/lib/`.
+- `fe/src/proxy.ts`: forwards the browser's `/api/*` calls to the backend. It makes no access decisions.
 
 ## Mandatory rules
 - Never commit secrets or real customer data.
-- Only `fe/src/server/` and `fe/scripts/` import the database.
-- Every function that reads or writes a user's data takes `userId` as its first parameter. In the web app it comes from the session, never from the request.
-- Every page or action that needs sign-in checks the session itself. Do not rely on a layout or `proxy.ts`.
+- Only `be/` connects to the database. Inside it, `be/app/api/` never does.
+- Every service function that reads or writes a user's data takes `db`, then `user_id`. The API takes `user_id` from the session, never from the request.
+- Every service function ends its transaction before it returns, reads included. Otherwise parallel requests can stall the backend.
+- Every endpoint that needs sign-in declares `CurrentUser`. Every page that needs sign-in calls `requireUser` itself, before reading data. Do not rely on a layout or `proxy.ts`.
 - Every domain table has a required `user_id`, and foreign keys between domain tables include it.
 - Someone else's data and missing data give the same "not found" result. Every new feature has a cross-account test.
-- Only the worker calls AI and web search services. Their API keys never reach the web app or the browser.
-- UI text is in Vietnamese. Code, comments, specs and plans are in English.
+- Only the worker calls AI and web search services. Their API keys never reach `fe/` or the browser.
+- UI text is in Vietnamese and exists only in `fe/`. Code, comments, specs and plans are in English.
 
 ## Ask first
 - Changing an API contract.
