@@ -9,7 +9,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "AI Study Workspace",
+  title: { default: "AI Study Workspace", template: "%s | AI Study Workspace" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
