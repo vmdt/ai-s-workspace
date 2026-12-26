@@ -18,6 +18,7 @@
 - UI copy, pages and behavior do not change. Visible text exists only in `fe/`.
 - The titles, steps and expected text of the 24 browser tests do not change.
 - Every service function that touches a user's data takes `db`, then `user_id`. The API takes `user_id` only from the session.
+- Every service function ends its transaction before it returns, reads included. Found in the Task 3 review: otherwise about 55 parallel requests stall the backend.
 - Never print, log or commit the content of `.env`. Database errors must not log query values (`hide_parameters=True`).
 - Leave the existing change in `.mcp.json` out of every commit.
 - One commit per task on `refactor/fe-be-split`, using explicit paths and the attribution line the session requires. No push, no merge.
@@ -131,18 +132,18 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 
 **Interfaces (produces):**
 - `security`: `hash_password(password) -> str`, `verify_password(password_hash: str | None, password) -> bool` (always computes a hash, also for `None`), `generate_password() -> str`, `new_token() -> str`, `hash_token(token) -> str`
-- `accounts`: `create_account(db, email, name) -> CreatedAccount(user_id, password)`, `reset_password(db, email) -> str`, `authenticate(db, email, password) -> User | None`, `AccountError` with the four English messages used today
-- `sessions`: `create_session(db, user_id) -> str`, `find_user(db, token) -> User | None`, `renew_session(db, token) -> bool`, `delete_session(db, token) -> None`
+- `accounts`: `create_account(db, email, name) -> CreatedAccount(user_id, password)`, `reset_password(db, email) -> str`, `authenticate(db, email, password) -> VerifiedUser | None`, `AccountError` with the four English messages used today
+- `sessions`: `create_session(db, verified) -> str | None` (nothing if the password changed since it was checked), `find_user(db, token) -> SignedInUser | None`, `renew_session(db, token) -> bool`, `delete_session(db, token) -> None`
 - `rate_limit`: `allow_attempt(db, key, limit=5, window=timedelta(minutes=1)) -> bool`, one atomic upsert, committed before the password is checked
 - `CurrentUser`, a FastAPI dependency type, or 401 `UNAUTHENTICATED`
 - The four `/api/auth/*` endpoints in split spec section 5
 
 **Order in `POST /api/auth/sign-in`:** origin, input format, attempt limit, password, new session. A malformed request guesses nothing, so it does not count as an attempt.
 
-- [ ] **Step 1:** Write the code. Follow sign-in spec section 5, rules 1, 2 and 4 to 12.
-- [ ] **Step 2:** Tests in `test_security`: generated passwords have 20 letters and digits and differ; a token's hash is not the token; a password over 128 characters is refused without hashing.
-- [ ] **Step 3:** Tests in `test_accounts`: every case of `accounts.test.ts`.
-- [ ] **Step 4:** Tests in `test_auth`:
+- [x] **Step 1:** Write the code. Follow sign-in spec section 5, rules 1, 2 and 4 to 12.
+- [x] **Step 2:** Tests in `test_security`: generated passwords have 20 letters and digits and differ; a token's hash is not the token; a password over 128 characters is refused without hashing.
+- [x] **Step 3:** Tests in `test_accounts`: every case of `accounts.test.ts`.
+- [x] **Step 4:** Tests in `test_auth`:
   - the correct password opens a session, and the cookie has exactly the attributes in rule 9, with `Secure` only for an HTTPS address
   - a wrong password and an unknown email give the same response, and both run a password check
   - no endpoint creates an account
@@ -152,9 +153,9 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
   - an expired, deleted, empty, very long or non-ASCII cookie gets 401
   - sign-out deletes only this session and also succeeds without one
   - signing in deletes the user's expired sessions
-- [ ] **Step 5:** Run the backend checks from Task 2, Step 3. Expected: all pass.
-- [ ] **Step 6:** An `opus-medium` agent that did not write the code reviews it against sign-in spec section 5. Fix every serious finding, with a failing test first.
-- [ ] **Step 7:** Commit: `feat: add sign-in to the backend`.
+- [x] **Step 5:** Run the backend checks from Task 2, Step 3. Expected: all pass.
+- [x] **Step 6:** An `opus-medium` agent that did not write the code reviews it against sign-in spec section 5. Fix every serious finding, with a failing test first.
+- [x] **Step 7:** Commit: `feat: add sign-in to the backend`.
 
 ---
 
@@ -228,4 +229,4 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 
 ## Not covered here
 
-Deployment. Before the first one, confirm that the backend is unreachable from outside, and that the host always sets `X-Real-IP` and overwrites a value sent by a client.
+Deployment. Before the first one, decide whether the session cookie gets the `__Host-` prefix, which matters if the app shares a domain with other sites. Also confirm that the backend is unreachable from outside, and that the host always sets `X-Real-IP` and overwrites a value sent by a client.

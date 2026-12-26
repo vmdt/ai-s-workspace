@@ -1,6 +1,10 @@
+import uuid
 from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import Literal
 
 import pytest
+from argon2 import PasswordHasher
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -9,6 +13,8 @@ from app.core.config import Settings
 from app.db.models import Base
 from app.db.session import Session, make_engine
 from app.main import create_app
+from app.services.accounts import authenticate, create_account
+from app.services.sessions import create_session
 from tests.support.database import prepare_database
 
 DATABASE_URL = "postgres://app:app@localhost:5433/ai_study_test"
@@ -44,3 +50,40 @@ def client(app: FastAPI) -> Iterator[TestClient]:
         app, base_url=APP_URL, headers={"Origin": APP_URL}, raise_server_exceptions=False
     ) as test_client:
         yield test_client
+
+
+@dataclass(frozen=True)
+class Account:
+    id: uuid.UUID
+    email: str
+    password: str
+
+
+def make_account(
+    db: Session, email: str = "learner@example.test", name: str = "Learner"
+) -> Account:
+    created = create_account(db, email, name)
+    return Account(created.user_id, email, created.password)
+
+
+def make_session(db: Session, account: Account) -> str:
+    """Sign in without HTTP, so that no attempt is counted. Returns the token."""
+    verified = authenticate(db, account.email, account.password)
+    assert verified is not None
+    token = create_session(db, verified)
+    assert token is not None
+    return token
+
+
+@pytest.fixture
+def verifications(monkeypatch: pytest.MonkeyPatch) -> list[str | bytes]:
+    """The hashes the password hasher was asked to verify against, one per call."""
+    calls: list[str | bytes] = []
+    verify = PasswordHasher.verify
+
+    def spy(self: PasswordHasher, hash: str | bytes, password: str | bytes) -> Literal[True]:
+        calls.append(hash)
+        return verify(self, hash, password)
+
+    monkeypatch.setattr(PasswordHasher, "verify", spy)
+    return calls

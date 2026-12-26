@@ -11,17 +11,22 @@ def make_engine(database_url: str) -> Engine:
         database_url,
         hide_parameters=True,
         pool_pre_ping=True,
+        # Fail before the frontend stops waiting, which it does after 10 seconds.
+        pool_timeout=5,
         connect_args={"connect_timeout": 5},
     )
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
-    return sessionmaker(engine)
+    # Otherwise reading a returned object after the commit would start a new transaction.
+    return sessionmaker(engine, expire_on_commit=False)
 
 
 def ping(db: Session) -> bool:
     try:
         db.execute(text("select 1"))
+        db.commit()
     except SQLAlchemyError:
+        db.rollback()
         return False
     return True

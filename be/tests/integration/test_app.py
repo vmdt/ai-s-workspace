@@ -84,6 +84,38 @@ def test_a_post_from_the_app_origin_is_not_forbidden(client: TestClient) -> None
     assert response.status_code == 405
 
 
+MAX_BODY = 1_048_576
+
+
+@pytest.mark.parametrize("has_length", [True, False], ids=["length", "chunked"])
+@pytest.mark.parametrize(
+    ("size", "status", "code"),
+    [(MAX_BODY, 422, "INVALID_INPUT"), (MAX_BODY + 1, 413, "BODY_TOO_LARGE")],
+    ids=["at the limit", "over"],
+)
+def test_a_body_over_one_mebibyte_is_refused(
+    client: TestClient,
+    caplog: pytest.LogCaptureFixture,
+    has_length: bool,
+    size: int,
+    status: int,
+    code: str,
+) -> None:
+    half = b"x" * (size // 2)
+    chunks = [half, b"x" * (size - len(half))]
+
+    response = client.post(
+        "/api/auth/sign-in",
+        content=b"".join(chunks) if has_length else iter(chunks),
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert ("content-length" in response.request.headers) is has_length
+    assert response.status_code == status
+    assert response.json() == error_body(code)
+    assert "Unexpected" not in caplog.text
+
+
 @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
 def test_the_api_description_is_not_served(client: TestClient, path: str) -> None:
     assert client.get(path).status_code == 404

@@ -41,8 +41,9 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
         location = error.errors()[0]["loc"]
-        # Malformed JSON is located by a character position, which names no field.
-        field = location[-1] if location and isinstance(location[-1], str) else None
+        # The body as a whole is located by "body" alone, and malformed JSON by a character
+        # position. Neither names a field.
+        field = location[-1] if len(location) > 1 and isinstance(location[-1], str) else None
         return error_response(422, "INVALID_INPUT", field)
 
     @app.exception_handler(HTTPException)
@@ -53,6 +54,8 @@ def add_error_handlers(app: FastAPI) -> None:
             response = error_response(405, "METHOD_NOT_ALLOWED")
             response.headers.update(error.headers or {})
             return response
+        if error.status_code == 413:
+            return error_response(413, "BODY_TOO_LARGE")
         if error.status_code == 400:
             # FastAPI's answer to a body it cannot decode.
             return error_response(422, "INVALID_INPUT")

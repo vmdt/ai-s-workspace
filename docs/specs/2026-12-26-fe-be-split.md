@@ -79,7 +79,7 @@ docs/  compose.yaml  Makefile  AGENTS.md
 | `GET /api/keywords/{id}` | 200 with the keyword | 401 `UNAUTHENTICATED`, 404 `NOT_FOUND` |
 | `GET /api/health` | 200 when the database answers | 503 `UNAVAILABLE` |
 
-Any request that changes something also gets 403 `FORBIDDEN_ORIGIN` when its origin is wrong. An unexpected failure is 500 `INTERNAL`, without details.
+Any request that changes something also gets 403 `FORBIDDEN_ORIGIN` when its origin is wrong. A body over 1 MB gets 413 `BODY_TOO_LARGE`. An unexpected failure is 500 `INTERNAL`, without details.
 
 ## 6. How the parts talk
 
@@ -143,6 +143,6 @@ Account commands run in `be/`: `uv run python -m app.cli user-create` and `user-
 
 ## 11. Decided by the spec author
 
-- Synchronous database access in the backend. It is simpler, and 20 users do not need more.
+- Synchronous database access in the backend. It is simpler, and 20 users do not need more. Every service function ends its transaction before it returns, because a request that keeps a connection while it waits can stall the whole backend.
 - A `Makefile` for the shared commands, so neither part depends on the other's tools.
 - The work happens on `refactor/fe-be-split`, which starts from the unmerged `feat/phase-1-capture-library`.
