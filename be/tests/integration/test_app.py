@@ -1,0 +1,140 @@
+import logging
+from collections.abc import Iterator
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.api.deps import DbSession
+from app.core.config import Settings
+from app.db.models import User
+from app.main import create_app
+from tests.conftest import APP_URL
+
+SECRET_MESSAGE = "token=hunter2-secret-token"
+SECRET_EMAIL = "secret-inserted-value@example.test"
+
+
+def error_body(code: str) -> dict[str, dict[str, str | None]]:
+    return {"error": {"code": code, "field": None}}
+
+
+def test_health_is_ok(client: TestClient) -> None:
+    response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_health_without_a_database_is_unavailable() -> None:
+    settings = Settings(
+        database_url="postgres://app:app@localhost:1/ai_study_test",
+        app_url=APP_URL,
+        _env_file=None,
+    )
+
+    with TestClient(create_app(settings), base_url=APP_URL) as client:
+        response = client.get("/api/health")
+
+    assert response.status_code == 503
+    assert response.json() == error_body("UNAVAILABLE")
+
+
+def test_an_unknown_path_is_not_found(client: TestClient) -> None:
+    response = client.get("/api/nothing")
+
+    assert response.status_code == 404
+    assert response.json() == error_body("NOT_FOUND")
+
+
+def test_a_wrong_method_is_not_allowed(client: TestClient) -> None:
+    response = client.post("/api/health")
+
+    assert response.status_code == 405
+    assert response.json() == error_body("METHOD_NOT_ALLOWED")
+    assert response.headers["allow"] == "GET"
+
+
+def test_a_trailing_slash_is_not_redirected(client: TestClient) -> None:
+    response = client.get("/api/health/", follow_redirects=False)
+
+    assert response.status_code == 404
+    assert "location" not in response.headers
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [None, "http://evil.test", "null", "http://app.test.evil.test"],
+    ids=["missing", "foreign", "null", "lookalike"],
+)
+def test_a_post_from_another_origin_is_forbidden(client: TestClient, origin: str | None) -> None:
+    del client.headers["origin"]
+    headers = {} if origin is None else {"Origin": origin}
+
+    response = client.post("/api/health", headers=headers)
+
+    assert response.status_code == 403
+    assert response.json() == error_body("FORBIDDEN_ORIGIN")
+
+
+def test_a_post_from_the_app_origin_is_not_forbidden(client: TestClient) -> None:
+    response = client.post("/api/health", headers={"Origin": APP_URL})
+
+    # It gets past the origin check to the router, which has no POST here.
+    assert response.status_code == 405
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_the_api_description_is_not_served(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 404
+
+
+@pytest.fixture
+def failing_client(settings: Settings) -> Iterator[TestClient]:
+    app: FastAPI = create_app(settings)
+
+    @app.get("/test/raise")
+    def raise_error() -> None:
+        raise RuntimeError(SECRET_MESSAGE)
+
+    @app.get("/test/insert")
+    def insert_twice(db: DbSession) -> None:
+        # Postgres quotes the duplicate email in its message.
+        for _ in range(2):
+            db.add(User(name="Learner", email=SECRET_EMAIL, password_hash="not-a-real-hash"))
+        db.commit()
+
+    # Server exceptions are raised here: one that escapes the app would be logged by uvicorn.
+    with TestClient(app, base_url=APP_URL) as client:
+        yield client
+
+
+@pytest.mark.parametrize(
+    ("path", "secret", "type_names"),
+    [
+        ("/test/raise", SECRET_MESSAGE, ["builtins.RuntimeError"]),
+        (
+            "/test/insert",
+            SECRET_EMAIL,
+            ["sqlalchemy.exc.IntegrityError", "psycopg.errors.UniqueViolation"],
+        ),
+    ],
+    ids=["raise", "insert"],
+)
+def test_an_unexpected_error_reveals_no_message(
+    failing_client: TestClient,
+    caplog: pytest.LogCaptureFixture,
+    path: str,
+    secret: str,
+    type_names: list[str],
+) -> None:
+    caplog.set_level(logging.DEBUG)
+
+    response = failing_client.get(path)
+
+    assert response.status_code == 500
+    assert response.json() == error_body("INTERNAL")
+    assert secret not in response.text
+    assert secret not in caplog.text
+    for type_name in type_names:
+        assert type_name in caplog.text

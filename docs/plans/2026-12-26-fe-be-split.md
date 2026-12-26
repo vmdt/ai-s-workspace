@@ -111,14 +111,14 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 
 **Decisions:** Ruff rule `TID251` bans `sqlalchemy`, `psycopg` and `app.db.models` in `app/api/`; `app/db/session.py` re-exports the `Session` type. Mypy runs in strict mode. The OpenAPI page and `/docs` are off.
 
-- [ ] **Step 1:** Create the project with `uv` and Python 3.14, install the packages, and write the code above.
-- [ ] **Step 2:** Tests:
+- [x] **Step 1:** Create the project with `uv` and Python 3.14, install the packages, and write the code above.
+- [x] **Step 2:** Tests:
   - `test_config`: valid values load; each variable, missing or empty, is named and no value is shown; a non-Postgres address is refused; `app_url` loses its path and trailing slash.
   - `test_schema`: migrations run on an empty database and the models match them (`alembic check`); a keyword of only whitespace is refused; deleting a user deletes their sessions and keywords.
   - `test_app`: health returns 200, or 503 `UNAVAILABLE` when the database is unreachable; an unknown path returns 404 `NOT_FOUND` in the standard shape; an unexpected error returns 500 `INTERNAL` without details, and the log has no query values; a POST with a missing or foreign `Origin` returns 403 `FORBIDDEN_ORIGIN`; `/api/health/` does not redirect.
   - Start `python -m app` without `DATABASE_URL`. Expected: exit code 1 and one line naming it.
-- [ ] **Step 3:** In `be/`: `uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest`. Expected: all pass. Add a temporary `import sqlalchemy` to `app/api/health.py`. Expected: Ruff reports `TID251`. Remove it.
-- [ ] **Step 4:** Commit: `feat: add the Python backend foundation`.
+- [x] **Step 3:** In `be/`: `uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest`. Expected: all pass. Add a temporary `import sqlalchemy` to `app/api/health.py`. Expected: Ruff reports `TID251`. Remove it.
+- [x] **Step 4:** Commit: `feat: add the Python backend foundation`.
 
 ---
 
