@@ -26,7 +26,14 @@ async function makeAccount(texts: string[]): Promise<TestAccount> {
   return { email, password, keywords };
 }
 
-type WorkerFixtures = { accountA: TestAccount; accountB: TestAccount };
+type WorkerFixtures = {
+  accountA: TestAccount;
+  accountB: TestAccount;
+  accountEmpty: TestAccount;
+};
+
+export const htmlKeyword = "<b>đậm</b>";
+export const longKeyword = "x".repeat(300);
 
 export const test = base.extend<object, WorkerFixtures>({
   // A new address per test, so tests do not use up each other's 5 attempts.
@@ -36,13 +43,26 @@ export const test = base.extend<object, WorkerFixtures>({
   },
   accountA: [
     async ({}, provide) => {
-      await provide(await makeAccount(["Spaced repetition", "Quang hợp"]));
+      await provide(
+        await makeAccount([
+          "Spaced repetition",
+          "Quang hợp",
+          htmlKeyword,
+          longKeyword,
+        ]),
+      );
     },
     { scope: "worker" },
   ],
   accountB: [
     async ({}, provide) => {
       await provide(await makeAccount(["Của riêng B"]));
+    },
+    { scope: "worker" },
+  ],
+  accountEmpty: [
+    async ({}, provide) => {
+      await provide(await makeAccount([]));
     },
     { scope: "worker" },
   ],

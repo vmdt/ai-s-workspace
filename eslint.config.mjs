@@ -34,6 +34,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     ".next/**",
     "next-env.d.ts",
+    "test-results/**",
+    "playwright-report/**",
     // Agent tooling and scratch files, not project code
     ".claude/**",
     ".superpowers/**",
