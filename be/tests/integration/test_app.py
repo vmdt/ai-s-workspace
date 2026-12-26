@@ -1,15 +1,17 @@
 import logging
+import uuid
 from collections.abc import Iterator
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 
 from app.api.deps import DbSession
 from app.core.config import Settings
 from app.db.models import User
+from app.db.session import Session
 from app.main import create_app
-from tests.conftest import APP_URL
+from tests.conftest import APP_URL, make_account, make_session
 
 SECRET_MESSAGE = "token=hunter2-secret-token"
 SECRET_EMAIL = "secret-inserted-value@example.test"
@@ -38,6 +40,7 @@ def test_health_without_a_database_is_unavailable() -> None:
 
     assert response.status_code == 503
     assert response.json() == error_body("UNAVAILABLE")
+    assert response.headers.get_list("cache-control") == ["no-store"]
 
 
 def test_an_unknown_path_is_not_found(client: TestClient) -> None:
@@ -125,6 +128,11 @@ def test_the_api_description_is_not_served(client: TestClient, path: str) -> Non
 def failing_client(settings: Settings) -> Iterator[TestClient]:
     app: FastAPI = create_app(settings)
 
+    @app.get("/api/test/cacheable")
+    def cacheable(response: Response) -> None:
+        response.headers["Cache-Control"] = "public, max-age=60"
+
+    @app.get("/api/test/raise")
     @app.get("/test/raise")
     def raise_error() -> None:
         raise RuntimeError(SECRET_MESSAGE)
@@ -170,3 +178,50 @@ def test_an_unexpected_error_reveals_no_message(
     assert secret not in caplog.text
     for type_name in type_names:
         assert type_name in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "signed_in", "status"),
+    [
+        ("GET", "/api/health", False, 200),
+        ("GET", "/api/auth/me", True, 200),
+        ("GET", "/api/keywords", True, 200),
+        ("GET", "/api/test/cacheable", False, 200),
+        ("POST", "/api/auth/sign-out", True, 204),
+        ("GET", "/api/auth/me", False, 401),
+        ("GET", "/api/keywords", False, 401),
+        ("GET", f"/api/keywords/{uuid.UUID(int=0)}", True, 404),
+        ("GET", "/api/nothing", False, 404),
+        ("POST", "/api/health", False, 405),
+        ("GET", "/api/test/raise", False, 500),
+    ],
+)
+def test_an_answer_is_never_stored(
+    failing_client: TestClient, db: Session, method: str, path: str, signed_in: bool, status: int
+) -> None:
+    headers = {"Origin": APP_URL}
+    if signed_in:
+        headers["Cookie"] = f"session={make_session(db, make_account(db))}"
+
+    response = failing_client.request(method, path, headers=headers)
+
+    assert response.status_code == status
+    assert response.headers.get_list("cache-control") == ["no-store"]
+
+
+@pytest.mark.parametrize(
+    ("origin", "size", "status"),
+    [("http://evil.test", 1, 403), (APP_URL, MAX_BODY + 1, 413), (APP_URL, 1, 422)],
+    ids=["origin", "too large", "invalid"],
+)
+def test_a_refusal_of_a_post_is_never_stored(
+    client: TestClient, origin: str, size: int, status: int
+) -> None:
+    response = client.post(
+        "/api/auth/sign-in",
+        content=b"x" * size,
+        headers={"Origin": origin, "Content-Type": "application/json"},
+    )
+
+    assert response.status_code == status
+    assert response.headers.get_list("cache-control") == ["no-store"]

@@ -1,6 +1,14 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { getKeyword, listKeywords } from "@/lib/keywords";
 import { getCurrentUser } from "@/lib/session";
 
@@ -83,6 +91,15 @@ test("throws on a server error without the body or the cookie", async () => {
   expect(message).toContain("500");
   expect(message).not.toContain("private-body-text");
   expect(message).not.toContain("token-123");
+});
+
+test("gives up on the backend after 10 seconds", async () => {
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValue(AbortSignal.abort());
+  onTestFinished(() => timeout.mockRestore());
+  await expect(getCurrentUser()).rejects.toThrow();
+  expect(timeout).toHaveBeenCalledWith(10_000);
 });
 
 test("gives no keyword for a 404", async () => {

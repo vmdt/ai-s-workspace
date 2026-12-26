@@ -10,7 +10,7 @@
 
 **Spec:** [docs/specs/2026-12-26-fe-be-split.md](../specs/2026-12-26-fe-be-split.md). Sign-in rules: [docs/specs/2026-12-26-sign-in.md](../specs/2026-12-26-sign-in.md), section 5. Isolation rules: [docs/specs/2026-12-26-architecture.md](../specs/2026-12-26-architecture.md), section 5.
 
-**Status:** approved 2026-12-26.
+**Status:** approved and completed 2026-12-26. Not integrated yet.
 
 ## Global Constraints
 
@@ -223,11 +223,11 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 ### Task 7: Final review and check
 
 - [x] **Step 1:** A fresh `opus-medium` agent reviews `git diff feat/phase-1-capture-library...HEAD` against the three specs and the Review Focus list.
-- [ ] **Step 2:** Fix every serious finding, with a failing test first. After two rounds, report instead of starting a third.
+- [x] **Step 2:** Fix every serious finding, with a failing test first. After two rounds, report instead of starting a third.
 - Found on 2026-12-26: no Critical. Important: no test pinned the 7-day lifetime a session gets at sign-in; API answers had no `Cache-Control`. Both are fixed in Step 2, along with tests for the renewal threshold and the 10-second limit.
 - Left for later: a `statement_timeout` for queries, and the "system interrupted" page a learner sees when the session ends within the few milliseconds between two calls of one page.
-- [ ] **Step 3:** `make check` on the final code. Expected: exit code 0, with at least 25 browser tests.
-- [ ] **Step 4:** Tick the boxes, set the status, commit, and ask the project owner how to integrate the branch.
+- [x] **Step 3:** `make check` on the final code. Expected: exit code 0, with at least 25 browser tests.
+- [x] **Step 4:** Tick the boxes, set the status, commit, and ask the project owner how to integrate the branch.
 
 ## Not covered here
 

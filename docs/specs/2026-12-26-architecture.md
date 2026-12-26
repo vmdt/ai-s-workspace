@@ -121,6 +121,7 @@ The full layout is in the [split spec](2026-12-26-fe-be-split.md).
 - **Origin check:** the API refuses a request that changes something unless its `Origin` header is the app's own address.
 - **AI progress:** `GET /api/enrichment-status`, polled every 3 seconds while a job is active. No WebSocket.
 - **Sign-in:** `/api/auth/*`, handled by the API.
+- **Caching:** every API answer carries `Cache-Control: no-store`, so no cache can hand one learner's data to another.
 - **Contract:** generated from the backend code. An error is `{"error": {"code", "field"}}` and never contains UI text.
 
 | Error code | Meaning |
@@ -128,6 +129,7 @@ The full layout is in the [split spec](2026-12-26-fe-be-split.md).
 | `UNAUTHENTICATED` | Not signed in, or the session expired |
 | `NOT_FOUND` | Does not exist, or belongs to another account |
 | `INVALID_INPUT` | Invalid data, with the field name |
+| `BODY_TOO_LARGE`, `METHOD_NOT_ALLOWED` | The request itself is wrong. The app never sends one |
 | `DUPLICATE` | Already exists, with the ID of the existing item |
 | `CONFLICT` | The data changed, so the action no longer applies |
 | `INVALID_CREDENTIALS` | Wrong email or password |

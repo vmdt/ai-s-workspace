@@ -80,7 +80,7 @@ def _stack_frames(error: BaseException) -> str:
 
 
 class UnexpectedErrorMiddleware:
-    """Answers 500 for anything unexpected. Must be the outermost middleware.
+    """Answers 500 for anything unexpected. Must enclose every middleware that can fail.
 
     It logs types and stack frames but never an exception's message, because Postgres puts row
     values in it. It does not re-raise, because uvicorn would log the message.

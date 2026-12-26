@@ -79,7 +79,7 @@ docs/  compose.yaml  Makefile  AGENTS.md
 | `GET /api/keywords/{id}` | 200 with the keyword | 401 `UNAUTHENTICATED`, 404 `NOT_FOUND` |
 | `GET /api/health` | 200 when the database answers | 503 `UNAVAILABLE` |
 
-Any request that changes something also gets 403 `FORBIDDEN_ORIGIN` when its origin is wrong. A body over 1 MB gets 413 `BODY_TOO_LARGE`. An unexpected failure is 500 `INTERNAL`, without details.
+Any request that changes something also gets 403 `FORBIDDEN_ORIGIN` when its origin is wrong. A body over 1 MB gets 413 `BODY_TOO_LARGE`. An unexpected failure is 500 `INTERNAL`, without details. Every answer carries `Cache-Control: no-store`, errors included.
 
 ## 6. How the parts talk
 

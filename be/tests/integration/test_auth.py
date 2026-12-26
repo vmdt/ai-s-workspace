@@ -107,6 +107,17 @@ def set_times(db: Session, renewed_ago: str, expires_in: str) -> None:
     )
 
 
+def assert_just_renewed(db: Session) -> None:
+    """The only session was renewed within the last minute and lasts a week from then."""
+    [row] = rows(
+        db,
+        'select extract(epoch from expires_at - now()) as "left",'
+        " extract(epoch from now() - renewed_at) as age from session",
+    )
+    assert WEEK - 60 < row.left <= WEEK
+    assert 0 <= row.age < 60
+
+
 def test_the_right_password_signs_in(client: TestClient, account: Account) -> None:
     response = sign_in(client, account.email, account.password)
 
@@ -115,6 +126,14 @@ def test_the_right_password_signs_in(client: TestClient, account: Account) -> No
     token, attributes = cookie_parts(response)
     assert attributes == sorted(COOKIE_ATTRIBUTES)
     assert me(client, token).json() == response.json()
+
+
+def test_signing_in_starts_a_session_of_a_week(
+    client: TestClient, db: Session, account: Account
+) -> None:
+    assert sign_in(client, account.email, account.password).status_code == 200
+
+    assert_just_renewed(db)
 
 
 @pytest.mark.parametrize(("scheme", "secure"), [("https", True), ("http", False)])
@@ -350,8 +369,13 @@ def test_only_the_hash_of_the_token_is_stored(
 
 @pytest.mark.parametrize(
     ("renewed_ago", "expires_in", "extended"),
-    [("2 days", "5 days", True), ("1 hour", "6 days 23 hours", False)],
-    ids=["two-days", "one-hour"],
+    [
+        ("2 days", "5 days", True),
+        ("25 hours", "5 days 23 hours", True),
+        ("23 hours", "6 days 1 hour", False),
+        ("1 hour", "6 days 23 hours", False),
+    ],
+    ids=["two-days", "25-hours", "23-hours", "one-hour"],
 )
 def test_renew_extends_a_session_once_a_day(
     client: TestClient,
@@ -370,13 +394,7 @@ def test_renew_extends_a_session_once_a_day(
     assert response.status_code == 204
     assert cookie_parts(response) == (token, sorted(COOKIE_ATTRIBUTES))
     if extended:
-        [row] = rows(
-            db,
-            'select extract(epoch from expires_at - now()) as "left",'
-            " extract(epoch from now() - renewed_at) as age from session",
-        )
-        assert WEEK - 60 < row.left <= WEEK
-        assert 0 <= row.age < 60
+        assert_just_renewed(db)
     else:
         assert times(db) == before
 
