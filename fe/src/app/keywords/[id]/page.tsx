@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { formatDate } from "@/lib/format-date";
-import { getKeyword } from "@/server/keywords";
-import { requireUser } from "@/server/session";
+import { getKeyword } from "@/lib/keywords";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Keyword" };
 
@@ -14,7 +14,7 @@ export default async function KeywordPage({
 }: PageProps<"/keywords/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/keywords/${id}`);
-  const keyword = await getKeyword(user.id, id);
+  const keyword = await getKeyword(id);
   if (!keyword) notFound();
 
   return (

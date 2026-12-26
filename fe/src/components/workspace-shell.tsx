@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { CurrentUser } from "@/server/session";
+import type { CurrentUser } from "@/lib/session";
 import { SessionRenewal } from "./session-renewal";
 import { SignOutButton } from "./sign-out-button";
 

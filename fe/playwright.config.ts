@@ -1,23 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
-
-const port = 3100;
-const env = {
-  DATABASE_URL: "postgres://app:app@localhost:5433/ai_study_e2e",
-  BETTER_AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else",
-  BETTER_AUTH_URL: `http://localhost:${port}`,
-};
-
-// The fixtures use the server code directly, so they need the same settings.
-Object.assign(process.env, env);
+import { backendEnv, baseURL } from "./tests/e2e/environment";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   workers: 3,
   timeout: 10_000,
   use: {
-    baseURL: env.BETTER_AUTH_URL,
+    baseURL,
     trace: "retain-on-failure",
   },
   projects: [
@@ -34,11 +24,29 @@ export default defineConfig({
       dependencies: ["chromium"],
     },
   ],
-  webServer: {
-    command: `npm run build && npm run start -- -p ${port}`,
-    // Wait for the port, not a page: a broken page should fail its own test.
-    port,
-    env,
-    timeout: 60_000,
-  },
+  // Started one at a time, in this order. A server already running is an error.
+  webServer: [
+    {
+      command:
+        "uv run python -m tests.support.e2e prepare && uv run python -m app --port 8100",
+      cwd: "../be",
+      url: "http://127.0.0.1:8100/api/health",
+      env: backendEnv,
+      timeout: 60_000,
+    },
+    {
+      command: "npm run build && npm run start -- -p 3100",
+      // Wait for the port, not a page: a broken page should fail its own test.
+      port: 3100,
+      env: { API_URL: "http://127.0.0.1:8100" },
+      timeout: 60_000,
+    },
+    {
+      // A frontend without a backend, as nothing listens on port 8199. It
+      // serves the build of the entry above.
+      command: "npm run start -- -p 3101",
+      port: 3101,
+      env: { API_URL: "http://127.0.0.1:8199" },
+    },
+  ],
 });

@@ -190,17 +190,17 @@ A pure move. The app still uses its TypeScript backend, so every existing test m
 
 **Interfaces:**
 - Consumes: the API contract, and the `tests.support.e2e` commands from Task 4
-- Produces: `getCurrentUser(): Promise<CurrentUser | null>` (only a 401 means `null`), `requireUser(returnTo): Promise<CurrentUser>`, `listKeywords(): Promise<Keyword[]>`, `getKeyword(id): Promise<Keyword | null>` (only a 404 means `null`), `signInErrorMessage({ status?, code? }): string`, `parseEnv(source): { API_URL: string }`. Any other response throws, so `error.tsx` explains it.
+- Produces: `getCurrentUser(): Promise<CurrentUser | null>` (`null` only for a 401 or when there is no session cookie, so the sign-in page still opens while the backend is down), `requireUser(returnTo): Promise<CurrentUser>`, `listKeywords(): Promise<Keyword[]>`, `getKeyword(id): Promise<Keyword | null>` (only a 404 means `null`), `signInErrorMessage({ status?, code?, field? }): string`, `parseEnv(source): { API_URL: string }`. Any other response throws, so `error.tsx` explains it.
 
-**Decisions:** the server client sends only the `session` cookie, uses `cache: "no-store"` and stops after 10 seconds. `SessionRenewal` posts to `/api/auth/renew`. Playwright starts the backend on 127.0.0.1:8100 and the frontend on 3100.
+**Decisions:** the server client sends only the `session` cookie, uses `cache: "no-store"` and stops after 10 seconds. `SessionRenewal` posts to `/api/auth/renew`. `API_URL` is read when it is needed, so a build works without it. Playwright starts the backend on 127.0.0.1:8100 and the frontend on 3100. The backend tests also empty `ai_study_e2e`, so they never run at the same time as the browser tests.
 
-- [ ] **Step 1:** Generate the types, write the code, delete the old backend and uninstall the seven packages in split spec section 8.
-- [ ] **Step 2:** `rg -n "better-auth|drizzle|from \"pg\"|zod" fe --glob '!package-lock.json'`. Expected: no result. In `fe/`: `npm run typecheck && npm run lint`. Expected: exit 0.
-- [ ] **Step 3:** Unit tests: `env` covers `API_URL`; `sign-in-messages` covers the new codes and a failure without a code; `return-path` is unchanged.
-- [ ] **Step 4:** Browser tests: change only setup, endpoint addresses and the cookie name. Expected: the same 24 titles, all passing.
-- [ ] **Step 5:** Add one browser test in the `outage` project: with the backend stopped, sign-in shows "Chưa đăng nhập được. Kiểm tra kết nối rồi thử lại." and the library shows "Chưa tải được trang này." Use a second frontend on port 3101 that points at an unused port.
-- [ ] **Step 6:** Compare `git diff` for `fe/tests/e2e/` with the constraint on titles, steps and expected text.
-- [ ] **Step 7:** Commit: `refactor: use the Python backend from the frontend`.
+- [x] **Step 1:** Generate the types, write the code, delete the old backend and uninstall the seven packages in split spec section 8.
+- [x] **Step 2:** `rg -n "better-auth|drizzle|from \"pg\"|zod" fe --glob '!package-lock.json'`. Expected: no result. In `fe/`: `npm run typecheck && npm run lint`. Expected: exit 0.
+- [x] **Step 3:** Unit tests: `env` covers `API_URL`; `sign-in-messages` covers the new codes and a failure without a code; `return-path` is unchanged.
+- [x] **Step 4:** Browser tests: change only setup, endpoint addresses and the cookie name. Expected: the same 24 titles, all passing.
+- [x] **Step 5:** Add one browser test in the `outage` project: with the backend stopped, sign-in shows "Chưa đăng nhập được. Kiểm tra kết nối rồi thử lại." and the library shows "Chưa tải được trang này." Use a second frontend on port 3101 that points at an unused port.
+- [x] **Step 6:** Compare `git diff` for `fe/tests/e2e/` with the constraint on titles, steps and expected text.
+- [x] **Step 7:** Commit: `refactor: use the Python backend from the frontend`.
 
 ---
 

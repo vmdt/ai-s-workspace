@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState, useSyncExternalStore } from "react";
-import { authClient } from "@/lib/auth-client";
+import { api } from "@/lib/api/browser";
 import { invalidEmail, signInErrorMessage } from "./messages";
 
 type Errors = { email?: string; password?: string; form?: string };
@@ -38,13 +38,23 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
 
     setSending(true);
     try {
-      const { error } = await authClient.signIn.email({ email, password });
-      if (!error) {
+      const { response, error } = await api.POST("/api/auth/sign-in", {
+        body: { email, password },
+      });
+      if (response.ok) {
         // A full page load, so nothing from the signed-out state remains.
         window.location.assign(returnTo);
         return;
       }
-      setErrors({ form: signInErrorMessage(error) });
+      // While the backend is down the body is plain text, without these fields.
+      const detail = error?.error;
+      setErrors({
+        form: signInErrorMessage({
+          status: response.status,
+          code: detail?.code,
+          field: detail?.field ?? undefined,
+        }),
+      });
     } catch {
       setErrors({ form: signInErrorMessage({}) });
     }

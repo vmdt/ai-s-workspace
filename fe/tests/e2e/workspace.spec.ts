@@ -116,7 +116,7 @@ test("a daily visitor gets a renewed cookie, not only a renewed session", async 
   page,
   accountEmpty,
 }) => {
-  const isRenewal = "**/api/auth/get-session";
+  const isRenewal = "**/api/auth/renew";
   const firstVisit = page.waitForResponse(isRenewal);
   await signIn(page, accountEmpty);
   await firstVisit;
@@ -125,7 +125,7 @@ test("a daily visitor gets a renewed cookie, not only a renewed session", async 
   const nextVisit = page.waitForResponse(isRenewal);
   await page.goto("/library");
   const cookies = await (await nextVisit).headerValue("set-cookie");
-  expect(cookies).toContain("session_token=");
+  expect(cookies).toContain("session=");
 });
 
 test("works with the keyboard alone", async ({ page, accountA }) => {

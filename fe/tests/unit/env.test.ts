@@ -1,26 +1,51 @@
-import { expect, test } from "vitest";
-import { parseEnv } from "@/server/env";
+import { afterEach, expect, test, vi } from "vitest";
+import { apiUrl, parseEnv } from "@/lib/env";
 
-const valid = {
-  DATABASE_URL: "postgres://app:app@localhost:5433/ai_study",
-  BETTER_AUTH_SECRET: "x".repeat(32),
-  BETTER_AUTH_URL: "http://localhost:3000",
-};
+const password = "s3cret-passw0rd";
 
-test("returns valid configuration", () => {
-  expect(parseEnv({ ...valid, UNRELATED: "1" })).toEqual(valid);
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
-test.each(Object.keys(valid))("names %s when it is missing", (name) => {
-  expect(() => parseEnv({ ...valid, [name]: undefined })).toThrow(name);
+test.each([
+  ["http://localhost", "http://localhost"],
+  ["https://api.example.test", "https://api.example.test"],
+  ["http://127.0.0.1:8000", "http://127.0.0.1:8000"],
+  ["http://localhost:8000/", "http://localhost:8000"],
+])("takes the origin of %s", (value, origin) => {
+  expect(parseEnv({ API_URL: value, UNRELATED: "1" })).toEqual({
+    API_URL: origin,
+  });
 });
 
-test.each(Object.keys(valid))("names %s when it is empty", (name) => {
-  expect(() => parseEnv({ ...valid, [name]: "" })).toThrow(name);
+test.each([
+  ["a missing value", undefined],
+  ["an empty value", ""],
+  ["a value that is not an address", "backend"],
+  ["another protocol", "ftp://localhost"],
+  ["a path", "http://localhost:8000/api"],
+  ["a query", "http://localhost:8000/?a=1"],
+  ["a hash", "http://localhost:8000/#a"],
+  ["a user name", "http://user@localhost:8000"],
+  ["a password", `http://user:${password}@localhost:8000`],
+])("names API_URL for %s", (_, value) => {
+  expect(() => parseEnv({ API_URL: value })).toThrow("API_URL");
 });
 
-test("rejects a secret under 32 characters without showing it", () => {
-  const parse = () => parseEnv({ ...valid, BETTER_AUTH_SECRET: "short-value" });
-  expect(parse).toThrow("BETTER_AUTH_SECRET");
-  expect(parse).not.toThrow("short-value");
+test.each([
+  `http://user:${password}@localhost:8000`,
+  `ftp://user:${password}@localhost`,
+  `${password} is not an address`,
+])("does not show the rejected value %#", (value) => {
+  const parse = () => parseEnv({ API_URL: value });
+  expect(parse).toThrow("API_URL");
+  expect(parse).not.toThrow(password);
+});
+
+test("reads the address when called, not when imported", () => {
+  vi.stubEnv("API_URL", "http://localhost:8001");
+  expect(apiUrl()).toBe("http://localhost:8001");
+
+  vi.stubEnv("API_URL", "http://localhost:8002/");
+  expect(apiUrl()).toBe("http://localhost:8002");
 });

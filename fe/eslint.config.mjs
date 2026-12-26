@@ -5,32 +5,6 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  {
-    // Data access goes through src/server, which always filters by user.
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/server/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "@/server/db",
-                "@/server/db/*",
-                "**/server/db",
-                "**/server/db/*",
-                "pg",
-                "drizzle-orm",
-                "drizzle-orm/*",
-              ],
-              message: "Use a function from src/server instead.",
-            },
-          ],
-        },
-      ],
-    },
-  },
   globalIgnores([
     ".next/**",
     "next-env.d.ts",

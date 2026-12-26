@@ -1,9 +1,9 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { randomInt } from "node:crypto";
+import path from "node:path";
+import { promisify } from "node:util";
 import { test as base, expect, type Page } from "@playwright/test";
-import { eq } from "drizzle-orm";
-import { createAccount } from "@/server/accounts";
-import { db } from "@/server/db";
-import { keyword, session, user } from "@/server/db/schema";
+import { backendEnv } from "./environment";
 
 export { expect };
 
@@ -14,17 +14,28 @@ export type TestAccount = {
   keywords: { id: string; text: string }[];
 };
 
-async function makeAccount(texts: string[]): Promise<TestAccount> {
-  const email = `${randomUUID()}@example.test`;
-  const { userId, password } = await createAccount({ email, name: "Test" });
-  const keywords = texts.map((text, index) => ({
-    id: randomUUID(),
-    userId,
-    text,
-    createdAt: new Date(Date.UTC(2026, 0, 20 - index, 5)),
-  }));
-  if (keywords.length) await db.insert(keyword).values(keywords);
-  return { email, password, keywords };
+const execute = promisify(execFile);
+const backendDirectory = path.resolve(__dirname, "../../../be");
+
+/** Runs a data command of the backend; be/tests/support/e2e.py lists them. */
+export async function runBackend<T>(...args: string[]): Promise<T> {
+  try {
+    const { stdout } = await execute(
+      "uv",
+      ["run", "python", "-m", "tests.support.e2e", ...args],
+      { cwd: backendDirectory, env: { ...process.env, ...backendEnv } },
+    );
+    return JSON.parse(stdout) as T;
+  } catch (error) {
+    const { stderr, message } = error as Error & { stderr?: string };
+    throw new Error(`${args[0]} failed: ${stderr || message}`);
+  }
+}
+
+/** The keywords are dated 20 January 2026 and earlier, a day apart. */
+function makeAccount(texts: string[]): Promise<TestAccount> {
+  const keywords = texts.map((text) => `--keyword=${text}`);
+  return runBackend("create-user", ...keywords);
 }
 
 type WorkerFixtures = {
@@ -87,7 +98,5 @@ export async function signIn(page: Page, account: TestAccount): Promise<void> {
 
 /** Makes the account's sessions look last renewed this many days ago. */
 export async function ageSession(email: string, days: number): Promise<void> {
-  const [{ id }] = await db.select().from(user).where(eq(user.email, email));
-  const expiresAt = new Date(Date.now() + (7 - days) * 24 * 60 * 60 * 1000);
-  await db.update(session).set({ expiresAt }).where(eq(session.userId, id));
+  await runBackend("age-session", `--email=${email}`, `--days=${days}`);
 }

@@ -23,7 +23,7 @@ test("accepts an email with capitals and surrounding spaces", async ({
 
 test("asks for empty fields without sending anything", async ({ page }) => {
   let requests = 0;
-  await page.route("**/api/auth/sign-in/**", (route) => {
+  await page.route("**/api/auth/sign-in", (route) => {
     requests++;
     return route.abort();
   });
@@ -57,7 +57,7 @@ test("explains a wrong password and keeps the email", async ({
 test("stops the 6th attempt in a minute", async ({ page, accountB }) => {
   await page.goto("/sign-in");
   for (let attempt = 1; attempt <= 6; attempt++) {
-    const answered = page.waitForResponse("**/api/auth/sign-in/email");
+    const answered = page.waitForResponse("**/api/auth/sign-in");
     await fillSignIn(page, accountB.email, "wrong-password");
     await answered;
   }
@@ -70,14 +70,14 @@ test("explains a lost connection and lets the user retry", async ({
   page,
   accountA,
 }) => {
-  await page.route("**/api/auth/sign-in/email", (route) => route.abort());
+  await page.route("**/api/auth/sign-in", (route) => route.abort());
   await page.goto("/sign-in");
   await fillSignIn(page, accountA.email, accountA.password);
   await expect(page.locator(alert)).toHaveText(
     "Chưa đăng nhập được. Kiểm tra kết nối rồi thử lại.",
   );
 
-  await page.unroute("**/api/auth/sign-in/email");
+  await page.unroute("**/api/auth/sign-in");
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   await expect(page).toHaveURL("/library");
 });
@@ -85,7 +85,7 @@ test("explains a lost connection and lets the user retry", async ({
 test("locks the button while sending", async ({ page, accountA }) => {
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route("**/api/auth/sign-in/email", async (route) => {
+  await page.route("**/api/auth/sign-in", async (route) => {
     await held;
     await route.continue();
   });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { safeReturnPath } from "@/lib/return-path";
-import { getCurrentUser } from "@/server/session";
+import { getCurrentUser } from "@/lib/session";
 import { Illustration } from "./illustration";
 import { SignInForm } from "./sign-in-form";
 

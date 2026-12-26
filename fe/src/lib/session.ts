@@ -1,20 +1,25 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  createServerApi,
+  getSessionToken,
+  unexpectedAnswer,
+} from "@/lib/api/server";
 import { signInPath } from "@/lib/return-path";
-import { auth } from "./auth";
 
 export type CurrentUser = { id: string; name: string; email: string };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-    // A page cannot send a renewed cookie, so it must not renew the session
-    // either. SessionRenewal does both through the auth endpoint.
-    query: { disableRefresh: true },
-  });
-  if (!session) return null;
+  // Without a cookie, the sign-in page opens even while the backend is down.
+  if (!(await getSessionToken())) return null;
 
-  const { id, name, email } = session.user;
+  const api = await createServerApi();
+  const { data, response } = await api.GET("/api/auth/me");
+  if (response.status === 401) return null;
+  if (response.status !== 200 || !data) {
+    throw unexpectedAnswer("GET /api/auth/me", response);
+  }
+
+  const { id, name, email } = data;
   return { id, name, email };
 }
 

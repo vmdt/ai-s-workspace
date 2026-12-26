@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { formatDate } from "@/lib/format-date";
-import { listKeywords } from "@/server/keywords";
-import { requireUser } from "@/server/session";
+import { listKeywords } from "@/lib/keywords";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Thư viện" };
 
 export default async function LibraryPage() {
   const user = await requireUser("/library");
-  const keywords = await listKeywords(user.id);
+  const keywords = await listKeywords();
 
   return (
     <WorkspaceShell user={user} current="/library">

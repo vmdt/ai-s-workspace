@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { api } from "@/lib/api/browser";
 
 export function SignOutButton() {
   const [sending, setSending] = useState(false);
@@ -11,8 +11,8 @@ export function SignOutButton() {
     setSending(true);
     setFailed(false);
     try {
-      const { error } = await authClient.signOut();
-      if (!error) {
+      const { response } = await api.POST("/api/auth/sign-out");
+      if (response.ok) {
         // A full page load, so no private data stays in memory.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/sign-in");
