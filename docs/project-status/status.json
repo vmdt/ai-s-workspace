@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 3,
+  "project": "ai-study-workspace",
+  "revision": 5,
+  "updatedAt": "2026-12-26T06:26:33.909768Z",
+  "requiredChecks": [
+    "make check"
+  ],
+  "items": [
+    {
+      "id": "sign-in",
+      "title": "Sign in to a private workspace (US-CAP-01)",
+      "kind": "feature",
+      "status": "done",
+      "summary": "Learners sign in and see only their own keywords. Now served by the Python backend. On branch refactor/fe-be-split, not merged.",
+      "owner": "",
+      "updatedAt": "2026-12-26T06:10:20.321205Z"
+    },
+    {
+      "id": "fe-be-split",
+      "title": "Split into a Next.js frontend and a Python backend",
+      "kind": "chore",
+      "status": "done",
+      "summary": "fe/ (port 3000) and be/ (port 8000) run separately. On branch refactor/fe-be-split, not merged.",
+      "owner": "",
+      "updatedAt": "2026-12-26T06:10:20.847003Z"
+    },
+    {
+      "id": "project-status-skill",
+      "title": "Project status tracking skill",
+      "kind": "skill",
+      "status": "implemented",
+      "summary": "Skill, hooks and rules are in place; testing stopped by the user after one round. Next: the user's review and make check. Not committed.",
+      "owner": "",
+      "updatedAt": "2026-12-26T06:15:07.760150Z"
+    },
+    {
+      "id": "quick-add-keyword",
+      "title": "Quickly add a keyword (US-CAP-02)",
+      "kind": "feature",
+      "status": "spec",
+      "summary": "Spec saved; waiting for approval. Coding also waits for refactor/fe-be-split to be merged.",
+      "owner": "",
+      "updatedAt": "2026-12-26T06:26:33.909768Z"
+    }
+  ]
+}

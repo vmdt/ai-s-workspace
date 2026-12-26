@@ -1,5 +1,7 @@
 # Split into a Next.js frontend and a Python backend
 
+**Tracking ID:** fe-be-split
+
 Date: 2026-12-26. Status: approved 2026-12-26.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md). Sign-in behavior: [2026-12-26-sign-in.md](2026-12-26-sign-in.md).
 

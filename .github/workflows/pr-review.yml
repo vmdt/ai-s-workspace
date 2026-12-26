@@ -1,0 +1,76 @@
+# Reviews each pull request for the team lead. The review rules are in REVIEW.md, not here:
+# this file only runs Claude with them. Setup and switching to Copilot: docs/code-review.md.
+name: PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# A new push replaces a review that is still running.
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  claude:
+    # Set the repository variable PR_REVIEWER to anything but "claude" to turn this job off.
+    # Forks and bots are skipped: they get no secrets, so the job could only fail.
+    if: >-
+      (vars.PR_REVIEWER == '' || vars.PR_REVIEWER == 'claude') &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      # Checks out the merge commit. Its first parent is the base branch.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The action restores AGENTS.md and .claude/ from the base branch, but not REVIEW.md.
+      # Without this step a pull request could rewrite the rules of its own review.
+      - name: Take the review rules from the base branch
+        run: git checkout HEAD^1 -- REVIEW.md
+
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          # One of the two secrets is enough. See docs/code-review.md.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The project's hooks stop a main session from reading fe/ and be/, which a reviewer must do.
+          settings: |
+            {
+              "disableAllHooks": true,
+              "disabledMcpjsonServers": ["playwright", "notion"]
+            }
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} of ${{ github.repository }} for the team lead.
+
+            Read REVIEW.md first and follow it exactly. Then read the mandatory rules in AGENTS.md.
+            The pull request is checked out in the current directory. REVIEW.md and AGENTS.md there come from
+            the base branch; the diff shows any change to them.
+
+            1. Read the pull request with `gh pr view` and `gh pr diff`, then the code around each change.
+            2. Read what was already reported, with `gh pr view ${{ github.event.pull_request.number }} --comments` and
+               `gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments`.
+               Do not post a problem again that already has an inline comment.
+            3. Post each new problem with `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`.
+            4. Post the summary for the current state of the pull request, including earlier problems that are still open:
+               `gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body "..."`
+               Write the text directly in a single-quoted --body. Heredocs, variables and `$(...)` are refused.
+
+            Only what you post on GitHub is read. Your final message is not.
+          claude_args: |
+            --model opus
+            --effort medium
+            --permission-mode default
+            --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment ${{ github.event.pull_request.number }}:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments)"
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch,Agent"

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "revision": 5,
+  "id": "quick-add-keyword",
+  "title": "Quickly add a keyword (US-CAP-02)",
+  "kind": "feature",
+  "status": "spec",
+  "summary": "Spec saved; waiting for approval. Coding also waits for refactor/fe-be-split to be merged.",
+  "owner": "",
+  "artifacts": [
+    {
+      "kind": "spec",
+      "path": "docs/specs/2026-12-26-quick-add-keyword.md"
+    }
+  ],
+  "verification": [],
+  "blockedReason": "",
+  "completionNote": "",
+  "createdAt": "2026-12-26T06:26:33.909768Z",
+  "updatedAt": "2026-12-26T06:26:33.909768Z",
+  "history": [
+    {
+      "at": "2026-12-26T06:26:33.909768Z",
+      "source": "brainstorming",
+      "note": "Spec saved",
+      "from": null,
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-26-quick-add-keyword.md"
+        }
+      ]
+    }
+  ]
+}

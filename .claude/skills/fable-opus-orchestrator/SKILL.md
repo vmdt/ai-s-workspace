@@ -145,6 +145,8 @@ Before the first dispatch of a wave, write a task table. A single read-only look
 
 **The root designs; the writer implements.** Anything the writer has to invent is a decision made outside the root's review. Fill every slot. A slot you cannot fill means more design is needed before dispatching.
 
+When the work has a tracking ID, start every dispatch prompt, read-only ones included, with `Tracking ID: <id>#<step>` on its own line, for example `sign-in#task-3`. It is how the `project-status` skill tells the tokens of parallel tasks apart. Agents that a subagent dispatches inherit it.
+
 1. **Goal and acceptance.** The user-visible outcome and the checks that prove it, including the acceptance criteria from the spec.
 2. **The design, decided.** Exact files to create and modify; every exported signature; for the frontend, what runs on the server and what is a client component; data flow; the error codes and what the user sees for each. For UI, add a **Prototype** line: its path, the states this task must reproduce, and any ruling that overrides it. Where the prototype and the brief disagree, the writer stops and reports.
 3. **Context pack.** Findings already collected: existing symbols with `path:line`, contracts, fixtures, and the relevant Next.js guide. Name one sibling file as the style exemplar.

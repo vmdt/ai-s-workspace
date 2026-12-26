@@ -68,9 +68,26 @@ In `fe/`:
 - UI prototypes are a single HTML file in `docs/design/<name>/`.
 - Briefs, logs and screenshots are temporary: keep them in gitignored directories and delete them when done.
 
+## Code review
+- Before raising a PR, use the `requesting-code-review` skill. Its reviewer is `opus-medium` and also gets `REVIEW.md`.
+- When a review comes back, from a person or a tool, use the `receiving-code-review` skill before changing anything. Two fix rounds at most, as above.
+- Raising a PR on GitHub starts an automatic review for the team lead. `REVIEW.md` holds its rules, whichever tool runs it. Setup and switching tools: `docs/code-review.md`.
+- An automatic reviewer only comments. The team lead decides and merges.
+- Replying on GitHub or pushing fixes still needs a request from the user.
+
+## Project tracking
+Progress lives in `docs/project-status/`. Read `status.json` there to see what is in flight.
+
+- Use the `project-status` skill when saving a spec or plan, starting, resuming or finishing implementation, or recording a blocker, and to answer questions about progress or token use. Discussion alone creates no item.
+- Specs and plans carry `**Tracking ID:** <id>` under the title. Reuse it; never create a second ID for the same work.
+- When work on a task starts, run `python3 .claude/skills/project-status/scripts/usage.py focus <id> --from-start`.
+- Every subagent dispatch prompt for tracked work contains `Tracking ID: <id>#<step>` on its own line.
+- Only the root session writes tracking data, and only through the skill's scripts. Subagents report to it.
+- `done` needs a real passing `make check`. Never record a check that did not run.
+
 ## Mandatory orchestration for source work
 
-**Claude Code:** Use the [Fable/Opus orchestrator skill](.claude/skills/fable-opus-orchestrator/SKILL.md) for any work that implements, migrates, refactors, reviews, investigates or debugs application source (`fe/`, `be/`). Invoke it on its own, before the first source search, read or edit, including when executing an approved plan. Do not run other tools in the same step. This is a standing request to use subagents for that work. It does not apply to work that touches only docs or configuration.
+**Claude Code:** Use the [Fable/Opus orchestrator skill](.claude/skills/fable-opus-orchestrator/SKILL.md) for any work that implements, migrates, refactors, reviews, investigates or debugs application source (`fe/`, `be/`). Invoke it on its own, before the first source search, read or edit, including when executing an approved plan. Do not run other tools in the same step. This is a standing request to use subagents for that work. It does not apply to work that touches only docs or configuration. It does not apply to an automatic PR reviewer on GitHub either, which reads source itself and follows `REVIEW.md`.
 
 - The root (main session) keeps architecture, decomposition and acceptance. Subagents follow their brief and do not invoke this skill.
 - `haiku-xhigh` (`model: haiku`): locating files, reading named files, short traces, running named gate commands. It never writes source.

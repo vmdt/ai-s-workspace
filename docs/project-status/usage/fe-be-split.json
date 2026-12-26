@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-be-split",
+  "runs": [
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-26T04:05:31.415Z",
+      "endedAt": "2026-12-26T05:50:35.884Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 83,
+          "input": 182,
+          "cacheWrite": 422365,
+          "cacheRead": 20102045,
+          "output": 128914
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "aef1319f089aadfad",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Next.js proxying facts",
+      "startedAt": "2026-12-26T04:08:00.721Z",
+      "endedAt": "2026-12-26T04:11:19.585Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 44,
+          "input": 88,
+          "cacheWrite": 121628,
+          "cacheRead": 3326505,
+          "output": 39809
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a53856fb8fd2c8501",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Inventory code for the split",
+      "startedAt": "2026-12-26T04:08:01.183Z",
+      "endedAt": "2026-12-26T04:11:09.295Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 11,
+          "input": 22,
+          "cacheWrite": 122016,
+          "cacheRead": 603693,
+          "output": 48025
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "acbfa682329d19ee8",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Trial of the proxy and FastAPI",
+      "startedAt": "2026-12-26T04:14:51.499Z",
+      "endedAt": "2026-12-26T04:18:36.788Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 10,
+          "input": 20,
+          "cacheWrite": 56273,
+          "cacheRead": 388163,
+          "output": 16577
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a931aecdfecb47dc1",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Move the Next.js app to fe/",
+      "startedAt": "2026-12-26T04:24:38.900Z",
+      "endedAt": "2026-12-26T04:28:32.660Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 12,
+          "input": 26,
+          "cacheWrite": 62432,
+          "cacheRead": 562010,
+          "output": 8600
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "ab217d1014f53644b",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Find path dependencies before move",
+      "startedAt": "2026-12-26T04:24:47.359Z",
+      "endedAt": "2026-12-26T04:26:11.946Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 58525,
+          "cacheRead": 172000,
+          "output": 19068
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a49ea3ff6eec215f1",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Build the backend foundation",
+      "startedAt": "2026-12-26T04:29:19.079Z",
+      "endedAt": "2026-12-26T04:32:57.299Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 78178,
+          "cacheRead": 452074,
+          "output": 22994
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a9afd95e7c67827fc",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Test the backend foundation",
+      "startedAt": "2026-12-26T04:33:25.282Z",
+      "endedAt": "2026-12-26T04:37:14.129Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 14,
+          "input": 30,
+          "cacheWrite": 67403,
+          "cacheRead": 814657,
+          "output": 20047
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "afdb8777cd62e5104",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Check FastAPI telemetry parameter",
+      "startedAt": "2026-12-26T04:33:35.296Z",
+      "endedAt": "2026-12-26T04:34:59.103Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 14,
+          "input": 28,
+          "cacheWrite": 84805,
+          "cacheRead": 814688,
+          "output": 17590
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "aca8b59de49dc8fbb",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Build sign-in in the backend",
+      "startedAt": "2026-12-26T04:37:57.424Z",
+      "endedAt": "2026-12-26T04:58:06.316Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 18,
+          "input": 42,
+          "cacheWrite": 170413,
+          "cacheRead": 1304174,
+          "output": 35621
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a9d5f3067a8b7d0b2",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Test backend sign-in",
+      "startedAt": "2026-12-26T04:41:47.162Z",
+      "endedAt": "2026-12-26T04:46:36.250Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 60954,
+          "cacheRead": 510946,
+          "output": 28055
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a32c7282342f0b664",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Security review of sign-in",
+      "startedAt": "2026-12-26T04:41:48.243Z",
+      "endedAt": "2026-12-26T04:49:53.684Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 73669,
+          "cacheRead": 536076,
+          "output": 17841
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "af05258e8f94b70c5",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate backend tests and body limit",
+      "startedAt": "2026-12-26T04:50:29.689Z",
+      "endedAt": "2026-12-26T04:53:06.860Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 16,
+          "input": 32,
+          "cacheWrite": 97327,
+          "cacheRead": 987720,
+          "output": 35710
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "aa054e8cbcebaecb9",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Collect facts for Task 4",
+      "startedAt": "2026-12-26T04:59:11.881Z",
+      "endedAt": "2026-12-26T05:02:59.921Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 19,
+          "input": 38,
+          "cacheWrite": 121344,
+          "cacheRead": 1345828,
+          "output": 50942
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "ac1b6626c3fdcd661",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Build keywords and commands",
+      "startedAt": "2026-12-26T05:03:58.207Z",
+      "endedAt": "2026-12-26T05:07:32.909Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 72349,
+          "cacheRead": 218180,
+          "output": 19764
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a2034de6eec85b66b",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Test keywords and commands",
+      "startedAt": "2026-12-26T05:08:05.683Z",
+      "endedAt": "2026-12-26T05:20:01.349Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 11,
+          "input": 24,
+          "cacheWrite": 88392,
+          "cacheRead": 786799,
+          "output": 30280
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a9a58d36d272ab5d5",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Map the frontend for Task 5",
+      "startedAt": "2026-12-26T05:08:17.494Z",
+      "endedAt": "2026-12-26T05:19:29.353Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 16,
+          "input": 32,
+          "cacheWrite": 90188,
+          "cacheRead": 853462,
+          "output": 45814
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a8ba1baf0fd23f26d",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Report accounts, sessions, config symbols",
+      "startedAt": "2026-12-26T05:08:18.685Z",
+      "endedAt": "2026-12-26T05:08:38.038Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 40300,
+          "cacheRead": 30430,
+          "output": 5942
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a8cb453a93542654a",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Switch frontend to Python backend",
+      "startedAt": "2026-12-26T05:21:05.095Z",
+      "endedAt": "2026-12-26T05:23:04.012Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 5,
+          "input": 12,
+          "cacheWrite": 76889,
+          "cacheRead": 193310,
+          "output": 5587
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "ab5f4a057d12ea0bb",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate frontend files",
+      "startedAt": "2026-12-26T05:21:20.563Z",
+      "endedAt": "2026-12-26T05:22:22.110Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 45883,
+          "cacheRead": 150138,
+          "output": 15612
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "ac1088cb5ed835f4b",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Switch frontend to Python backend",
+      "startedAt": "2026-12-26T05:24:11.880Z",
+      "endedAt": "2026-12-26T05:29:44.365Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 11,
+          "input": 26,
+          "cacheWrite": 92177,
+          "cacheRead": 730990,
+          "output": 18002
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a85bb0b7e12a42538",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate frontend files",
+      "startedAt": "2026-12-26T05:24:36.697Z",
+      "endedAt": "2026-12-26T05:25:30.503Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 14,
+          "cacheWrite": 32926,
+          "cacheRead": 254519,
+          "output": 12870
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "adc3750c60e9b7d48",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Acceptance search for removed libraries",
+      "startedAt": "2026-12-26T05:27:29.708Z",
+      "endedAt": "2026-12-26T05:27:55.739Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 3,
+          "input": 6,
+          "cacheWrite": 27439,
+          "cacheRead": 85269,
+          "output": 6487
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a8356c97c26e105a1",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Prove frontend behavior is unchanged",
+      "startedAt": "2026-12-26T05:29:58.897Z",
+      "endedAt": "2026-12-26T05:34:54.905Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 14,
+          "input": 32,
+          "cacheWrite": 89104,
+          "cacheRead": 872051,
+          "output": 24532
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a591d380778b4a3e8",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Check Playwright webServer start order",
+      "startedAt": "2026-12-26T05:30:13.705Z",
+      "endedAt": "2026-12-26T05:31:08.678Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 11,
+          "input": 22,
+          "cacheWrite": 42937,
+          "cacheRead": 479205,
+          "output": 11254
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a42d298ea3e4891c2",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Search fe for old dependency names",
+      "startedAt": "2026-12-26T05:34:01.442Z",
+      "endedAt": "2026-12-26T05:34:05.890Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 21825,
+          "cacheRead": 46634,
+          "output": 1092
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a01c699cc8ebadaee",
+      "step": "",
+      "source": "focus",
+      "agentType": "sonnet-high",
+      "label": "Verify the shared commands",
+      "startedAt": "2026-12-26T05:36:22.573Z",
+      "endedAt": "2026-12-26T05:42:26.083Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 13,
+          "input": 32,
+          "cacheWrite": 52293,
+          "cacheRead": 606680,
+          "output": 16031
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "aa7a7692734d9480e",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Final review of the split",
+      "startedAt": "2026-12-26T05:36:49.832Z",
+      "endedAt": "2026-12-26T05:40:27.978Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 8,
+          "input": 16,
+          "cacheWrite": 178827,
+          "cacheRead": 721229,
+          "output": 22341
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "aedcfd1e0fac1af9d",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Report fe scripts and webServer",
+      "startedAt": "2026-12-26T05:38:33.766Z",
+      "endedAt": "2026-12-26T05:38:45.402Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 22234,
+          "cacheRead": 45323,
+          "output": 2830
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "affea2f62cf71fdc3",
+      "step": "",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Report sign-in and library selectors",
+      "startedAt": "2026-12-26T05:40:23.300Z",
+      "endedAt": "2026-12-26T05:41:15.186Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 33870,
+          "cacheRead": 212837,
+          "output": 11394
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "ae50efa490cb7866b",
+      "step": "",
+      "source": "focus",
+      "agentType": "opus-medium",
+      "label": "Fix the final review findings",
+      "startedAt": "2026-12-26T05:42:36.887Z",
+      "endedAt": "2026-12-26T05:45:35.664Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 6,
+          "input": 14,
+          "cacheWrite": 55028,
+          "cacheRead": 264165,
+          "output": 8843
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a30882986064d4178",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Run the final check",
+      "startedAt": "2026-12-26T05:45:43.959Z",
+      "endedAt": "2026-12-26T05:49:30.280Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 8,
+          "input": 16,
+          "cacheWrite": 48604,
+          "cacheRead": 271228,
+          "output": 7789
+        }
+      }
+    },
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "a536592ab791f7f40",
+      "step": "",
+      "source": "focus",
+      "agentType": "haiku-xhigh",
+      "label": "Time the backend tests",
+      "startedAt": "2026-12-26T05:49:41.507Z",
+      "endedAt": "2026-12-26T05:50:12.441Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 21526,
+          "cacheRead": 42084,
+          "output": 2074
+        }
+      }
+    }
+  ]
+}

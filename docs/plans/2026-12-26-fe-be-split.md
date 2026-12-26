@@ -1,5 +1,7 @@
 # Frontend and Backend Split Implementation Plan
 
+**Tracking ID:** fe-be-split
+
 > **For agentic workers:** execute this plan with the `fable-opus-orchestrator` skill. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** The same app, split into a Next.js frontend in `fe/` and a Python backend in `be/`, with no visible change for learners.

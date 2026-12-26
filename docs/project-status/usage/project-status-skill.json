@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "project-status-skill",
+  "runs": [
+    {
+      "session": "b34fcf31-0ccb-4282-85ed-fe0bdb18de07",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-26T06:05:47.783Z",
+      "endedAt": "2026-12-26T06:15:18.564Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 33,
+          "input": 76,
+          "cacheWrite": 223556,
+          "cacheRead": 6499248,
+          "output": 36821
+        }
+      }
+    }
+  ]
+}
