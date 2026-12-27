@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import {
   expect,
   fillSignIn,
@@ -15,6 +15,7 @@ const field = (page: Page) => page.getByLabel("Keyword hoặc liên kết");
 const error = (page: Page) => dialog(page).getByRole("alert");
 const status = (page: Page) => page.getByRole("status");
 const confirmation = (page: Page) => status(page).locator("p");
+const card = (page: Page) => status(page).locator(":scope > div");
 const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
@@ -40,6 +41,15 @@ async function add(page: Page, text: string): Promise<void> {
   await expect(confirmation(page)).toHaveText(added(text));
 }
 
+/** How many lines high the element's box is. */
+const lineCount = (target: Locator) =>
+  target.evaluate((el) =>
+    Math.round(
+      el.getBoundingClientRect().height /
+        parseFloat(getComputedStyle(el).lineHeight),
+    ),
+  );
+
 /** The requests that save a keyword, as they are sent. */
 function watchSaves(page: Page): string[] {
   const saves: string[] = [];
@@ -53,14 +63,17 @@ function watchSaves(page: Page): string[] {
 }
 
 /** Holds back the answer to a save until the returned function is called. */
-async function holdSaves(page: Page): Promise<() => void> {
+async function holdSaves(
+  page: Page,
+  answer = (route: Route) => route.continue(),
+): Promise<() => void> {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
   await page.route(isSave, async (route) => {
     await held;
-    await route.continue();
+    await answer(route);
   });
   return release;
 }
@@ -185,13 +198,41 @@ test("a refused text is kept", async ({ page, accountWriter }) => {
   await page.route(isSave, (route) =>
     route.fulfill({
       status: 422,
-      json: { error: { code: "INVALID_INPUT", message: "Refused" } },
+      json: { error: { code: "INVALID_INPUT", field: "text" } },
     }),
   );
   await openWith(page, text);
 
   await field(page).press("Enter");
 
+  await expect(error(page)).toHaveText(
+    "Nội dung này có ký tự không dùng được. Sửa lại rồi thử lại.",
+  );
+  await expect(field(page)).toHaveValue(text);
+});
+
+test("the backend refuses a NUL character and the text is kept", async ({
+  page,
+  accountWriter,
+}) => {
+  await signIn(page, accountWriter);
+  const text = "a\u0000b";
+  await opener(page).click();
+  await field(page).evaluate((el: HTMLInputElement, value) => {
+    el.value = value;
+  }, text);
+  await expect(field(page)).toHaveValue(text);
+
+  const [response] = await Promise.all([
+    page.waitForResponse(isSave),
+    field(page).press("Enter"),
+  ]);
+
+  expect(response.request().postDataJSON()).toEqual({ text });
+  expect(response.status()).toBe(422);
+  expect(await response.json()).toMatchObject({
+    error: { code: "INVALID_INPUT", field: "text" },
+  });
   await expect(error(page)).toHaveText(
     "Nội dung này có ký tự không dùng được. Sửa lại rồi thử lại.",
   );
@@ -246,6 +287,31 @@ test("Enter twice saves once", async ({ page, accountWriter }) => {
   expect(saves).toHaveLength(1);
 });
 
+test("two submits before React renders save once", async ({
+  page,
+  accountWriter,
+}) => {
+  await signIn(page, accountWriter);
+  const saves = watchSaves(page);
+  const text = unique("Gửi hai lần");
+  await openWith(page, text);
+  const release = await holdSaves(page);
+  try {
+    await dialog(page)
+      .locator("form")
+      .evaluate((form: HTMLFormElement) => {
+        form.requestSubmit();
+        form.requestSubmit();
+      });
+  } finally {
+    release();
+  }
+
+  await expect(confirmation(page)).toHaveText(added(text));
+  await expect(rows(page).filter({ hasText: text })).toHaveCount(1);
+  expect(saves).toHaveLength(1);
+});
+
 test("while saving, nothing changes and the dialog stays", async ({
   page,
   accountWriter,
@@ -271,6 +337,33 @@ test("while saving, nothing changes and the dialog stays", async ({
 
   await expect(confirmation(page)).toHaveText(added(text));
   await expect(dialog(page)).toBeHidden();
+});
+
+test("a dialog closed by the browser reopens when the save fails", async ({
+  page,
+  accountWriter,
+}) => {
+  await signIn(page, accountWriter);
+  const text = unique("Trình duyệt đóng");
+  await openWith(page, text);
+  const release = await holdSaves(page, (route) => route.abort());
+  try {
+    await field(page).press("Enter");
+    await expect(
+      dialog(page).getByRole("button", { name: "Đang thêm…" }),
+    ).toBeDisabled();
+    await dialog(page).evaluate((el: HTMLDialogElement) => el.close());
+    await expect(dialog(page)).toBeHidden();
+  } finally {
+    release();
+  }
+
+  await expect(error(page)).toHaveText(
+    "Chưa lưu được. Kiểm tra kết nối rồi thử lại.",
+  );
+  await expect(dialog(page)).toBeVisible();
+  await expect(field(page)).toHaveValue(text);
+  await expect(field(page)).toBeFocused();
 });
 
 test("closing empties the dialog, the backdrop does not close it", async ({
@@ -342,24 +435,34 @@ test("a link can be opened, a script address cannot", async ({
   accountWriter,
 }) => {
   await signIn(page, accountWriter);
-  const address = `https://example.com/${crypto.randomUUID()}/${"bai-viet-".repeat(20)}?trang=1&muc=2`;
+  // Long enough to need more than three lines as a heading.
+  const address = `https://example.com/${crypto.randomUUID()}/${"bai-viet-".repeat(100)}?trang=1&muc=2`;
 
   await add(page, address);
+
+  // The address is cut with an ellipsis, and the closing mark stays in view.
+  const [, shown, closing] = await confirmation(page).locator("span").all();
+  await expect(shown).toHaveCSS("text-overflow", "ellipsis");
+  expect(await shown.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  await expect(closing).toHaveText("”.");
+  await expect(closing).toBeInViewport({ ratio: 1 });
+  const mark = (await closing.boundingBox())!;
+  const close = (await card(page)
+    .getByRole("button", { name: "Đóng" })
+    .boundingBox())!;
+  expect(mark.x + mark.width).toBeLessThanOrEqual(close.x);
 
   const row = rows(page).first();
   await expect(row.getByRole("link")).toHaveText(address);
   await expect(row).toContainText("New");
-  const lines = await row
-    .getByText(address)
-    .evaluate(
-      (el) =>
-        el.getBoundingClientRect().height /
-        parseFloat(getComputedStyle(el).lineHeight),
-    );
-  expect(Math.round(lines)).toBe(1);
+  await expect(row.getByRole("link")).toHaveAttribute("title", address);
+  expect(await lineCount(row.getByText(address))).toBe(1);
 
   await row.getByRole("link").click();
   await expect(heading(page)).toHaveText(address);
+  expect(await lineCount(heading(page))).toBe(3);
   const open = page.getByRole("link", { name: "Mở liên kết" });
   await expect(open).toHaveAttribute("href", address);
   await expect(open).toHaveAttribute("target", "_blank");
@@ -385,33 +488,53 @@ test("long texts fit a phone", async ({ page, accountWriter }) => {
     expect(scrollWidth).toBe(clientWidth);
   };
   const expectClearOfOpener = async () => {
-    const card = (await status(page).locator(":scope > div").boundingBox())!;
+    const box = (await card(page).boundingBox())!;
     const button = (await opener(page).boundingBox())!;
     const overlaps =
-      card.x < button.x + button.width &&
-      button.x < card.x + card.width &&
-      card.y < button.y + button.height &&
-      button.y < card.y + card.height;
+      box.x < button.x + button.width &&
+      button.x < box.x + box.width &&
+      box.y < button.y + button.height &&
+      button.y < box.y + box.height;
     expect(overlaps).toBe(false);
+  };
+  // The dialog and the card are fixed, so they never widen the document.
+  const expectOnScreen = async (target: Locator) => {
+    const box = (await target.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  };
+  const expectDialogFits = async () => {
+    await expectOnScreen(dialog(page));
+    const overflow = await dialog(page).evaluate(
+      (el) => el.scrollWidth - el.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+  const expectCardFits = async () => {
+    await expectOnScreen(card(page));
+    await expectOnScreen(card(page).getByRole("button", { name: "Đóng" }));
+  };
+  const addAndCheck = async (text: string) => {
+    await openWith(page, text);
+    await expectDialogFits();
+    await field(page).press("Enter");
+    await expect(confirmation(page)).toHaveText(added(text));
+    await expect(rows(page).first()).toContainText(text);
+    await expectNoOverflow();
+    await expectCardFits();
+    await expectClearOfOpener();
   };
 
   await openWith(page, "a".repeat(301));
   await field(page).press("Enter");
   await expect(error(page)).toBeVisible();
   await expectNoOverflow();
+  await expectDialogFits();
   await page.keyboard.press("Escape");
 
-  const keyword = unique("Dài").padEnd(300, "x");
-  await add(page, keyword);
-  await expect(rows(page).first()).toContainText(keyword);
-  await expectNoOverflow();
-  await expectClearOfOpener();
-
+  await addAndCheck(unique("Dài").padEnd(300, "x"));
   const link = `https://example.com/${crypto.randomUUID()}/`.padEnd(2048, "a");
-  await add(page, link);
-  await expect(rows(page).first()).toContainText(link);
-  await expectNoOverflow();
-  await expectClearOfOpener();
+  await addAndCheck(link);
 
   await rows(page).first().getByRole("link").click();
   await expect(heading(page)).toHaveText(link);

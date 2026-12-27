@@ -37,8 +37,9 @@ function reply(status: number, type: string, body: string) {
 const json = (status: number, body: unknown) =>
   reply(status, "application/json", JSON.stringify(body));
 
-const failure = (status: number, code: string) =>
-  json(status, { error: { code, message: "Refused" } });
+/** The backend's error body; "field" is left out when there is none. */
+const failure = (status: number, code: string, field?: string) =>
+  json(status, { error: { code, field } });
 
 const backend = createServer((request, response) => {
   let body = "";
@@ -114,7 +115,7 @@ test("sends nothing for an empty text", async () => {
 
 test.each([
   ["a 401", failure(401, "UNAUTHENTICATED"), "signed-out"],
-  ["a 422 INVALID_INPUT", failure(422, "INVALID_INPUT"), "refused"],
+  ["a 422 INVALID_INPUT", failure(422, "INVALID_INPUT", "text"), "refused"],
   ["a 403", failure(403, "FORBIDDEN"), "not-saved"],
   ["a 500 in JSON", failure(500, "INTERNAL"), "not-saved"],
   [
