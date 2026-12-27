@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 8,
   "id": "fe-be-split",
   "title": "Split into a Next.js frontend and a Python backend",
   "kind": "chore",
   "status": "done",
-  "summary": "fe/ (port 3000) and be/ (port 8000) run separately. On branch refactor/fe-be-split, not merged.",
+  "summary": "fe/ (port 3000) and be/ (port 8000) run separately. Merged into main in PR #1.",
   "owner": "",
   "artifacts": [
     {
@@ -28,7 +28,7 @@
   "blockedReason": "",
   "completionNote": "All plan tasks complete. The final review had no critical finding and its two important ones are fixed in 59ccac5.",
   "createdAt": "2026-12-26T06:10:20.847003Z",
-  "updatedAt": "2026-12-26T06:10:20.847003Z",
+  "updatedAt": "2026-12-26T07:45:23.655909Z",
   "history": [
     {
       "at": "2026-12-26T06:10:20.847003Z",
@@ -55,6 +55,16 @@
           "path": "docs/plans/2026-12-26-fe-be-split.md"
         }
       ]
+    },
+    {
+      "at": "2026-12-26T07:45:23.655909Z",
+      "source": "root",
+      "note": "PR #1 merged into main",
+      "from": "done",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
     }
   ],
   "requiredChecks": [

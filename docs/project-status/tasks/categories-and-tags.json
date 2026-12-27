@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "revision": 13,
+  "id": "categories-and-tags",
+  "title": "Manage categories and tags (US-ORG-02)",
+  "kind": "feature",
+  "status": "spec",
+  "summary": "Spec saved; waiting for approval. Next: plan and UI prototype. Code starts after the quick-add-keyword backend is committed.",
+  "owner": "",
+  "artifacts": [
+    {
+      "kind": "spec",
+      "path": "docs/specs/2026-12-27-categories-and-tags.md"
+    }
+  ],
+  "verification": [],
+  "blockedReason": "",
+  "completionNote": "",
+  "createdAt": "2026-12-27T03:06:54.081063Z",
+  "updatedAt": "2026-12-27T03:06:54.081063Z",
+  "history": [
+    {
+      "at": "2026-12-27T03:06:54.081063Z",
+      "source": "brainstorming",
+      "note": "Spec saved; picked to run beside quick-add-keyword",
+      "from": null,
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-27-categories-and-tags.md"
+        }
+      ]
+    }
+  ]
+}

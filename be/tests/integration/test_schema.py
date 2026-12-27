@@ -5,7 +5,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from psycopg.errors import CheckViolation, UniqueViolation
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import Settings
@@ -39,6 +39,47 @@ def test_a_blank_keyword_is_refused(db: Session, blank: str) -> None:
 
     assert isinstance(raised.value.orig, CheckViolation)
     assert raised.value.orig.diag.constraint_name == "ck_keyword_text_not_blank"
+
+
+def test_an_unknown_study_status_is_refused(db: Session) -> None:
+    user = add_user(db, "a@example.test")
+    db.add(Keyword(user_id=user.id, text="photosynthesis", study_status="forgotten"))
+
+    with pytest.raises(IntegrityError) as raised:
+        db.commit()
+
+    assert isinstance(raised.value.orig, CheckViolation)
+    assert raised.value.orig.diag.constraint_name == "ck_keyword_study_status_known"
+
+
+def test_existing_keywords_become_new(settings: Settings, db: Session) -> None:
+    config = Config(ALEMBIC_INI)
+    config.attributes["database_url"] = settings.database_url
+
+    # Every transaction of this session is ended before Alembic runs: an open one would hold a
+    # lock that ALTER TABLE waits for.
+    try:
+        command.downgrade(config, "0001")
+        user_id = db.scalar(
+            text(
+                'insert into "user" (name, email, password_hash)'
+                " values ('Learner', 'a@example.test', 'not-a-real-hash') returning id"
+            )
+        )
+        db.execute(
+            text("insert into keyword (user_id, text) values (:user_id, 'photosynthesis')"),
+            {"user_id": user_id},
+        )
+        db.commit()
+
+        command.upgrade(config, "head")
+
+        statuses = db.scalars(text("select study_status from keyword")).all()
+        db.commit()
+        assert statuses == ["new"]
+    finally:
+        db.rollback()
+        command.upgrade(config, "head")
 
 
 def test_deleting_a_user_deletes_only_their_sessions_and_keywords(db: Session) -> None:

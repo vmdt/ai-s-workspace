@@ -186,6 +186,7 @@ def test_an_unexpected_error_reveals_no_message(
         ("GET", "/api/health", False, 200),
         ("GET", "/api/auth/me", True, 200),
         ("GET", "/api/keywords", True, 200),
+        ("POST", "/api/keywords", True, 201),
         ("GET", "/api/test/cacheable", False, 200),
         ("POST", "/api/auth/sign-out", True, 204),
         ("GET", "/api/auth/me", False, 401),
@@ -203,7 +204,11 @@ def test_an_answer_is_never_stored(
     if signed_in:
         headers["Cookie"] = f"session={make_session(db, make_account(db))}"
 
-    response = failing_client.request(method, path, headers=headers)
+    # Only adding a keyword needs a body.
+    adds_keyword = (method, path) == ("POST", "/api/keywords")
+    body = {"text": "photosynthesis"} if adds_keyword else None
+
+    response = failing_client.request(method, path, headers=headers, json=body)
 
     assert response.status_code == status
     assert response.headers.get_list("cache-control") == ["no-store"]

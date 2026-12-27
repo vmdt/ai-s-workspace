@@ -39,6 +39,234 @@
           "output": 34806
         }
       }
+    },
+    {
+      "session": "ced7fa5a-7825-4806-8d06-1590236aa214",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-26T07:43:59.796Z",
+      "endedAt": "2026-12-26T07:52:52.777Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 16,
+          "input": 42,
+          "cacheWrite": 145286,
+          "cacheRead": 1394023,
+          "output": 26912
+        }
+      }
+    },
+    {
+      "session": "ced7fa5a-7825-4806-8d06-1590236aa214",
+      "agent": "a5c83a7b229960f9b",
+      "step": "plan",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map backend keyword code",
+      "startedAt": "2026-12-26T07:46:38.913Z",
+      "endedAt": "2026-12-26T07:50:23.424Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 18,
+          "input": 36,
+          "cacheWrite": 114150,
+          "cacheRead": 1344420,
+          "output": 47622
+        }
+      }
+    },
+    {
+      "session": "ced7fa5a-7825-4806-8d06-1590236aa214",
+      "agent": "a45e8a10d7c494786",
+      "step": "plan",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map frontend workspace shell",
+      "startedAt": "2026-12-26T07:46:39.934Z",
+      "endedAt": "2026-12-26T07:50:26.109Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 17,
+          "input": 34,
+          "cacheWrite": 111881,
+          "cacheRead": 1183090,
+          "output": 51963
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-27T02:59:43.788Z",
+      "endedAt": "2026-12-27T03:07:57.176Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 17,
+          "input": 34,
+          "cacheWrite": 144318,
+          "cacheRead": 2466986,
+          "output": 19311
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "aed48da8925511448",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Collect backend context for Task 1",
+      "startedAt": "2026-12-27T03:00:10.102Z",
+      "endedAt": "2026-12-27T03:03:19.399Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 16,
+          "input": 32,
+          "cacheWrite": 142969,
+          "cacheRead": 1661450,
+          "output": 42480
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "aa9b8d5a265949aca",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Collect UI context for the prototype",
+      "startedAt": "2026-12-27T03:00:10.183Z",
+      "endedAt": "2026-12-27T03:01:29.219Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 14,
+          "cacheWrite": 90506,
+          "cacheRead": 485657,
+          "output": 19639
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "af11fcc1dec1769b5",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Build the quick add keyword prototype",
+      "startedAt": "2026-12-27T03:02:10.632Z",
+      "endedAt": "2026-12-27T03:06:39.224Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 134522,
+          "cacheRead": 583247,
+          "output": 25284
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "af51dae6b57b27379",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Implement Task 1 backend and contract",
+      "startedAt": "2026-12-27T03:04:00.991Z",
+      "endedAt": "2026-12-27T03:04:54.622Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 54680,
+          "cacheRead": 283257,
+          "output": 5817
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a9cb9ac31fea4de0b",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Review Task 1 backend implementation",
+      "startedAt": "2026-12-27T03:05:28.554Z",
+      "endedAt": "2026-12-27T03:07:44.928Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 55521,
+          "cacheRead": 479514,
+          "output": 5401
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "ad1515c327d3941df",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Write Task 1 backend tests",
+      "startedAt": "2026-12-27T03:05:29.270Z",
+      "endedAt": "2026-12-27T03:07:46.072Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 104269,
+          "cacheRead": 556055,
+          "output": 13732
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a069a0b1a01ccfb41",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate backend support files",
+      "startedAt": "2026-12-27T03:05:36.308Z",
+      "endedAt": "2026-12-27T03:06:55.111Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 105747,
+          "cacheRead": 711153,
+          "output": 17362
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "aed839314574d2b90",
+      "step": "task-1",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate keyword and user table columns",
+      "startedAt": "2026-12-27T03:06:08.324Z",
+      "endedAt": "2026-12-27T03:06:25.947Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 3,
+          "input": 6,
+          "cacheWrite": 35293,
+          "cacheRead": 189152,
+          "output": 4119
+        }
+      }
     }
   ]
 }

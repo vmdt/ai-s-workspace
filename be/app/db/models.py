@@ -65,6 +65,9 @@ class Keyword(Base):
     __tablename__ = "keyword"
     __table_args__ = (
         CheckConstraint(r"text ~ '\S'", name="text_not_blank"),
+        CheckConstraint(
+            "study_status in ('new', 'learning', 'mastered')", name="study_status_known"
+        ),
         # Later tables reference (user_id, id), so a row cannot point at another user's keyword.
         UniqueConstraint("user_id", "id"),
         Index(None, "user_id", "created_at"),
@@ -74,3 +77,4 @@ class Keyword(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
     text: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    study_status: Mapped[str] = mapped_column(server_default="new")

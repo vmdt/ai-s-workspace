@@ -1,23 +1,27 @@
 {
   "schemaVersion": 1,
-  "revision": 5,
+  "revision": 14,
   "id": "quick-add-keyword",
   "title": "Quickly add a keyword (US-CAP-02)",
   "kind": "feature",
-  "status": "spec",
-  "summary": "Spec saved; waiting for approval. Coding also waits for refactor/fe-be-split to be merged.",
+  "status": "implementing",
+  "summary": "Task 1 (backend and contract) finished and reviewed. The UI prototype is built and waits for the project owner's acceptance; Task 3 (frontend) starts after that.",
   "owner": "",
   "artifacts": [
     {
       "kind": "spec",
       "path": "docs/specs/2026-12-26-quick-add-keyword.md"
+    },
+    {
+      "kind": "plan",
+      "path": "docs/plans/2026-12-26-quick-add-keyword.md"
     }
   ],
   "verification": [],
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-26T06:26:33.909768Z",
-  "updatedAt": "2026-12-26T06:26:33.909768Z",
+  "updatedAt": "2026-12-27T03:07:57.479713Z",
   "history": [
     {
       "at": "2026-12-26T06:26:33.909768Z",
@@ -33,6 +37,61 @@
           "path": "docs/specs/2026-12-26-quick-add-keyword.md"
         }
       ]
+    },
+    {
+      "at": "2026-12-26T07:44:22.247142Z",
+      "source": "root",
+      "note": "Picked as the next story; branch created from main",
+      "from": "spec",
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-26T07:46:37.561786Z",
+      "source": "root",
+      "note": "Spec approved by the user",
+      "from": "spec",
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-26T07:52:43.303343Z",
+      "source": "writing-plans",
+      "note": "Plan saved",
+      "from": "spec",
+      "to": "plan",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "plan",
+          "path": "docs/plans/2026-12-26-quick-add-keyword.md"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-27T02:59:51.495911Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Plan approved by the user; implementation started",
+      "from": "plan",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:07:57.479713Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 1: 101 related integration tests, ruff and mypy passed; review found nothing. Task 2: prototype checked by the root",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
     }
   ]
 }

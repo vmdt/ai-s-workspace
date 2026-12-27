@@ -2,7 +2,7 @@
 
 **Tracking ID:** quick-add-keyword
 
-Date: 2026-12-26. Status: waiting for approval. The project owner approved the design outline in chat on 2026-12-26.
+Date: 2026-12-26. Status: approved by the project owner on 2026-12-26.
 Story: [US-CAP-02 in Notion](https://app.notion.com/p/44147eb4cb2181a39e38cd50bf329d8c). Requirements: FR-CAP-02, NFR-01, NFR-06.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md).
 

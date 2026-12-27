@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "categories-and-tags",
+  "runs": [
+    {
+      "session": "2ecd8e3a-b804-4975-8e48-8b215c26f776",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-27T03:01:27.591Z",
+      "endedAt": "2026-12-27T03:07:04.790Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 18,
+          "input": 42,
+          "cacheWrite": 254869,
+          "cacheRead": 3280528,
+          "output": 19261
+        }
+      }
+    },
+    {
+      "session": "2ecd8e3a-b804-4975-8e48-8b215c26f776",
+      "agent": "aeb66c20c4b82d6ca",
+      "step": "explore",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map code for categories and tags",
+      "startedAt": "2026-12-27T03:02:12.446Z",
+      "endedAt": "2026-12-27T03:05:22.773Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 13,
+          "input": 26,
+          "cacheWrite": 117216,
+          "cacheRead": 1308985,
+          "output": 44849
+        }
+      }
+    }
+  ]
+}
