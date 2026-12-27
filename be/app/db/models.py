@@ -5,6 +5,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     MetaData,
     Text,
@@ -61,6 +62,38 @@ class RateLimit(Base):
     count: Mapped[int]
 
 
+class Category(Base):
+    __tablename__ = "category"
+    __table_args__ = (
+        CheckConstraint(r"name ~ '\S'", name="name_not_blank"),
+        UniqueConstraint("user_id", "normalized_name"),
+        # Keywords reference (user_id, id), so a row cannot point at another user's category.
+        UniqueConstraint("user_id", "id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
+    name: Mapped[str]
+    normalized_name: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Tag(Base):
+    __tablename__ = "tag"
+    __table_args__ = (
+        CheckConstraint(r"name ~ '\S'", name="name_not_blank"),
+        UniqueConstraint("user_id", "normalized_name"),
+        # keyword_tag references (user_id, id), so a row cannot point at another user's tag.
+        UniqueConstraint("user_id", "id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
+    name: Mapped[str]
+    normalized_name: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class Keyword(Base):
     __tablename__ = "keyword"
     __table_args__ = (
@@ -68,9 +101,20 @@ class Keyword(Base):
         CheckConstraint(
             "study_status in ('new', 'learning', 'mastered')", name="study_status_known"
         ),
+        CheckConstraint("category_origin in ('ai', 'user')", name="category_origin_known"),
+        CheckConstraint(
+            "category_id is null or category_origin is not null", name="category_has_origin"
+        ),
+        ForeignKeyConstraint(
+            ["user_id", "category_id"],
+            ["category.user_id", "category.id"],
+            # Without the column list, Postgres would also empty user_id.
+            ondelete="SET NULL (category_id)",
+        ),
         # Later tables reference (user_id, id), so a row cannot point at another user's keyword.
         UniqueConstraint("user_id", "id"),
         Index(None, "user_id", "created_at"),
+        Index(None, "user_id", "category_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
@@ -78,3 +122,24 @@ class Keyword(Base):
     text: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     study_status: Mapped[str] = mapped_column(server_default="new")
+    category_id: Mapped[uuid.UUID | None]
+    # Who chose the category. Set without a category, it means the learner chose to have none.
+    category_origin: Mapped[str | None]
+
+
+class KeywordTag(Base):
+    __tablename__ = "keyword_tag"
+    __table_args__ = (
+        CheckConstraint("origin in ('ai', 'user')", name="origin_known"),
+        ForeignKeyConstraint(
+            ["user_id", "keyword_id"], ["keyword.user_id", "keyword.id"], ondelete="CASCADE"
+        ),
+        ForeignKeyConstraint(["user_id", "tag_id"], ["tag.user_id", "tag.id"], ondelete="CASCADE"),
+        Index(None, "user_id", "tag_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
+    keyword_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    tag_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    origin: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

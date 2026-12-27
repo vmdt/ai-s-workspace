@@ -6,9 +6,12 @@ from pydantic import BaseModel
 
 from app.api.deps import CurrentUser, DbSession
 from app.api.errors import ApiError, ErrorResponse
+from app.services.keyword_labels import add_tag, remove_tag, set_category
 from app.services.keywords import (
     InvalidKeywordText,
     Keyword,
+    KeywordDetail,
+    Label,
     StudyStatus,
     create_keyword,
     get_keyword,
@@ -22,11 +25,26 @@ class AddKeywordRequest(BaseModel):
     text: str
 
 
+class SetCategoryRequest(BaseModel):
+    # Required: null takes the keyword out of its category, and leaving the field out is an error.
+    category_id: str | None
+
+
 class KeywordResponse(BaseModel):
     id: uuid.UUID
     text: str
     created_at: datetime
     study_status: StudyStatus
+
+
+class LabelResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+class KeywordDetailResponse(KeywordResponse):
+    category: LabelResponse | None
+    tags: list[LabelResponse]
 
 
 class KeywordListResponse(BaseModel):
@@ -39,6 +57,21 @@ def _keyword_response(keyword: Keyword) -> KeywordResponse:
         text=keyword.text,
         created_at=keyword.created_at,
         study_status=keyword.study_status,
+    )
+
+
+def _label_response(label: Label) -> LabelResponse:
+    return LabelResponse(id=label.id, name=label.name)
+
+
+def _detail_response(keyword: KeywordDetail) -> KeywordDetailResponse:
+    return KeywordDetailResponse(
+        id=keyword.id,
+        text=keyword.text,
+        created_at=keyword.created_at,
+        study_status=keyword.study_status,
+        category=None if keyword.category is None else _label_response(keyword.category),
+        tags=[_label_response(tag) for tag in keyword.tags],
     )
 
 
@@ -63,8 +96,40 @@ def add_keyword(body: AddKeywordRequest, user: CurrentUser, db: DbSession) -> Ke
 
 
 @router.get("/{keyword_id}", responses={status: {"model": ErrorResponse} for status in (401, 404)})
-def read_keyword(keyword_id: str, user: CurrentUser, db: DbSession) -> KeywordResponse:
+def read_keyword(keyword_id: str, user: CurrentUser, db: DbSession) -> KeywordDetailResponse:
     keyword = get_keyword(db, user.id, keyword_id)
     if keyword is None:
         raise ApiError(404, "NOT_FOUND")
-    return _keyword_response(keyword)
+    return _detail_response(keyword)
+
+
+@router.put(
+    "/{keyword_id}/category",
+    status_code=204,
+    responses={status: {"model": ErrorResponse} for status in (401, 403, 404, 413)},
+)
+def set_keyword_category(
+    keyword_id: str, body: SetCategoryRequest, user: CurrentUser, db: DbSession
+) -> None:
+    if not set_category(db, user.id, keyword_id, body.category_id):
+        raise ApiError(404, "NOT_FOUND")
+
+
+@router.put(
+    "/{keyword_id}/tags/{tag_id}",
+    status_code=204,
+    responses={status: {"model": ErrorResponse} for status in (401, 403, 404, 413)},
+)
+def add_keyword_tag(keyword_id: str, tag_id: str, user: CurrentUser, db: DbSession) -> None:
+    if not add_tag(db, user.id, keyword_id, tag_id):
+        raise ApiError(404, "NOT_FOUND")
+
+
+@router.delete(
+    "/{keyword_id}/tags/{tag_id}",
+    status_code=204,
+    responses={status: {"model": ErrorResponse} for status in (401, 403, 404, 413)},
+)
+def remove_keyword_tag(keyword_id: str, tag_id: str, user: CurrentUser, db: DbSession) -> None:
+    if not remove_tag(db, user.id, keyword_id, tag_id):
+        raise ApiError(404, "NOT_FOUND")

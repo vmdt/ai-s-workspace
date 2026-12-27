@@ -5,7 +5,9 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { formatDate } from "@/lib/format-date";
 import { isLink } from "@/lib/is-link";
 import { getKeyword } from "@/lib/keywords";
+import { listCategories, listTags } from "@/lib/labels";
 import { requireUser } from "@/lib/session";
+import { KeywordLabels } from "./keyword-labels";
 
 export const metadata: Metadata = { title: "Keyword" };
 
@@ -15,7 +17,11 @@ export default async function KeywordPage({
 }: PageProps<"/keywords/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/keywords/${id}`);
-  const keyword = await getKeyword(id);
+  const [keyword, categories, tags] = await Promise.all([
+    getKeyword(id),
+    listCategories(),
+    listTags(),
+  ]);
   if (!keyword) notFound();
   const link = isLink(keyword.text);
 
@@ -48,6 +54,19 @@ export default async function KeywordPage({
           Mở liên kết
         </a>
       )}
+      <KeywordLabels
+        keywordId={keyword.id}
+        category={keyword.category}
+        tags={keyword.tags}
+        allCategories={categories.items.map(({ id, name }) => ({ id, name }))}
+        allTags={tags.map(({ id, name }) => ({ id, name }))}
+      />
+      <Link
+        href="/categories"
+        className="flex min-h-11 items-center self-start text-sm font-semibold text-primary"
+      >
+        Quản lý category và tag
+      </Link>
     </WorkspaceShell>
   );
 }

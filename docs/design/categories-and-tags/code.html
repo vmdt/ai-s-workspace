@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Category và tag</title>
+<!--
+  UI prototype for "Manage categories and tags". Open by double-click; there is no build.
+  - The design is the <template id="design"> below. It runs in an iframe, so the 375 px view has a real 375 px viewport.
+  - Everything outside the template is the prototype control bar and is not part of the design.
+  - Every state has a link: #page=…&width=…&state=…&next=… (missing parts use their first option).
+  - Data lives in memory. Choosing a page or a state, or "Đặt lại", restores the sample data.
+-->
+<style id="tokens">
+:root {
+  /* Copied from fe/src/app/globals.css */
+  --color-primary: #0b6453;
+  --color-ink: #15231e;
+  --color-muted: #52635c;
+  --color-page: #f2f6f4;
+  --color-line: #d5deda;
+  --color-field: #8fa19a;
+  --color-notice: #fff0d6;
+  --color-notice-ink: #7a4a00;
+  --color-active: #ddefea;
+  --color-danger: #a32020;
+  --color-focus: #e3a400;
+  /* Tailwind's built-in white (bg-white, text-white), already used by the app */
+  --color-white: #ffffff;
+
+  /* proposed tokens */
+  --color-danger-soft: #fdecea; /* background of error boxes */
+}
+</style>
+<style>
+/* Prototype control bar and stage. Not part of the design. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--color-ink) 22%, var(--color-white));
+  color: var(--color-ink);
+  font: 13px/18px system-ui, sans-serif;
+}
+.bar {
+  flex: none; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--color-ink); color: var(--color-white);
+  border-bottom: 3px dashed var(--color-focus);
+}
+.bar strong { align-self: center; margin-right: 6px; color: var(--color-focus); }
+.bar label { display: grid; gap: 2px; font-size: 12px; line-height: 16px; min-width: 0; }
+.bar select, .bar button {
+  min-height: 30px; max-width: 100%; padding: 2px 6px;
+  border: 1px solid var(--color-field); border-radius: 4px;
+  background: var(--color-white); color: var(--color-ink); font: inherit; font-size: 13px;
+}
+.bar :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.bar output { align-self: center; }
+.stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+.stage iframe { display: block; flex: none; width: 100%; height: 100%; border: 0; background: var(--color-page); }
+.stage[data-width="375"] { padding: 16px 0; overflow-x: auto; }
+.stage[data-width="375"] iframe { width: 375px; height: min(812px, 100%); box-shadow: 0 0 0 1px var(--color-ink); }
+.signin { margin: auto; padding: 24px; max-width: 420px; font-size: 16px; line-height: 24px; text-align: center; }
+@media (max-width: 767px) {
+  .bar { display: grid; grid-template-columns: 1fr 1fr; }
+  .bar strong, .bar output { grid-column: 1 / -1; justify-self: start; }
+  .bar select { width: 100%; }
+  .stage { min-height: 560px; }
+  .stage[data-width="375"] { justify-content: flex-start; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<form class="bar" id="bar" aria-label="Điều khiển prototype">
+  <strong>PROTOTYPE<br>không thuộc thiết kế</strong>
+  <label>Trang
+    <select name="page">
+      <option value="manage">Category và tag</option>
+      <option value="category">Trang category</option>
+      <option value="category-empty">Trang category, trống</option>
+      <option value="category-missing">Trang category, không tồn tại</option>
+      <option value="keyword">Trang keyword</option>
+    </select>
+  </label>
+  <label>Độ rộng
+    <select name="width">
+      <option value="full">Desktop</option>
+      <option value="375">375 px</option>
+    </select>
+  </label>
+  <label>Trạng thái
+    <select name="state">
+      <optgroup label="Mọi trang">
+        <option value="default">Bình thường</option>
+        <option value="empty">Chưa có category và tag nào</option>
+        <option value="long">Tên 50 ký tự</option>
+      </optgroup>
+    </select>
+  </label>
+  <label>Lần lưu tới
+    <select name="next">
+      <option value="ok">Thành công</option>
+      <option value="refused">Tên bị từ chối</option>
+      <option value="gone">Mục không còn</option>
+      <option value="session">Hết phiên</option>
+      <option value="network">Chưa lưu được</option>
+    </select>
+  </label>
+  <button type="button" id="reset">Đặt lại</button>
+  <output id="note"></output>
+</form>
+<div class="stage" id="stage"></div>
+
+<template id="design">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+/* ---------- The design. md = 768px, lg = 1024px, xl = 1280px. ---------- */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-page); color: var(--color-ink);
+  font-family: "Be Vietnam Pro", sans-serif;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: inherit; }
+button, input, select { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; border-radius: 0; }
+ul { list-style: none; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* Shell, as in workspace-shell.tsx */
+.shell { display: flex; min-height: 100dvh; flex-direction: column; }
+.aside {
+  display: flex; flex-direction: column; gap: 4px; padding: 20px 14px;
+  background: var(--color-white); border-bottom: 1px solid var(--color-line);
+}
+.brand { padding: 0 12px 14px; font-weight: 700; }
+.aside .btn-primary { margin-bottom: 12px; }
+.nav-link { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+.nav-link[aria-current="page"] { background: var(--color-active); color: var(--color-primary); font-weight: 600; }
+.account { display: flex; flex-direction: column; }
+.email { padding: 0 12px; font-size: 14px; line-height: 20px; overflow-wrap: break-word; color: var(--color-muted); }
+.sign-out { min-height: 44px; padding: 0 12px; border-radius: 8px; text-align: left; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-primary); }
+.main { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 20px; padding: 28px 16px; }
+
+/* Text */
+h1 { font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+h2 { width: fit-content; border-radius: 4px; font-size: 18px; line-height: 26px; font-weight: 700; }
+.meta { font-size: 14px; line-height: 20px; color: var(--color-muted); }
+.link { display: flex; min-height: 44px; align-items: center; align-self: flex-start; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-primary); }
+
+/* Buttons */
+.btn-primary, .btn-danger, .btn-outline { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.btn-primary { background: var(--color-primary); color: var(--color-white); }
+.btn-danger { background: var(--color-danger); color: var(--color-white); }
+.btn-outline { border: 1px solid var(--color-field); background: var(--color-white); }
+.btn-text { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--color-primary); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.btn-text.danger { color: var(--color-danger); }
+button:disabled { opacity: 0.6; }
+
+/* Fields and errors */
+.form { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.form label { font-size: 14px; line-height: 20px; font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.control { flex: 1 1 180px; min-width: 0; max-width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--color-field); border-radius: 8px; background: var(--color-white); font-size: 15px; }
+select.control { padding: 0 10px; text-overflow: ellipsis; }
+.control[aria-invalid="true"] { border-color: var(--color-danger); }
+.buttons { display: flex; flex: none; gap: 8px; }
+.error { padding: 10px 12px; border-radius: 8px; background: var(--color-danger-soft); font-size: 14px; line-height: 20px; color: var(--color-danger); }
+/* The padding makes a 44 px target without moving the lines of text. */
+.error a { display: inline-block; margin: -12px 0; padding: 12px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Lists */
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.column { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+.list { border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-white); }
+.list > li + li { border-top: 1px solid var(--color-line); }
+.blank { padding: 16px; font-size: 15px; line-height: 22px; color: var(--color-muted); }
+.item { display: flex; flex-direction: column; gap: 8px; padding: 6px 8px 6px 16px; }
+.item-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.item-name { display: flex; min-width: 0; min-height: 44px; align-items: center; font-size: 15px; line-height: 22px; font-weight: 700; }
+.item-name > * { min-width: 0; overflow-wrap: anywhere; }
+a.item-name:hover { color: var(--color-primary); }
+.item-name.plain { font-weight: 500; }
+.item-count { grid-row: 2; padding-bottom: 6px; font-size: 14px; line-height: 20px; color: var(--color-muted); white-space: nowrap; }
+.item-actions { display: flex; grid-row: 1 / span 2; grid-column: 2; }
+.item .form { padding: 4px 8px 4px 0; }
+.item > .error { margin: 0 8px 8px 0; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 8px 8px 0; padding: 12px; border-radius: 8px; background: var(--color-notice); color: var(--color-notice-ink); }
+.confirm p { flex: 1 1 200px; font-size: 14px; line-height: 20px; }
+.confirm .btn-outline { color: var(--color-ink); }
+
+/* Keyword rows, as in the library */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 16px; }
+.row-link { display: flex; min-height: 44px; min-width: 0; align-items: center; font-size: 15px; font-weight: 600; }
+.row-link:hover { color: var(--color-primary); }
+.row-link span { min-width: 0; overflow-wrap: anywhere; }
+.row time { flex: none; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-muted); }
+
+/* Keyword page */
+.panel { display: flex; width: 100%; max-width: 640px; min-width: 0; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-white); }
+.value { display: flex; align-items: center; gap: 8px; }
+.value-name { display: flex; min-width: 0; min-height: 44px; align-items: center; font-size: 15px; line-height: 22px; }
+.value-name > * { min-width: 0; overflow-wrap: anywhere; }
+a.value-name { font-weight: 600; color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 12px 8px; padding: 6px 0; }
+.tag { display: flex; max-width: 100%; min-height: 32px; align-items: center; padding-left: 10px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-page); font-size: 14px; line-height: 20px; }
+.tag > span { min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
+/* 44 px target; the negative margin keeps the label itself small. */
+.tag button { display: grid; flex: none; width: 44px; height: 44px; margin: -7px 0; place-items: center; border-radius: 8px; color: var(--color-muted); }
+.tag button:hover { color: var(--color-danger); }
+.tag button:focus-visible { outline-offset: -7px; }
+
+@media (min-width: 768px) {
+  .shell { flex-direction: row; }
+  .aside { width: 232px; flex-shrink: 0; border-right: 1px solid var(--color-line); border-bottom: 0; }
+  .account { margin-top: auto; }
+  .main { padding: 28px 32px; }
+}
+@media (min-width: 1024px) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+}
+@media (min-width: 1280px) {
+  .item-line { grid-template-columns: minmax(0, 1fr) auto 128px; }
+  .item-count { grid-row: 1; grid-column: 2; padding: 0; }
+  .item-actions { grid-row: 1; grid-column: 3; justify-content: flex-end; }
+}
+</style>
+
+<div class="shell">
+  <aside class="aside">
+    <p class="brand">AI Study Workspace</p>
+    <button type="button" class="btn-primary" id="add-keyword">Thêm keyword</button>
+    <nav aria-label="Chính">
+      <a class="nav-link" id="nav-library" href="#">Thư viện</a>
+      <a class="nav-link" id="nav-manage" href="#">Category và tag</a>
+    </nav>
+    <div class="account">
+      <p class="email">minh.anh@example.com</p>
+      <button type="button" class="sign-out" id="sign-out">Đăng xuất</button>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAX_LENGTH = 50;
+  const SAVE_MS = 700;
+  const UNCATEGORIZED = 'Chưa phân loại';
+  const KINDS = {
+    category: { title: 'Category', label: 'Tên category mới', create: 'Tạo category', remove: 'Xóa category', none: 'Chưa có category nào.' },
+    tag: { title: 'Tag', label: 'Tag mới', create: 'Tạo tag', remove: 'Xóa tag', none: 'Chưa có tag nào.' },
+  };
+  const MESSAGES = {
+    empty: (kind) => `Nhập tên ${kind}.`,
+    long: () => 'Tên dài tối đa 50 ký tự.',
+    duplicate: (kind) => `Đã có ${kind} này. Tên không phân biệt chữ hoa và chữ thường.`,
+    refused: () => 'Tên này có ký tự không dùng được. Sửa lại rồi thử lại.',
+    gone: () => 'Mục này không còn nữa. Tải lại trang để xem danh sách mới.',
+    network: () => 'Chưa lưu được thay đổi. Kiểm tra kết nối rồi thử lại.',
+  };
+  // Only these are about the text itself, so only these mark the field as invalid.
+  const NAME_ERRORS = ['empty', 'long', 'duplicate', 'refused'];
+
+  // ---------- Name rules ----------
+  const normalize = (name) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const collator = new Intl.Collator('vi');
+  const sorted = (items) => [...items].sort((a, b) => collator.compare(a.name, b.name));
+  /** What the browser refuses before it sends anything. */
+  function browserCheck(kind, name) {
+    if (!name) return 'empty';
+    if ([...name].length > MAX_LENGTH) return 'long';
+    if (kind === 'category' && normalize(name) === normalize(UNCATEGORIZED)) return 'duplicate';
+    return null;
+  }
+  /** What the server would refuse. */
+  function serverCheck(kind, name, ownId) {
+    if (name.includes('\0') || /\p{Surrogate}/u.test(name)) return 'refused';
+    const taken = data[kind].some((item) => item.id !== ownId && normalize(item.name) === normalize(name));
+    return taken ? 'duplicate' : null;
+  }
+
+  // ---------- State ----------
+  let data, ui, page, categoryId, keywordId;
+  let nextId = 100;
+  let nextResult = 'ok';
+  let freeze = false; // Keeps the "saving" states of the control bar on screen.
+  let epoch = 0;
+
+  const freshUi = () => ({
+    create: { category: { draft: '' }, tag: { draft: '' } },
+    rows: new Map(),
+    category: { editing: false, choice: '' },
+    add: { choice: '' },
+    remove: new Map(),
+  });
+  const slot = (map, id) => { if (!map.has(id)) map.set(id, {}); return map.get(id); };
+  const row = (id) => slot(ui.rows, id);
+  const byId = (items, id) => items.find((item) => item.id === id);
+  const currentKeyword = () => byId(data.keywords, keywordId);
+  const count = (kind, id) => data.keywords.filter((k) => (kind === 'tag' ? k.tags.includes(id) : k.category === id)).length;
+
+  function sampleData() {
+    const k = (id, text, day, category, tags = []) => ({ id, text, date: new Date(2026, 11, day), category, tags });
+    return {
+      category: [{ id: 'c1', name: 'Philosophy' }, { id: 'c2', name: 'Technology' }, { id: 'c3', name: 'Kinh tế' }],
+      tag: [{ id: 't1', name: 'trí nhớ' }, { id: 't2', name: 'học tập' }, { id: 't3', name: 'ôn thi' }],
+      keywords: [
+        k('k1', 'Spaced repetition', 26, 'c1', ['t1', 't2']),
+        k('k2', 'Machine Learning', 26, 'c2'),
+        k('k3', 'Chủ nghĩa khắc kỷ', 25, 'c1'),
+        k('k4', 'Opportunity cost', 24, null),
+        k('k5', 'Bản thể luận', 23, 'c1'),
+        k('k6', 'Zettelkasten', 22, 'c2', ['t1']),
+        k('k7', 'Quang hợp', 21, null),
+        k('k8', 'Socratic method', 20, 'c1'),
+        k('k9', 'Chuyển động Brown', 19, null),
+        k('k10', 'Thuyết vị lợi', 18, 'c1'),
+      ],
+    };
+  }
+
+  // ---------- DOM helpers ----------
+  /** Text always goes in as text nodes, so a name is never parsed as HTML. */
+  function h(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+      else if (name === 'key') node.dataset.key = value;
+      else if (name === 'value') node.value = value;
+      else node.setAttribute(name, value === true ? '' : value);
+    }
+    node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+    return node;
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const time = (d) => h('time', { datetime: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` },
+    `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`);
+  const link = (className, text, to) => h('a', { class: className, href: '#', onclick: (event) => { event.preventDefault(); to(); } }, h('span', {}, text));
+  const button = (className, text, props) => h('button', { type: 'button', class: className, ...props }, text);
+  function errorBox(error, kind, id) {
+    if (!error) return null;
+    const box = h('p', { class: 'error', role: 'alert', id });
+    if (error === 'session') {
+      box.append('Phiên đăng nhập đã hết hạn. ',
+        h('a', { href: parent.location.href.split('#')[0] + '#signin', target: '_blank', rel: 'noopener' }, 'Đăng nhập lại'),
+        ' rồi thử lại.');
+    } else box.append(MESSAGES[error](kind));
+    return box;
+  }
+  const invalid = (error) => (NAME_ERRORS.includes(error) ? 'true' : undefined);
+  // Vietnamese input methods use Escape too; that press belongs to them.
+  const onEscape = (action) => (event) => {
+    if (event.key !== 'Escape' || event.isComposing) return;
+    event.preventDefault();
+    action();
+  };
+
+  // ---------- Rendering and focus ----------
+  const activeKey = () => document.activeElement?.dataset?.key ?? null;
+  const find = (key) => [...document.querySelectorAll('[data-key]')].find((node) => node.dataset.key === key);
+  /** Draws the page again. The focus goes to `focus`, or stays on the element that had it. */
+  function render(focus) {
+    const before = document.activeElement;
+    const kept = activeKey();
+    const caret = before?.tagName === 'INPUT' ? [before.selectionStart, before.selectionEnd] : null;
+    const pages = { manage: managePage, category: categoryPage, keyword: keywordPage };
+    $('main').replaceChildren(...pages[page]().filter(Boolean));
+    for (const [id, on] of [['nav-library', false], ['nav-manage', page !== 'keyword']]) {
+      if (on) $(id).setAttribute('aria-current', 'page');
+      else $(id).removeAttribute('aria-current');
+    }
+    const target = (focus ?? kept) && find(focus ?? kept);
+    if (!target) return;
+    target.focus();
+    if (caret && target.tagName === 'INPUT' && (focus ?? kept) === kept) target.setSelectionRange(...caret);
+  }
+  /**
+   * Simulates one request. `hold` has the focus meanwhile, because a disabled button cannot keep it.
+   * Afterwards the focus moves only if the learner has not moved it.
+   */
+  function send(state, { hold, can, check, done, failed }) {
+    if (state.saving) return;
+    state.saving = true;
+    state.error = null;
+    render(hold);
+    if (freeze) return;
+    const started = epoch;
+    setTimeout(() => {
+      if (started !== epoch) return;
+      state.saving = false;
+      const mayMove = [null, hold].includes(activeKey());
+      state.error = can.includes(nextResult) ? nextResult : check?.() ?? null;
+      const focus = state.error ? failed : done();
+      render(mayMove ? focus : undefined);
+    }, SAVE_MS);
+  }
+  function go(to, id) {
+    page = to;
+    if (to === 'category') categoryId = id;
+    if (to === 'keyword') keywordId = id;
+    ui = freshUi();
+    render();
+    scrollTo(0, 0);
+    parent.prototypeReport(to === 'category' && !count('category', id) ? 'category-empty' : to);
+  }
+
+  // ---------- "Category và tag" ----------
+  const managePage = () => [
+    h('h1', {}, 'Category và tag'),
+    h('div', { class: 'columns' }, column('category'), column('tag')),
+  ];
+
+  function column(kind) {
+    const items = sorted(data[kind]).map((item) => itemRow(kind, item));
+    if (!items.length) items.push(h('li', { class: 'blank' }, KINDS[kind].none));
+    if (kind === 'category') {
+      items.push(h('li', { class: 'item' }, h('div', { class: 'item-line' },
+        h('span', { class: 'item-name plain' }, h('span', {}, UNCATEGORIZED)),
+        h('span', { class: 'item-count' }, `${count('category', null)} keyword`))));
+    }
+    return h('section', { class: 'column', 'aria-labelledby': `h-${kind}` },
+      h('h2', { id: `h-${kind}`, key: `h-${kind}`, tabindex: '-1' }, KINDS[kind].title),
+      createForm(kind),
+      h('ul', { class: 'list' }, items),
+      kind === 'tag' && h('p', { class: 'meta' }, 'Mỗi keyword có một category chính và nhiều tag.'));
+  }
+
+  function createForm(kind) {
+    const state = ui.create[kind];
+    const key = `new-${kind}`;
+    const submit = (event) => {
+      event.preventDefault();
+      if (state.saving) return;
+      const name = state.draft.trim();
+      state.error = browserCheck(kind, name);
+      if (state.error) return render(key);
+      send(state, {
+        hold: key, failed: key, can: ['refused', 'session', 'network'],
+        check: () => serverCheck(kind, name),
+        done: () => {
+          data[kind].push({ id: `n${nextId++}`, name });
+          state.draft = '';
+          return key;
+        },
+      });
+    };
+    return h('form', { class: 'form', novalidate: true, onsubmit: submit },
+      h('label', { for: key }, KINDS[kind].label),
+      h('div', { class: 'controls' },
+        h('input', {
+          class: 'control', id: key, key, type: 'text', autocomplete: 'off', value: state.draft, readonly: state.saving,
+          'aria-invalid': invalid(state.error), 'aria-describedby': state.error && `${key}-error`,
+          oninput: (event) => { state.draft = event.target.value; },
+        }),
+        h('button', { type: 'submit', class: 'btn-primary', disabled: state.saving, key: `create-${kind}` }, KINDS[kind].create)),
+      errorBox(state.error, kind, `${key}-error`));
+  }
+
+  function itemRow(kind, item) {
+    const state = row(item.id);
+    if (state.mode === 'rename') return h('li', { class: 'item' }, renameForm(kind, item, state));
+    const nameId = `name-${item.id}`;
+    const open = state.mode === 'delete';
+    return h('li', { class: 'item' },
+      h('div', { class: 'item-line' },
+        kind === 'category'
+          ? Object.assign(link('item-name', item.name, () => go('category', item.id)), { id: nameId })
+          : h('span', { class: 'item-name', id: nameId }, h('span', {}, item.name)),
+        h('span', { class: 'item-count' }, `${count(kind, item.id)} keyword`),
+        h('div', { class: 'item-actions' },
+          button('btn-text', 'Đổi tên', {
+            key: `rename-${item.id}`, 'aria-describedby': nameId, disabled: state.saving,
+            onclick: () => {
+              Object.assign(state, { mode: 'rename', draft: item.name, error: null });
+              render(`field-${item.id}`);
+              find(`field-${item.id}`).select();
+            },
+          }),
+          button('btn-text danger', 'Xóa', {
+            key: `delete-${item.id}`, 'aria-describedby': nameId, 'aria-expanded': String(open), disabled: state.saving,
+            onclick: () => (open ? closeRow(item, 'delete') : openDelete(item)),
+          }))),
+      open && confirmation(kind, item, state),
+      open && errorBox(state.error, kind, `error-${item.id}`));
+  }
+  function closeRow(item, button) {
+    if (row(item.id).saving) return;
+    ui.rows.delete(item.id);
+    render(`${button}-${item.id}`);
+  }
+
+  function renameForm(kind, item, state) {
+    const key = `field-${item.id}`;
+    const cancel = () => closeRow(item, 'rename');
+    const submit = (event) => {
+      event.preventDefault();
+      if (state.saving) return;
+      const name = state.draft.trim();
+      state.error = browserCheck(kind, name);
+      if (state.error) return render(key);
+      send(state, {
+        hold: key, failed: key, can: ['refused', 'gone', 'session', 'network'],
+        check: () => serverCheck(kind, name, item.id),
+        done: () => {
+          item.name = name;
+          ui.rows.delete(item.id);
+          return `rename-${item.id}`;
+        },
+      });
+    };
+    return h('form', { class: 'form', novalidate: true, 'aria-label': `Đổi tên ${item.name}`, onsubmit: submit, onkeydown: onEscape(cancel) },
+      h('div', { class: 'controls' },
+        h('input', {
+          class: 'control', key, type: 'text', autocomplete: 'off', value: state.draft, readonly: state.saving,
+          'aria-label': `Đổi tên ${item.name}`,
+          'aria-invalid': invalid(state.error), 'aria-describedby': state.error && `error-${item.id}`,
+          oninput: (event) => { state.draft = event.target.value; },
+        }),
+        h('div', { class: 'buttons' },
+          h('button', { type: 'submit', class: 'btn-primary', disabled: state.saving, key: `save-${item.id}` }, 'Lưu'),
+          button('btn-outline', 'Hủy', { disabled: state.saving, onclick: cancel, key: `cancel-${item.id}` }))),
+      errorBox(state.error, kind, `error-${item.id}`));
+  }
+
+  function openDelete(item) {
+    for (const [id, other] of ui.rows) if (other.mode === 'delete' && !other.saving) ui.rows.delete(id);
+    ui.rows.set(item.id, { mode: 'delete' });
+    render(`keep-${item.id}`);
+  }
+  function confirmText(kind, used) {
+    if (kind === 'category') return used ? `${used} keyword sẽ chuyển sang Chưa phân loại, không bị xóa.` : 'Category này chưa có keyword nào.';
+    return used ? `Tag sẽ được gỡ khỏi ${used} keyword. Keyword không bị xóa.` : 'Tag này chưa gắn với keyword nào.';
+  }
+  function confirmation(kind, item, state) {
+    const boxKey = `confirm-${item.id}`;
+    const cancel = () => closeRow(item, 'delete');
+    return h('div', { class: 'confirm', role: 'group', 'aria-labelledby': `${boxKey}-text`, tabindex: '-1', key: boxKey, onkeydown: onEscape(cancel) },
+      h('p', { id: `${boxKey}-text` }, confirmText(kind, count(kind, item.id))),
+      h('div', { class: 'buttons' },
+        button('btn-outline', 'Hủy', { key: `keep-${item.id}`, disabled: state.saving, onclick: cancel }),
+        button('btn-danger', KINDS[kind].remove, {
+          key: `remove-${item.id}`, disabled: state.saving, 'aria-describedby': state.error && `error-${item.id}`,
+          onclick: () => send(state, {
+            hold: boxKey, failed: `remove-${item.id}`, can: ['gone', 'session', 'network'],
+            done: () => {
+              data[kind] = data[kind].filter((other) => other !== item);
+              for (const keyword of data.keywords) {
+                if (keyword.category === item.id) keyword.category = null;
+                keyword.tags = keyword.tags.filter((id) => id !== item.id);
+              }
+              ui.rows.delete(item.id);
+              return `h-${kind}`;
+            },
+          }),
+        })));
+  }
+
+  // ---------- Category page ----------
+  function categoryPage() {
+    const category = byId(data.category, categoryId);
+    const back = link('link', 'Về category và tag', () => go('manage'));
+    if (!category) return [back, h('h1', {}, 'Không tìm thấy category này.')];
+    const keywords = data.keywords.filter((k) => k.category === category.id).sort((a, b) => b.date - a.date);
+    return [back, h('h1', {}, category.name),
+      h('ul', { class: 'list' }, keywords.length
+        ? keywords.map((k) => h('li', { class: 'row' }, link('row-link', k.text, () => go('keyword', k.id)), time(k.date)))
+        : h('li', { class: 'blank' }, 'Chưa có keyword nào trong category này.'))];
+  }
+
+  // ---------- Keyword page ----------
+  function keywordPage() {
+    const keyword = currentKeyword();
+    return [
+      link('link', 'Về thư viện', () => parent.prototypeOutside('Thư viện')),
+      h('h1', {}, keyword.text),
+      h('p', { class: 'meta' }, 'Ngày thêm: ', time(keyword.date)),
+      categorySection(keyword),
+      tagSection(keyword),
+      link('link', 'Quản lý category và tag', () => go('manage')),
+    ];
+  }
+
+  function categorySection(keyword) {
+    const state = ui.category;
+    const category = byId(data.category, keyword.category);
+    const heading = h('h2', { id: 'kw-category' }, 'Category');
+    const section = (...content) => h('section', { class: 'panel', 'aria-labelledby': 'kw-category' }, heading, ...content.filter(Boolean));
+    if (!state.editing) {
+      return section(h('div', { class: 'value' },
+        category
+          ? link('value-name', category.name, () => go('category', category.id))
+          : h('span', { class: 'value-name' }, h('span', {}, UNCATEGORIZED)),
+        button('btn-text', 'Đổi', {
+          key: 'change', 'aria-describedby': 'kw-category',
+          onclick: () => { ui.category = { editing: true, choice: keyword.category ?? '' }; render('category-select'); },
+        })));
+    }
+    const cancel = () => {
+      if (state.saving) return;
+      ui.category = { editing: false };
+      render('change');
+    };
+    const submit = (event) => {
+      event.preventDefault();
+      send(state, {
+        hold: 'category-select', failed: 'category-select', can: ['gone', 'session', 'network'],
+        done: () => { keyword.category = state.choice || null; ui.category = { editing: false }; return 'change'; },
+      });
+    };
+    const options = [...sorted(data.category), { id: '', name: UNCATEGORIZED }]
+      .map(({ id, name }) => h('option', { value: id }, name));
+    const select = h('select', {
+      class: 'control', key: 'category-select', 'aria-labelledby': 'kw-category', 'aria-describedby': state.error && 'category-error',
+      onchange: (event) => { if (state.saving) event.target.value = state.choice; else state.choice = event.target.value; },
+    }, options);
+    select.value = state.choice;
+    return section(h('form', { class: 'form', onsubmit: submit, onkeydown: onEscape(cancel) },
+      h('div', { class: 'controls' }, select,
+        h('div', { class: 'buttons' },
+          h('button', { type: 'submit', class: 'btn-primary', disabled: state.saving, key: 'category-save' }, 'Lưu'),
+          button('btn-outline', 'Hủy', { disabled: state.saving, onclick: cancel, key: 'category-cancel' }))),
+      errorBox(state.error, 'category', 'category-error')));
+  }
+
+  function removeIcon() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    for (const [name, value] of Object.entries({ width: 12, height: 12, viewBox: '0 0 12 12', 'aria-hidden': 'true' })) svg.setAttribute(name, value);
+    const path = document.createElementNS(ns, 'path');
+    for (const [name, value] of Object.entries({ d: 'M2 2l8 8M10 2l-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round' })) path.setAttribute(name, value);
+    svg.append(path);
+    return svg;
+  }
+
+  function tagSection(keyword) {
+    const assigned = sorted(data.tag.filter((tag) => keyword.tags.includes(tag.id)));
+    const available = sorted(data.tag.filter((tag) => !keyword.tags.includes(tag.id)));
+    const labels = assigned.map((tag) => {
+      const state = slot(ui.remove, tag.id);
+      return h('li', { class: 'tag' }, h('span', {}, tag.name),
+        h('button', {
+          type: 'button', key: `untag-${tag.id}`, 'aria-label': `Gỡ tag ${tag.name}`, disabled: state.saving,
+          'aria-describedby': state.error && `untag-error-${tag.id}`,
+          onclick: () => send(state, {
+            hold: 'kw-tag', failed: `untag-${tag.id}`, can: ['gone', 'session', 'network'],
+            done: () => { keyword.tags = keyword.tags.filter((id) => id !== tag.id); return 'kw-tag'; },
+          }),
+        }, removeIcon()));
+    });
+    return h('section', { class: 'panel', 'aria-labelledby': 'kw-tag' },
+      h('h2', { id: 'kw-tag', key: 'kw-tag', tabindex: '-1' }, 'Tag'),
+      labels.length ? h('ul', { class: 'tags' }, labels) : h('p', { class: 'meta' }, KINDS.tag.none),
+      assigned.map((tag) => errorBox(slot(ui.remove, tag.id).error, 'tag', `untag-error-${tag.id}`)),
+      available.length > 0 && addTagForm(keyword, available));
+  }
+
+  function addTagForm(keyword, available) {
+    const state = ui.add;
+    if (!byId(available, state.choice)) state.choice = available[0].id;
+    const select = h('select', {
+      class: 'control', id: 'add-tag', key: 'add-tag', 'aria-describedby': state.error && 'add-tag-error',
+      onchange: (event) => { if (state.saving) event.target.value = state.choice; else state.choice = event.target.value; },
+    }, available.map(({ id, name }) => h('option', { value: id }, name)));
+    select.value = state.choice;
+    const submit = (event) => {
+      event.preventDefault();
+      send(state, {
+        hold: 'add-tag', failed: 'add-tag', can: ['gone', 'session', 'network'],
+        done: () => {
+          keyword.tags.push(state.choice);
+          return available.length > 1 ? 'add-tag' : 'kw-tag';
+        },
+      });
+    };
+    return h('form', { class: 'form', onsubmit: submit },
+      h('label', { for: 'add-tag' }, 'Thêm tag'),
+      h('div', { class: 'controls' }, select,
+        h('button', { type: 'submit', class: 'btn-primary', disabled: state.saving, key: 'add-tag-save' }, 'Thêm')),
+      errorBox(state.error, 'tag', 'add-tag-error'));
+  }
+
+  // ---------- Sidebar ----------
+  $('nav-manage').addEventListener('click', (event) => { event.preventDefault(); go('manage'); });
+  $('nav-library').addEventListener('click', (event) => { event.preventDefault(); parent.prototypeOutside('Thư viện'); });
+  $('add-keyword').addEventListener('click', () => parent.prototypeOutside('Thêm keyword'));
+  $('sign-out').addEventListener('click', () => parent.prototypeOutside('Đăng xuất'));
+
+  // ---------- Used by the prototype control bar ----------
+  const LONG_CATEGORY = 'NghiêncứutâmlýhọcnhậnthứcứngdụngtronggiáodụcđạihọcViệtNam'.normalize('NFC').slice(0, 50);
+  const LONG_TAG = 'phươngphápghinhớbằngcáchônlạikiếnthứctheokhoảngthờigiantăngdần'.normalize('NFC').slice(0, 50);
+  const LONG_OTHER_TAG = 'ôntậpchươngtrìnhđạicươngtrướckỳthicuốihọckỳmộtnămhaihaisáu'.normalize('NFC').slice(0, 50);
+  window.design = {
+    setNext(value) { nextResult = value; },
+    apply(wantedPage, state) {
+      epoch += 1;
+      freeze = false;
+      data = sampleData();
+      ui = freshUi();
+      page = wantedPage.split('-')[0];
+      categoryId = { category: 'c1', 'category-empty': 'c3' }[wantedPage] ?? 'none';
+      keywordId = 'k1';
+      const keyword = currentKeyword();
+      const [name, target, detail] = state.split('.');
+      if (name === 'empty') {
+        data.category = [];
+        data.tag = [];
+        for (const k of data.keywords) Object.assign(k, { category: null, tags: [] });
+      }
+      if (name === 'long') {
+        const at = wantedPage === 'category-empty' ? 'c3' : 'c1';
+        byId(data.category, at).name = LONG_CATEGORY;
+        byId(data.tag, 't1').name = LONG_TAG;
+        byId(data.tag, 't3').name = LONG_OTHER_TAG;
+      }
+      if (name === 'unlabelled') Object.assign(keyword, { category: null, tags: [] });
+      if (name === 'alltags') keyword.tags = data.tag.map((tag) => tag.id);
+      if (name === 'confirm') ui.rows.set(target, { mode: 'delete' });
+      if (name === 'rename') ui.rows.set(target, { mode: 'rename', draft: byId([...data.category, ...data.tag], target).name });
+      if (name === 'choose') ui.category = { editing: true, choice: 'c1' };
+
+      const saving = name === 'saving';
+      const problem = name === 'error' ? detail : null;
+      if (saving || problem) {
+        const [where, kind] = target.split('-');
+        const typed = {
+          empty: '', long: (kind === 'tag' ? LONG_TAG : LONG_CATEGORY) + 'a', duplicate: kind === 'tag' ? 'Học tập' : 'technology',
+          refused: 'Lịch sử \u0007',
+        }[problem] ?? (kind === 'tag' ? 'ngôn ngữ' : 'Lịch sử');
+        const flags = { saving, error: problem };
+        const id = kind === 'tag' ? 't1' : 'c1';
+        if (where === 'create') Object.assign(ui.create[kind], flags, { draft: typed });
+        if (where === 'rename') ui.rows.set(id, { mode: 'rename', draft: typed, ...flags });
+        if (where === 'delete') ui.rows.set(id, { mode: 'delete', ...flags });
+        if (where === 'choose') ui.category = { editing: true, choice: 'c2', ...flags };
+        if (where === 'add') Object.assign(ui.add, flags);
+        if (where === 'untag') ui.remove.set('t1', flags);
+      }
+      render();
+      scrollTo(0, 0);
+    },
+  };
+  parent.prototypeReady();
+})();
+</script>
+</template>
+
+<script>
+// Prototype control bar: keeps the bar, the URL hash and the design in step.
+(() => {
+  const bar = document.getElementById('bar');
+  const stage = document.getElementById('stage');
+  const note = document.getElementById('note');
+
+  if (location.hash === '#signin') {
+    bar.remove();
+    const text = document.createElement('p');
+    text.className = 'signin';
+    text.textContent = 'Trong ứng dụng, trang đăng nhập mở ở đây, trong tab mới. Trang này không thuộc prototype.';
+    stage.append(text);
+    return;
+  }
+
+  // States that belong to one page. Those of the first group in the HTML work on every page.
+  const ERRORS = { empty: 'tên trống', long: 'quá 50 ký tự', duplicate: 'trùng tên', refused: 'tên bị từ chối', gone: 'mục không còn', session: 'hết phiên', network: 'chưa lưu được' };
+  const errors = (target, label, kinds) => kinds.map((kind) => [`error.${target}.${kind}`, `${label}: ${ERRORS[kind]}`]);
+  const CREATE = ['empty', 'long', 'duplicate', 'refused', 'session', 'network'];
+  const RENAME = Object.keys(ERRORS);
+  const OTHER = ['gone', 'session', 'network'];
+  const GROUPS = [
+    ['manage', 'Category và tag', [
+      ['rename.c1', 'Đang đổi tên category'], ['rename.t1', 'Đang đổi tên tag'],
+      ['confirm.c1', 'Xác nhận xóa category có keyword'], ['confirm.c3', 'Xác nhận xóa category trống'],
+      ['confirm.t1', 'Xác nhận xóa tag đang dùng'], ['confirm.t3', 'Xác nhận xóa tag chưa dùng'],
+    ]],
+    ['manage', 'Đang lưu', [
+      ['saving.create-category', 'Tạo category'], ['saving.create-tag', 'Tạo tag'],
+      ['saving.rename-category', 'Đổi tên category'], ['saving.delete-category', 'Xóa category'],
+    ]],
+    ['manage', 'Lỗi khi tạo', [...errors('create-category', 'Category', CREATE), ...errors('create-tag', 'Tag', CREATE)]],
+    ['manage', 'Lỗi khi đổi tên', [...errors('rename-category', 'Category', RENAME), ...errors('rename-tag', 'Tag', RENAME)]],
+    ['manage', 'Lỗi khi xóa', [...errors('delete-category', 'Category', OTHER), ...errors('delete-tag', 'Tag', OTHER)]],
+    ['keyword', 'Trang keyword', [
+      ['unlabelled', 'Chưa có category và tag'], ['alltags', 'Đã có mọi tag'], ['choose', 'Đang chọn category'],
+      ['saving.choose', 'Đang lưu category'], ['saving.add', 'Đang thêm tag'], ['saving.untag', 'Đang gỡ tag'],
+    ]],
+    ['keyword', 'Lỗi trên trang keyword', [...errors('choose', 'Đổi category', OTHER), ...errors('add', 'Thêm tag', OTHER), ...errors('untag', 'Gỡ tag', OTHER)]],
+  ];
+  const pageOf = {};
+  for (const [page, label, options] of GROUPS) {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    for (const [value, text] of options) {
+      pageOf[value] = page;
+      group.append(new Option(text, value));
+    }
+    bar.elements.state.append(group);
+  }
+
+  const controls = [...bar.querySelectorAll('select')];
+  const read = () => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const state = Object.fromEntries(controls.map((control) => {
+      const value = params.get(control.name);
+      const known = [...control.options].some((option) => option.value === value);
+      return [control.name, known ? value : control.options[0].value];
+    }));
+    state.page = pageOf[state.state] ?? state.page;
+    return state;
+  };
+  const toHash = (state) => '#' + new URLSearchParams(state);
+  const frame = document.createElement('iframe');
+  frame.title = 'Thiết kế: Category và tag';
+  let shown = null;
+
+  function show(state, force) {
+    controls.forEach((control) => { control.value = state[control.name]; });
+    note.textContent = '';
+    stage.dataset.width = state.width;
+    frame.contentWindow.design.setNext(state.next);
+    // Changing only the width or the next result keeps what is on screen, including typed text.
+    const same = !force && shown && shown.page === state.page && shown.state === state.state;
+    shown = state;
+    if (!same) frame.contentWindow.design.apply(state.page, state.state);
+  }
+
+  window.prototypeReady = () => show(read());
+  /** The learner followed a link inside the design. */
+  window.prototypeReport = (page) => {
+    shown = { ...shown, page, state: pageOf[shown.state] ? 'default' : shown.state };
+    controls.forEach((control) => { control.value = shown[control.name]; });
+    note.textContent = '';
+    history.replaceState(null, '', toHash(shown));
+  };
+  window.prototypeOutside = (what) => { note.textContent = `“${what}” không thuộc prototype này.`; };
+
+  bar.addEventListener('change', (event) => {
+    const state = Object.fromEntries(controls.map((control) => [control.name, control.value]));
+    if (event.target.name === 'page' && pageOf[state.state]) state.state = 'default';
+    if (event.target.name === 'state') state.page = pageOf[state.state] ?? state.page;
+    location.hash = toHash(state);
+  });
+  bar.addEventListener('submit', (event) => event.preventDefault());
+  document.getElementById('reset').addEventListener('click', () => show(shown, true));
+  addEventListener('hashchange', () => show(read()));
+
+  stage.dataset.width = read().width;
+  frame.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    + document.getElementById('tokens').outerHTML + '</head><body>'
+    + document.getElementById('design').innerHTML + '</body></html>';
+  stage.append(frame);
+})();
+</script>
+</body>
+</html>

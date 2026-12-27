@@ -5,7 +5,10 @@ import { AddKeyword } from "./add-keyword";
 import { SessionRenewal } from "./session-renewal";
 import { SignOutButton } from "./sign-out-button";
 
-const menu = [{ href: "/library", label: "Thư viện" }];
+const menu = [
+  { href: "/library", label: "Thư viện" },
+  { href: "/categories", label: "Category và tag" },
+];
 
 /** The frame around every signed-in page. */
 export function WorkspaceShell({

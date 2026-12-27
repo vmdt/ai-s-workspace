@@ -10,6 +10,7 @@ import {
   vi,
 } from "vitest";
 import { getKeyword, listKeywords } from "@/lib/keywords";
+import { listCategories, listTags } from "@/lib/labels";
 import { getCurrentUser } from "@/lib/session";
 
 /** The cookies of the visitor, already decoded, as cookies() gives them. */
@@ -113,18 +114,73 @@ test("throws, not 'not found', when a keyword request is refused", async () => {
   await expect(getKeyword("k1")).rejects.toThrow("401");
 });
 
-test("turns created_at into a Date", async () => {
-  const expected = {
-    id: "k1",
-    text: "Quang hợp",
-    createdAt: new Date(Date.UTC(2026, 0, 20, 5)),
-    studyStatus: "new",
-  };
-  answer = { status: 200, body: keyword };
-  expect(await getKeyword("k1")).toStrictEqual(expected);
+const expectedKeyword = {
+  id: "k1",
+  text: "Quang hợp",
+  createdAt: new Date(Date.UTC(2026, 0, 20, 5)),
+  studyStatus: "new",
+};
 
+test("turns created_at into a Date, and the list has no labels", async () => {
   answer = { status: 200, body: { items: [keyword] } };
-  expect(await listKeywords()).toStrictEqual([expected]);
+  expect(await listKeywords()).toStrictEqual([expectedKeyword]);
+});
+
+test("gives a keyword's category and its tags in Vietnamese order", async () => {
+  const category = { id: "c1", name: "Sinh học" };
+  // By code point these would be "Dân số", "Ăn uống", "Đạo đức".
+  const food = { id: "t1", name: "Ăn uống" };
+  const population = { id: "t2", name: "Dân số" };
+  const ethics = { id: "t3", name: "Đạo đức" };
+  answer = {
+    status: 200,
+    body: { ...keyword, category, tags: [ethics, population, food] },
+  };
+
+  expect(await getKeyword("k1")).toStrictEqual({
+    ...expectedKeyword,
+    category,
+    tags: [food, population, ethics],
+  });
+});
+
+test("gives a keyword without a category or tags", async () => {
+  answer = { status: 200, body: { ...keyword, category: null, tags: [] } };
+  expect(await getKeyword("k1")).toStrictEqual({
+    ...expectedKeyword,
+    category: null,
+    tags: [],
+  });
+});
+
+// Neither as sent nor by code point are these in Vietnamese order.
+const unsortedLabels = [
+  { id: "l3", name: "Đạo đức", keyword_count: 3 },
+  { id: "l2", name: "Dân số", keyword_count: 0 },
+  { id: "l1", name: "Ăn uống", keyword_count: 1 },
+];
+const sortedLabels = [
+  { id: "l1", name: "Ăn uống", keywordCount: 1 },
+  { id: "l2", name: "Dân số", keywordCount: 0 },
+  { id: "l3", name: "Đạo đức", keywordCount: 3 },
+];
+
+test("gives the categories in Vietnamese order, with the counts", async () => {
+  answer = {
+    status: 200,
+    body: { items: unsortedLabels, uncategorized_count: 7 },
+  };
+  expect(await listCategories()).toStrictEqual({
+    items: sortedLabels,
+    uncategorizedCount: 7,
+  });
+  expect(requests.map(({ url }) => url)).toEqual(["/api/categories"]);
+});
+
+test("gives the tags in Vietnamese order, with the counts", async () => {
+  answer = { status: 200, body: { items: unsortedLabels } };
+  expect(await listTags()).toStrictEqual(sortedLabels);
+  expect(requests.map(({ url }) => url)).toEqual(["/api/tags"]);
 });
 
 test("passes on the session cookie and no other", async () => {
