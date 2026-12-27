@@ -3,11 +3,11 @@
   "tasks": {
     "categories-and-tags": {
       "agents": 3,
-      "requests": 67,
-      "input": 150,
-      "cacheWrite": 685477,
+      "requests": 68,
+      "input": 152,
+      "cacheWrite": 1001204,
       "cacheRead": 11488391,
-      "output": 165000
+      "output": 165154
     },
     "fe-be-split": {
       "agents": 32,
