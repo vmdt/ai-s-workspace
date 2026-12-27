@@ -123,10 +123,10 @@ Tasks 1 and 2 run at the same time: they share no files.
 **Decisions:**
 - `MAX_LINK_LENGTH = 2048` beside `MAX_TEXT_LENGTH`, and a private `_is_link(text: str) -> bool` for the rule in Global Constraints. `_checked_text` picks the limit after trimming. Nothing else changes: no column, no migration, no contract change.
 
-- [ ] **Step 1:** Write the code. In `be/`: `uv run ruff check && uv run ruff format --check && uv run mypy`. Expected: all pass.
-- [ ] **Step 2:** Tests through the API. `test_a_link_may_be_longer`: a 2,048-character `https://` link, and one starting with `HTTP://`, give 201 with the text unchanged. Add to the refused bodies: a 2,049-character link, a 301-character text that starts with a link and has a space, and 301 characters that start with `ftp://`.
-- [ ] **Step 3:** Run `uv run pytest tests/integration/test_keywords.py`. Expected: all pass.
-- [ ] **Step 4:** Review, fix serious findings, then commit: `feat: accept links up to 2048 characters`.
+- [x] **Step 1:** Write the code. In `be/`: `uv run ruff check && uv run ruff format --check && uv run mypy`. Expected: all pass.
+- [x] **Step 2:** Tests through the API. `test_a_link_may_be_longer`: a 2,048-character `https://` link, and one starting with `HTTP://`, give 201 with the text unchanged. Add to the refused bodies: a 2,049-character link, a 301-character text that starts with a link and has a space, and 301 characters that start with `ftp://`.
+- [x] **Step 3:** Run `uv run pytest tests/integration/test_keywords.py`. Expected: all pass.
+- [x] **Step 4:** Review, fix serious findings, then commit: `feat: accept links up to 2048 characters`.
 
 ---
 

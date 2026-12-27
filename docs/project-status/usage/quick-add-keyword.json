@@ -105,14 +105,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T02:59:43.788Z",
-      "endedAt": "2026-12-27T03:17:47.471Z",
+      "endedAt": "2026-12-27T03:19:35.261Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 31,
-          "input": 72,
-          "cacheWrite": 191346,
-          "cacheRead": 5434055,
-          "output": 35427
+          "requests": 36,
+          "input": 82,
+          "cacheWrite": 211234,
+          "cacheRead": 6666528,
+          "output": 43730
         }
       }
     },
@@ -284,6 +284,120 @@
           "cacheWrite": 53236,
           "cacheRead": 438339,
           "output": 11827
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a9eec966cc804e04f",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Accept links in the backend",
+      "startedAt": "2026-12-27T03:17:51.104Z",
+      "endedAt": "2026-12-27T03:18:15.398Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 37512,
+          "cacheRead": 257660,
+          "output": 2623
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a7e24f3936a318324",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Collect frontend test context for Task 3",
+      "startedAt": "2026-12-27T03:18:00.739Z",
+      "endedAt": "2026-12-27T03:19:02.699Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 121222,
+          "cacheRead": 759937,
+          "output": 12193
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a5e81701c4c2be466",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Review links change in the backend",
+      "startedAt": "2026-12-27T03:18:31.487Z",
+      "endedAt": "2026-12-27T03:19:27.972Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 10,
+          "cacheWrite": 40776,
+          "cacheRead": 261157,
+          "output": 2957
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "ae27e9f1898a71ba0",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Test links in the backend",
+      "startedAt": "2026-12-27T03:18:32.652Z",
+      "endedAt": "2026-12-27T03:19:01.415Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 80513,
+          "cacheRead": 223451,
+          "output": 2355
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a00d5b14a1d7f519a",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate keyword text limits",
+      "startedAt": "2026-12-27T03:18:47.109Z",
+      "endedAt": "2026-12-27T03:19:12.800Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 90255,
+          "cacheRead": 241936,
+          "output": 5995
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a34fa7d91cbd97c31",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Implement the quick add frontend",
+      "startedAt": "2026-12-27T03:19:04.556Z",
+      "endedAt": "2026-12-27T03:19:10.298Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 43520,
+          "cacheRead": 108446,
+          "output": 921
         }
       }
     }

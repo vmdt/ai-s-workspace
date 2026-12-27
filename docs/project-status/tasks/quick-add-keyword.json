@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 17,
+  "revision": 18,
   "id": "quick-add-keyword",
   "title": "Quickly add a keyword (US-CAP-02)",
   "kind": "feature",
   "status": "implementing",
-  "summary": "Spec and plan with links approved, prototype accepted. Next: Task 1b (links in the backend), then Task 3 (frontend).",
+  "summary": "Tasks 1, 1b and 2 finished. Task 3 (frontend) is being written; its tests and review follow, then Task 4.",
   "owner": "",
   "artifacts": [
     {
@@ -21,7 +21,7 @@
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-26T06:26:33.909768Z",
-  "updatedAt": "2026-12-27T03:17:47.781158Z",
+  "updatedAt": "2026-12-27T03:19:35.475500Z",
   "history": [
     {
       "at": "2026-12-26T06:26:33.909768Z",
@@ -117,6 +117,16 @@
       "at": "2026-12-27T03:17:47.781158Z",
       "source": "root",
       "note": "Project owner approved the links change and accepted the prototype on 2026-12-27",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:19:35.475500Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 1b: 60 keyword integration tests, ruff and mypy passed; review found nothing",
       "from": "implementing",
       "to": "implementing",
       "blockedReason": "",
