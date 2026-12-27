@@ -105,14 +105,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T02:59:43.788Z",
-      "endedAt": "2026-12-27T03:27:51.714Z",
+      "endedAt": "2026-12-27T04:26:48.715Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 42,
-          "input": 94,
-          "cacheWrite": 245196,
-          "cacheRead": 8312269,
-          "output": 53213
+          "requests": 52,
+          "input": 118,
+          "cacheWrite": 275521,
+          "cacheRead": 11404336,
+          "output": 60320
         }
       }
     },
@@ -447,14 +447,14 @@
       "agentType": "sonnet-high",
       "label": "Write frontend unit and browser tests",
       "startedAt": "2026-12-27T03:23:58.701Z",
-      "endedAt": "2026-12-27T03:27:14.658Z",
+      "endedAt": "2026-12-27T03:34:11.570Z",
       "models": {
         "claude-sonnet-5-6": {
-          "requests": 9,
-          "input": 18,
-          "cacheWrite": 94373,
-          "cacheRead": 962312,
-          "output": 23271
+          "requests": 14,
+          "input": 30,
+          "cacheWrite": 203148,
+          "cacheRead": 1572373,
+          "output": 33970
         }
       }
     },
@@ -493,6 +493,101 @@
           "cacheWrite": 48750,
           "cacheRead": 365383,
           "output": 9128
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a511529d8921342d2",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Final review of the whole branch",
+      "startedAt": "2026-12-27T03:27:54.482Z",
+      "endedAt": "2026-12-27T03:32:11.142Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 12,
+          "cacheWrite": 139512,
+          "cacheRead": 275375,
+          "output": 11729
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a5a548be9e088e247",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Measure add speed on emulated 4G",
+      "startedAt": "2026-12-27T03:27:55.111Z",
+      "endedAt": "2026-12-27T03:29:40.660Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 56666,
+          "cacheRead": 474332,
+          "output": 9127
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "ab15a80ab70a3513e",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate review context files",
+      "startedAt": "2026-12-27T03:28:54.501Z",
+      "endedAt": "2026-12-27T03:31:22.394Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 13,
+          "input": 26,
+          "cacheWrite": 106018,
+          "cacheRead": 1451334,
+          "output": 31484
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a9a5b5e72f149fae1",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Run the full make check once",
+      "startedAt": "2026-12-27T03:38:35.317Z",
+      "endedAt": "2026-12-27T04:23:34.410Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 163151,
+          "cacheRead": 384961,
+          "output": 9145
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a32aede7e43f1d397",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Rerun make check with the Mac awake",
+      "startedAt": "2026-12-27T04:23:51.628Z",
+      "endedAt": "2026-12-27T04:26:31.742Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 15,
+          "input": 32,
+          "cacheWrite": 63247,
+          "cacheRead": 1257740,
+          "output": 19580
         }
       }
     }

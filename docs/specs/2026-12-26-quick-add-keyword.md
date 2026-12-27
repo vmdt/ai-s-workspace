@@ -2,7 +2,7 @@
 
 **Tracking ID:** quick-add-keyword
 
-Date: 2026-12-26. Status: approved by the project owner on 2026-12-26. On 2026-12-27 they added links: one field takes a keyword or a link. They approved that change (marked **Links** in sections 2, 4, 5, 7, 9 and 12) the same day.
+Date: 2026-12-26. Status: implemented on 2026-12-27; approved by the project owner on 2026-12-26. On 2026-12-27 they added links: one field takes a keyword or a link. They approved that change (marked **Links** in sections 2, 4, 5, 7, 9 and 12) the same day.
 Story: [US-CAP-02 in Notion](https://app.notion.com/p/44147eb4cb2181a39e38cd50bf329d8c). Requirements: FR-CAP-02, NFR-01, NFR-06.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md).
 

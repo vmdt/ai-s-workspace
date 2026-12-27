@@ -12,7 +12,7 @@
 
 **Spec:** [docs/specs/2026-12-26-quick-add-keyword.md](../specs/2026-12-26-quick-add-keyword.md), approved 2026-12-26. It holds the exact UI copy (section 4) and the rules (section 5); briefs quote them verbatim.
 
-**Status:** approved by the project owner on 2026-12-27; implementing. They added links, approved that change (Task 1b and the parts marked **Links**) and accepted the prototype the same day.
+**Status:** finished on 2026-12-27, on the branch and not merged. The project owner approved the plan that day, then added links (Task 1b and the parts marked **Links**) and accepted the prototype.
 
 ## Global Constraints
 
@@ -224,10 +224,12 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 
 ### Task 4: Measurement, final review and check
 
-- [ ] **Step 1:** Measure NFR-01 with a temporary spec, `fe/tests/e2e/nfr-01.spec.ts`. The browser tests already use a production build. Emulate Chrome's "Fast 4G" over CDP: 165 ms latency, 1,012,500 bytes/s down, 168,750 bytes/s up. Add 20 keywords in the library and time each from Enter until its row is visible. Expected: at least 19 within 1,000 ms. Write the median, the slowest and the count into this plan, then delete the file.
-- [ ] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
-- [ ] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
-- [ ] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the quick add keyword results`.
+- [x] **Step 1:** Measure NFR-01 with a temporary spec, `fe/tests/e2e/nfr-01.spec.ts`. The browser tests already use a production build. Emulate Chrome's "Fast 4G" over CDP: 165 ms latency, 1,012,500 bytes/s down, 168,750 bytes/s up. Add 20 keywords in the library and time each from Enter until its row is visible. Expected: at least 19 within 1,000 ms. Write the median, the slowest and the count into this plan, then delete the file.
+  **Result, 2026-12-27:** 20 of 20 within 1,000 ms, median 369 ms, slowest 386 ms. A second run gave 20 of 20, 368.5 ms and 385 ms. The server and the database ran on the same machine and the library had at most 21 rows, so measure again after deployment, as the spec says.
+- [x] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
+- [x] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
+  **Result, 2026-12-27:** exit 0, with 274 backend, 82 unit and 42 browser tests. An earlier run failed one sign-in rate limit test (`test_addresses_of_one_caller_share_a_limit`), which needs six attempts within a real minute. The Mac slept for 18 minutes during that run, which is the likely cause. The test passed alone and in the full rerun.
+- [x] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the quick add keyword results`.
 - [ ] **Step 5:** Report to the project owner and ask how to integrate the branch. An existing development database needs `make db` once, for the new column.
 
 ## Decided by the plan author

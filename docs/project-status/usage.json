@@ -26,12 +26,12 @@
       "output": 36821
     },
     "quick-add-keyword": {
-      "agents": 23,
-      "requests": 266,
-      "input": 584,
-      "cacheWrite": 2546330,
-      "cacheRead": 27123174,
-      "output": 529730
+      "agents": 28,
+      "requests": 326,
+      "input": 718,
+      "cacheWrite": 3214024,
+      "cacheRead": 34669044,
+      "output": 628601
     },
     "sign-in": {
       "agents": 1,
