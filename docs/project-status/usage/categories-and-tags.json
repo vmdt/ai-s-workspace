@@ -39,6 +39,63 @@
           "output": 44849
         }
       }
+    },
+    {
+      "session": "2ecd8e3a-b804-4975-8e48-8b215c26f776",
+      "agent": "a25911dee94b2a8c6",
+      "step": "prototype",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Build categories and tags prototype",
+      "startedAt": "2026-12-27T03:09:29.911Z",
+      "endedAt": "2026-12-27T03:13:42.228Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 6,
+          "input": 14,
+          "cacheWrite": 99677,
+          "cacheRead": 585938,
+          "output": 33400
+        }
+      }
+    },
+    {
+      "session": "2ecd8e3a-b804-4975-8e48-8b215c26f776",
+      "agent": "a3b68467033bf7a7a",
+      "step": "plan",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Answer five plan-detail questions",
+      "startedAt": "2026-12-27T03:10:04.110Z",
+      "endedAt": "2026-12-27T03:12:37.699Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 127072,
+          "cacheRead": 827114,
+          "output": 36825
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-27T05:09:16.370Z",
+      "endedAt": "2026-12-27T05:11:18.302Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 9,
+          "input": 26,
+          "cacheWrite": 115380,
+          "cacheRead": 694276,
+          "output": 5931
+        }
+      }
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 14,
-  "updatedAt": "2026-12-27T03:07:57.479713Z",
+  "revision": 16,
+  "updatedAt": "2026-12-27T05:11:18.484194Z",
   "requiredChecks": [
     "make check"
   ],
@@ -47,10 +47,10 @@
       "id": "categories-and-tags",
       "title": "Manage categories and tags (US-ORG-02)",
       "kind": "feature",
-      "status": "spec",
-      "summary": "Spec saved; waiting for approval. Next: plan and UI prototype. Code starts after the quick-add-keyword backend is committed.",
+      "status": "implementing",
+      "summary": "Plan and UI prototype approved. Next: merge main into feat/categories-and-tags, then Task 1 (schema, services and API).",
       "owner": "",
-      "updatedAt": "2026-12-27T03:06:54.081063Z"
+      "updatedAt": "2026-12-27T05:11:18.484194Z"
     }
   ]
 }

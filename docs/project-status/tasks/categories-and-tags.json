@@ -1,23 +1,27 @@
 {
   "schemaVersion": 1,
-  "revision": 13,
+  "revision": 16,
   "id": "categories-and-tags",
   "title": "Manage categories and tags (US-ORG-02)",
   "kind": "feature",
-  "status": "spec",
-  "summary": "Spec saved; waiting for approval. Next: plan and UI prototype. Code starts after the quick-add-keyword backend is committed.",
+  "status": "implementing",
+  "summary": "Plan and UI prototype approved. Next: merge main into feat/categories-and-tags, then Task 1 (schema, services and API).",
   "owner": "",
   "artifacts": [
     {
       "kind": "spec",
       "path": "docs/specs/2026-12-27-categories-and-tags.md"
+    },
+    {
+      "kind": "plan",
+      "path": "docs/plans/2026-12-27-categories-and-tags.md"
     }
   ],
   "verification": [],
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-27T03:06:54.081063Z",
-  "updatedAt": "2026-12-27T03:06:54.081063Z",
+  "updatedAt": "2026-12-27T05:11:18.484194Z",
   "history": [
     {
       "at": "2026-12-27T03:06:54.081063Z",
@@ -33,6 +37,35 @@
           "path": "docs/specs/2026-12-27-categories-and-tags.md"
         }
       ]
+    },
+    {
+      "at": "2026-12-27T03:13:53.873179Z",
+      "source": "writing-plans",
+      "note": "Spec approved by the user; plan saved",
+      "from": "spec",
+      "to": "plan",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-27-categories-and-tags.md"
+        },
+        {
+          "kind": "plan",
+          "path": "docs/plans/2026-12-27-categories-and-tags.md"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-27T05:11:18.484194Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Project owner approved the plan and the prototype",
+      "from": "plan",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
     }
   ]
 }
