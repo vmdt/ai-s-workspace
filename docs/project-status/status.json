@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 21,
-  "updatedAt": "2026-12-27T05:28:33.103420Z",
+  "revision": 22,
+  "updatedAt": "2026-12-27T05:47:14.737088Z",
   "requiredChecks": [
     "make check"
   ],
@@ -47,10 +47,10 @@
       "id": "categories-and-tags",
       "title": "Manage categories and tags (US-ORG-02)",
       "kind": "feature",
-      "status": "implementing",
-      "summary": "Backend (Task 1) written, tested and reviewed. Next: Task 3, the frontend, against the accepted prototype.",
+      "status": "implemented",
+      "summary": "Backend and frontend written, tested and reviewed. Next: final review of the branch, then make check.",
       "owner": "",
-      "updatedAt": "2026-12-27T05:28:33.103420Z"
+      "updatedAt": "2026-12-27T05:47:14.737088Z"
     }
   ]
 }

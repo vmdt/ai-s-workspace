@@ -192,9 +192,9 @@ One file that opens in a browser, with working sample data and a switcher for th
 - Two writers in turn, to keep each small: first the shared files, the management page and the category page; then the keyword page. One test writer and one review cover both.
 
 - [x] **Step 1:** With the quick add branch finished, merge `main`, which contains it, into this branch. Done before Task 1.
-- [ ] **Step 2:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
-- [ ] **Step 3:** Unit tests in `label-requests.test.ts`, against a local HTTP server as in `session-and-keywords.test.ts`: the name limits with 50 and 51 × `"😀"`; " chưa  phân LOẠI " is a duplicate for a category and fine for a tag; each status above maps to its problem, for each function; 200 with HTML and a closed connection give `not-saved`; an empty name sends no request; every pair of kind and problem has the spec's message. In `session-and-keywords.test.ts`: the single keyword gains `category` and `tags`.
-- [ ] **Step 4:** Add a worker-scoped `accountOrganizer` with 6 keywords to `fixtures.ts`, so that no other test's lists change. Browser tests in `categories.spec.ts`, each with names of its own:
+- [x] **Step 2:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
+- [x] **Step 3:** Unit tests in `label-requests.test.ts`, against a local HTTP server as in `session-and-keywords.test.ts`: the name limits with 50 and 51 × `"😀"`; " chưa  phân LOẠI " is a duplicate for a category and fine for a tag; each status above maps to its problem, for each function; 200 with HTML and a closed connection give `not-saved`; an empty name sends no request; every pair of kind and problem has the spec's message. In `session-and-keywords.test.ts`: the single keyword gains `category` and `tags`.
+- [x] **Step 4:** Add a worker-scoped `accountOrganizer` with 6 keywords to `fixtures.ts`, so that no other test's lists change. Browser tests in `categories.spec.ts`, each with names of its own:
 
 | Test | Asserts |
 | --- | --- |
@@ -214,8 +214,8 @@ One file that opens in a browser, with working sample data and a switcher for th
 | Keyboard alone | Create, rename, delete and assign, with the focus checked after each |
 | Phone, 375 px | All three screens with 50-character names without spaces: `scrollWidth` equals `clientWidth` |
 
-- [ ] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/categories.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test shows an old copy, stop and report it to the root.
-- [ ] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: manage categories and tags`.
+- [x] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/categories.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test shows an old copy, stop and report it to the root.
+- [x] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: manage categories and tags`.
 
 ---
 

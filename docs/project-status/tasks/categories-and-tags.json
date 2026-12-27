@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 21,
+  "revision": 22,
   "id": "categories-and-tags",
   "title": "Manage categories and tags (US-ORG-02)",
   "kind": "feature",
-  "status": "implementing",
-  "summary": "Backend (Task 1) written, tested and reviewed. Next: Task 3, the frontend, against the accepted prototype.",
+  "status": "implemented",
+  "summary": "Backend and frontend written, tested and reviewed. Next: final review of the branch, then make check.",
   "owner": "",
   "artifacts": [
     {
@@ -21,7 +21,7 @@
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-27T03:06:54.081063Z",
-  "updatedAt": "2026-12-27T05:28:33.103420Z",
+  "updatedAt": "2026-12-27T05:47:14.737088Z",
   "history": [
     {
       "at": "2026-12-27T03:06:54.081063Z",
@@ -73,6 +73,16 @@
       "note": "Task 1 finished: integration tests pass, review findings fixed",
       "from": "implementing",
       "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T05:47:14.737088Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 3 finished",
+      "from": "implementing",
+      "to": "implemented",
       "blockedReason": "",
       "verification": [],
       "artifacts": []

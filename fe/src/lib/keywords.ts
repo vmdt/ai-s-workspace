@@ -1,11 +1,17 @@
 import { createServerApi, unexpectedAnswer } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
+import { type Label, sortByName } from "@/lib/labels";
 
 export type Keyword = {
   id: string;
   text: string;
   createdAt: Date;
   studyStatus: components["schemas"]["KeywordResponse"]["study_status"];
+};
+
+export type KeywordDetail = Keyword & {
+  category: Label | null;
+  tags: Label[];
 };
 
 function toKeyword({
@@ -33,7 +39,9 @@ export async function listKeywords(): Promise<Keyword[]> {
 }
 
 /** Returns null alike for a missing, malformed or someone else's ID. */
-export async function getKeyword(id: string): Promise<Keyword | null> {
+export async function getKeyword(
+  id: string,
+): Promise<KeywordDetail | null> {
   const api = await createServerApi();
   const { data, response } = await api.GET("/api/keywords/{keyword_id}", {
     params: { path: { keyword_id: id } },
@@ -42,5 +50,9 @@ export async function getKeyword(id: string): Promise<Keyword | null> {
   if (response.status !== 200 || !data) {
     throw unexpectedAnswer("GET /api/keywords/{keyword_id}", response);
   }
-  return toKeyword(data);
+  return {
+    ...toKeyword(data),
+    category: data.category,
+    tags: sortByName(data.tags),
+  };
 }

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { KeywordLink } from "@/components/keyword-link";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { formatDate } from "@/lib/format-date";
-import { isLink } from "@/lib/is-link";
 import { type Keyword, listKeywords } from "@/lib/keywords";
 import { requireUser } from "@/lib/session";
 
@@ -29,37 +28,23 @@ export default async function LibraryPage() {
         </p>
       ) : (
         <ul className="divide-y divide-line rounded-xl border border-line bg-white">
-          {keywords.map(({ id, text, createdAt, studyStatus }) => {
-            const link = isLink(text);
-            return (
-              <li
-                key={id}
-                className="flex items-center justify-between gap-4 px-4 py-1"
+          {keywords.map(({ id, text, createdAt, studyStatus }) => (
+            <li
+              key={id}
+              className="flex items-center justify-between gap-4 px-4 py-1"
+            >
+              <KeywordLink id={id} text={text} />
+              <span className="ml-auto flex-none rounded-md bg-active px-2.25 py-0.75 text-[13px] leading-[18px] font-medium whitespace-nowrap text-primary">
+                {statusLabels[studyStatus]}
+              </span>
+              <time
+                dateTime={createdAt.toISOString()}
+                className="shrink-0 text-sm whitespace-nowrap text-muted"
               >
-                <Link
-                  href={`/keywords/${id}`}
-                  title={link ? text : undefined}
-                  className="flex min-h-11 min-w-0 items-center text-[15px] font-semibold hover:text-primary"
-                >
-                  {/* A link stays on one line; a keyword wraps. */}
-                  <span
-                    className={`min-w-0 ${link ? "truncate" : "wrap-anywhere"}`}
-                  >
-                    {text}
-                  </span>
-                </Link>
-                <span className="ml-auto flex-none rounded-md bg-active px-2.25 py-0.75 text-[13px] leading-[18px] font-medium whitespace-nowrap text-primary">
-                  {statusLabels[studyStatus]}
-                </span>
-                <time
-                  dateTime={createdAt.toISOString()}
-                  className="shrink-0 text-sm whitespace-nowrap text-muted"
-                >
-                  {formatDate(createdAt)}
-                </time>
-              </li>
-            );
-          })}
+                {formatDate(createdAt)}
+              </time>
+            </li>
+          ))}
         </ul>
       )}
     </WorkspaceShell>
