@@ -67,6 +67,7 @@ Cases the spec implies but does not list. Each has a test in the task named.
 | `fe/src/app/categories/[id]/page.tsx`, `not-found.tsx` | Create | One category |
 | `fe/src/app/keywords/[id]/page.tsx`, `keyword-labels.tsx` | Modify, create | Category and tag sections |
 | `fe/src/components/keyword-link.tsx`, `fe/src/app/library/page.tsx` | Create, modify | A keyword's link in a list, shared by the library and the category page |
+| `fe/src/components/label-controls.ts`, `label-error.tsx` | Create | Saving, focus and button styles; the error box. Shared by the management page and the keyword page |
 | `fe/src/components/workspace-shell.tsx`, `not-found-message.tsx` | Modify | Menu item; an optional link target |
 | `fe/src/app/globals.css` | Modify | One new colour token |
 

@@ -31,6 +31,10 @@ const renameField = (page: Page, name: string) =>
 const confirmation = (page: Page, text: string) =>
   page.getByRole("group", { name: text, exact: true });
 
+const menuLink = (page: Page) =>
+  page
+    .getByRole("navigation", { name: "Chính" })
+    .getByRole("link", { name: "Category và tag", exact: true });
 const newCategory = (page: Page) => page.getByLabel("Tên category mới");
 const newTag = (page: Page) => page.getByLabel("Tag mới", { exact: true });
 const addTagSelect = (page: Page) =>
@@ -142,6 +146,7 @@ test("AC1: a new category, given to a keyword, lists it", async ({
   const keyword = accountOrganizer.keywords[0];
   const name = unique("Philosophy");
   await openLists(page);
+  await expect(menuLink(page)).toHaveAttribute("aria-current", "page");
 
   await newCategory(page).fill(name);
   await button(page, "Tạo category").click();
@@ -155,6 +160,7 @@ test("AC1: a new category, given to a keyword, lists it", async ({
   await categorySection(page).getByRole("link", { name, exact: true }).click();
 
   await expect(heading(page)).toHaveText(name);
+  await expect(menuLink(page)).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("main").getByRole("link", { name: keyword.text }),
   ).toHaveAttribute("href", `/keywords/${keyword.id}`);
@@ -395,6 +401,20 @@ test("Cancelling a rename or a deletion changes nothing", async ({
   await button(item, "Đổi tên").click();
   await expect(renameField(page, name)).toBeFocused();
   await renameField(page, name).fill("Tên khác");
+  // Safari ends a composition first, so only keyCode 229 marks its Escape.
+  const unhandled = await renameField(page, name).evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        keyCode: 229,
+        isComposing: false,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  );
+  expect(unhandled).toBe(true);
+  await expect(renameField(page, name)).toHaveValue("Tên khác");
   await renameField(page, name).press("Escape");
   await expect(renameField(page, name)).toHaveCount(0);
   await expect(item).toBeVisible();
@@ -554,6 +574,10 @@ test("Expired session: signing in again lets the save through", async ({
   context,
   accountOrganizer,
 }) => {
+  // A renewal still in flight would bring back the cookie cleared below.
+  await page.route("**/api/auth/renew", (route) =>
+    route.fulfill({ status: 204 }),
+  );
   await signIn(page, accountOrganizer);
   const name = unique("Hết phiên");
   await openLists(page);

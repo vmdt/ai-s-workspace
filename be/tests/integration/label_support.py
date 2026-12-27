@@ -38,6 +38,7 @@ NAME_LIMITS: dict[str, tuple[dict[str, object], str | None]] = {
     "50 letters": ({"name": "a" * 50}, "a" * 50),
     "50 emoji": ({"name": "😀" * 50}, "😀" * 50),
     "50 letters with spaces around": ({"name": "  " + "a" * 50 + "  "}, "a" * 50),
+    "inner spaces": ({"name": "a  b"}, "a  b"),
     "empty": ({"name": ""}, None),
     "spaces": ({"name": "   "}, None),
     "51 letters": ({"name": "a" * 51}, None),

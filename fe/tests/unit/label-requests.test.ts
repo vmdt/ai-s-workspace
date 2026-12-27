@@ -1,6 +1,15 @@
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import {
   addTag,
   createLabel,
@@ -200,6 +209,19 @@ describe.each(changes)("$title", ({ run, success, method, url, body }) => {
   test("is not saved when the connection closes", async () => {
     answer = (response) => response.destroy();
     expect(await run()).toBe("not-saved");
+  });
+
+  test("gives up on a silent backend after 10 seconds", async () => {
+    // The real signal, only much sooner.
+    const soon = AbortSignal.timeout(100);
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(soon);
+    onTestFinished(() => timeout.mockRestore());
+    answer = () => {};
+
+    expect(await run()).toBe("not-saved");
+
+    expect(timeout).toHaveBeenCalledWith(10_000);
+    expect(requests).toHaveLength(1);
   });
 });
 

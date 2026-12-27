@@ -212,6 +212,7 @@ One migration, after the one from US-CAP-02.
 | `fe/src/app/categories/` (new) | The two pages. Each calls `requireUser` itself |
 | `fe/src/lib/` (new files) | Reading for pages, and the browser's requests with their errors |
 | `fe/src/components/workspace-shell.tsx` | One more menu item |
+| `fe/src/components/keyword-link.tsx` (new), `fe/src/app/library/page.tsx` | One way to show a keyword in a list, used by the library and the category page |
 | `fe/src/app/keywords/[id]/page.tsx` | The two new sections, as a component of their own |
 
 Every service function takes `db`, then `user_id`, and ends its transaction on every path. No new dependency is needed.
@@ -246,7 +247,7 @@ Notion lists US-CAP-02 as a dependency. The two overlap in these files:
 | `be/openapi.json`, `fe/src/lib/api/schema.d.ts` | Regenerated | Regenerated. On a conflict, generate again, never merge by hand |
 | `fe/src/components/workspace-shell.tsx` | Add button | Menu item |
 
-US-CAP-02 does not touch the keyword page, and this story does not touch the library page.
+US-CAP-02 does not touch the keyword page. This story changes the library page only by moving its keyword link into a shared component; nothing visible changes there.
 
 1. **Now, in parallel:** approve this spec, then write the plan and the UI prototype in `docs/design/categories-and-tags/code.html`. These are new files only.
 2. **After the backend task of US-CAP-02 is committed:** write the backend in a separate git worktree, on a branch that contains that commit. The new migration then follows `0002` from the beginning, because a committed migration is never edited.
