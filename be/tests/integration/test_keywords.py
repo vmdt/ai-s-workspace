@@ -311,12 +311,38 @@ def test_text_at_the_limit_is_kept(client: TestClient, db: Session, sent: str, k
     assert stored_texts(db) == [kept]
 
 
+def link_of(length: int, start: str = "https://") -> str:
+    return start + "a" * (length - len(start))
+
+
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        (link_of(2048), link_of(2048)),
+        (link_of(2048, "HTTP://"), link_of(2048, "HTTP://")),
+        ("  " + link_of(2048) + "  ", link_of(2048)),
+    ],
+    ids=["https", "upper-case http", "with spaces around"],
+)
+def test_a_link_may_be_longer(client: TestClient, db: Session, sent: str, kept: str) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": sent})
+
+    assert response.status_code == 201
+    assert response.json()["text"] == kept
+    assert stored_texts(db) == [kept]
+
+
 REFUSED_BODIES: dict[str, dict[str, object]] = {
     "empty": {"text": ""},
     "spaces": {"text": "   "},
     "unicode spaces": {"text": "\u00a0\u3000"},
     "too long": {"text": "a" * 301},
     "too many emoji": {"text": "😀" * 301},
+    "link too long": {"text": link_of(2049)},
+    "link followed by a note": {"text": link_of(296) + " note"},
+    "too long ftp address": {"text": link_of(301, "ftp://")},
     "nul": {"text": "a\u0000b"},
     "lone surrogate": {"text": "a\ud800b"},
     "missing": {},

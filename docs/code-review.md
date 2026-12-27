@@ -23,6 +23,8 @@ Needs administrator access to the repository.
 
 A review runs when a pull request is opened, reopened, marked as ready, or gets a new push. Drafts, forks and pull requests from bots are skipped.
 
+The review is also skipped when every new commit starts with `chore:` or `chore(scope):`. New commits are those of the push; when a pull request is opened, reopened or marked ready, they are all of its commits. This applies to Claude only, not to Copilot.
+
 ## Switch to GitHub Copilot
 
 1. Check that the plan includes Copilot code review. Copilot Free does not.
@@ -38,6 +40,10 @@ Copilot reads `REVIEW.md` and `AGENTS.md` by itself, so no rules need to be copi
 
 Sources, checked on 2026-12-26: [Claude Code Action](https://github.com/anthropics/claude-code-action), [Copilot automatic review](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/configure-automatic-review), [Copilot instruction files](https://docs.github.com/en/copilot/reference/custom-instructions-support).
 
-## Update the action
+## Checks
 
-Both actions in the workflow are pinned to a commit. To update one, replace the commit and the version comment next to it, after reading its release notes.
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs `make check` on every pull request and every push to `main`, chore commits included. It needs no secrets. There is no deployment step.
+
+## Update the actions
+
+The actions in both workflows are pinned to a commit. To update one, replace the commit and the version comment next to it, after reading its release notes.

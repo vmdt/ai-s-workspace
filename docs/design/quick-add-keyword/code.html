@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Thêm keyword</title>
+<!--
+  UI prototype for "quick add keyword". Open by double-click; there is no build.
+  - The design is the <template id="design"> below. It runs in an iframe, so the 375 px view has a real 375 px viewport.
+  - Everything outside the template is the prototype control bar and is not part of the design.
+  - Every state has a link: #page=…&width=…&dialog=…&next=…&confirm=… (missing parts use their first option).
+-->
+<style id="tokens">
+:root {
+  --color-primary: #0b6453;
+  --color-ink: #15231e;
+  --color-muted: #52635c;
+  --color-page: #f2f6f4;
+  --color-line: #d5deda;
+  --color-field: #8fa19a;
+  --color-notice: #fff0d6;
+  --color-notice-ink: #7a4a00;
+  --color-active: #ddefea;
+  --color-danger: #a32020;
+  --color-focus: #e3a400;
+  --color-white: #ffffff;
+}
+</style>
+<style>
+/* Prototype control bar and stage. Not part of the design. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--color-ink) 22%, var(--color-white));
+  color: var(--color-ink);
+  font: 13px/18px system-ui, sans-serif;
+}
+.bar {
+  flex: none; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--color-ink); color: var(--color-white);
+  border-bottom: 3px dashed var(--color-focus);
+}
+.bar strong { align-self: center; margin-right: 6px; color: var(--color-focus); }
+.bar label { display: grid; gap: 2px; font-size: 12px; line-height: 16px; min-width: 0; }
+.bar select {
+  min-height: 30px; max-width: 100%; padding: 2px 6px;
+  border: 1px solid var(--color-field); border-radius: 4px;
+  background: var(--color-white); color: var(--color-ink); font: inherit; font-size: 13px;
+}
+.bar select:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+.stage iframe { display: block; flex: none; width: 100%; height: 100%; border: 0; background: var(--color-page); }
+.stage[data-width="375"] { padding: 16px 0; overflow-x: auto; }
+.stage[data-width="375"] iframe {
+  width: 375px; height: min(812px, 100%);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.signin { margin: auto; padding: 24px; max-width: 420px; font-size: 16px; line-height: 24px; text-align: center; }
+@media (max-width: 767px) {
+  .bar { display: grid; grid-template-columns: 1fr 1fr; }
+  .bar strong { grid-column: 1 / -1; justify-self: start; }
+  .bar select { width: 100%; }
+  .stage { min-height: 560px; }
+  .stage[data-width="375"] { justify-content: flex-start; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<form class="bar" id="bar" aria-label="Điều khiển prototype">
+  <strong>PROTOTYPE<br>không thuộc thiết kế</strong>
+  <label>Trang
+    <select name="page">
+      <option value="library">Thư viện</option>
+      <option value="detail">Chi tiết keyword</option>
+      <option value="link">Chi tiết liên kết</option>
+    </select>
+  </label>
+  <label>Độ rộng
+    <select name="width">
+      <option value="full">Toàn màn hình</option>
+      <option value="375">375 px</option>
+    </select>
+  </label>
+  <label>Hộp thoại
+    <select name="dialog">
+      <option value="closed">Đóng</option>
+      <option value="empty">Mở, trống</option>
+      <option value="typed">Đã gõ keyword</option>
+      <option value="typed-link">Đã gõ liên kết</option>
+      <option value="saving">Đang thêm (giữ nguyên)</option>
+      <option value="error-empty">Lỗi: trống</option>
+      <option value="error-long">Lỗi: keyword quá dài</option>
+      <option value="error-link-long">Lỗi: liên kết quá dài</option>
+      <option value="error-session">Lỗi: hết phiên</option>
+      <option value="error-refused">Lỗi: ký tự bị từ chối</option>
+      <option value="error-network">Lỗi: chưa lưu được</option>
+    </select>
+  </label>
+  <label>Lần lưu tới
+    <select name="next">
+      <option value="ok">Thành công</option>
+      <option value="session">Hết phiên</option>
+      <option value="refused">Ký tự bị từ chối</option>
+      <option value="network">Chưa lưu được</option>
+    </select>
+  </label>
+  <label>Xác nhận
+    <select name="confirm">
+      <option value="none">Không có</option>
+      <option value="short">spaced repetition</option>
+      <option value="long">Keyword 300 ký tự</option>
+      <option value="link">Liên kết dài</option>
+    </select>
+  </label>
+</form>
+<div class="stage" id="stage"></div>
+
+<template id="design">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+/* ---------- The design. md = 768px. ---------- */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-page); color: var(--color-ink);
+  font-family: "Be Vietnam Pro", sans-serif;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: inherit; }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; border-radius: 0; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.shell { display: flex; min-height: 100dvh; flex-direction: column; }
+.aside {
+  display: flex; flex-direction: column; gap: 4px; padding: 20px 14px;
+  background: var(--color-white); border-bottom: 1px solid var(--color-line);
+}
+.brand { padding: 0 12px 14px; font-weight: 700; }
+.aside .btn-primary { margin-bottom: 12px; }
+.nav-link { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+.nav-link[aria-current="page"] { background: var(--color-active); color: var(--color-primary); font-weight: 600; }
+.account { display: flex; flex-direction: column; }
+.email { padding: 0 12px; font-size: 14px; line-height: 20px; overflow-wrap: break-word; color: var(--color-muted); }
+.sign-out { min-height: 44px; padding: 0 12px; border-radius: 8px; text-align: left; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-primary); }
+.main { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 20px; padding: 28px 16px; }
+h1 { font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+
+.list { border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-white); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 16px; }
+.row + .row { border-top: 1px solid var(--color-line); }
+.row-link { display: flex; min-height: 44px; min-width: 0; align-items: center; font-size: 15px; font-weight: 600; }
+.row-link:hover { color: var(--color-primary); }
+.row-link span { min-width: 0; overflow-wrap: anywhere; }
+/* A link stays on one line; a keyword wraps. */
+.row-link .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status {
+  flex: none; margin-left: auto; padding: 3px 9px; border-radius: 6px; white-space: nowrap;
+  background: var(--color-active); color: var(--color-primary);
+  font-size: 13px; line-height: 18px; font-weight: 500;
+}
+.row time { flex: none; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-muted); }
+
+.back { display: flex; min-height: 44px; align-items: center; align-self: flex-start; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-primary); }
+.clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.open-link { display: flex; align-items: center; align-self: flex-start; }
+.meta { font-size: 14px; line-height: 20px; color: var(--color-muted); }
+
+.btn-primary { min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--color-primary); color: var(--color-white); font-size: 14px; line-height: 20px; font-weight: 600; }
+.btn-text { flex: none; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--color-primary); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.btn-primary:disabled, .btn-text:disabled { opacity: 0.6; }
+
+.dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(480px, calc(100% - 32px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px);
+  padding: 24px; overflow: auto; border-radius: 12px;
+  background: var(--color-white); color: var(--color-ink);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+.dialog::backdrop { background: color-mix(in srgb, var(--color-ink) 48%, transparent); }
+.dialog form { display: flex; flex-direction: column; gap: 16px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dialog-head h2 { font-size: 20px; line-height: 28px; font-weight: 700; }
+/* Lines the label of "Đóng" up with the right edge of the field. */
+.dialog-head .btn-text { margin-right: -12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; line-height: 20px; font-weight: 600; }
+.field input { min-height: 46px; width: 100%; padding: 0 14px; border: 1px solid var(--color-field); border-radius: 8px; background: var(--color-white); font-size: 15px; }
+.field input[aria-invalid="true"] { border-color: var(--color-danger); }
+.error { font-size: 14px; line-height: 20px; color: var(--color-danger); }
+.error a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.dialog form > .btn-primary { align-self: flex-end; }
+
+/* The role="status" element is always in the page; the card is its content. */
+.confirm { position: fixed; right: 16px; bottom: 16px; left: 16px; }
+.confirm-card {
+  padding: 4px 4px 4px 16px; border: 1px solid var(--color-line); border-radius: 12px;
+  background: var(--color-white); font-size: 14px; line-height: 20px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+.confirm-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* Only the keyword shrinks, so the closing mark always stays. */
+.confirm-text { display: flex; min-width: 0; white-space: pre; }
+.confirm-text > span { flex: none; }
+.confirm-text > .confirm-keyword { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.confirm-link { display: flex; width: fit-content; min-height: 44px; align-items: center; border-radius: 8px; font-weight: 600; color: var(--color-primary); white-space: nowrap; }
+
+@media (min-width: 768px) {
+  .shell { flex-direction: row; }
+  .aside { width: 232px; flex-shrink: 0; border-right: 1px solid var(--color-line); border-bottom: 0; }
+  .account { margin-top: auto; }
+  .main { padding: 28px 32px; }
+  .confirm { right: 24px; bottom: 24px; left: auto; max-width: 420px; }
+}
+</style>
+
+<div class="shell">
+  <aside class="aside">
+    <p class="brand">AI Study Workspace</p>
+    <button type="button" class="btn-primary" id="open">Thêm keyword</button>
+    <nav aria-label="Chính"><a class="nav-link" id="nav-library" href="#">Thư viện</a></nav>
+    <div class="account">
+      <p class="email">minh.anh@example.com</p>
+      <button type="button" class="sign-out">Đăng xuất</button>
+    </div>
+  </aside>
+  <main class="main" id="library">
+    <h1>Thư viện</h1>
+    <ul class="list" id="list"></ul>
+  </main>
+  <main class="main" id="detail" hidden>
+    <a class="back" id="back" href="#">Về thư viện</a>
+    <h1 id="detail-keyword"></h1>
+    <p class="meta">Ngày thêm: <time id="detail-date"></time></p>
+    <a class="btn-primary open-link" id="open-link" target="_blank" rel="noopener noreferrer" hidden>Mở liên kết</a>
+  </main>
+</div>
+
+<div class="confirm" id="confirm" role="status"></div>
+
+<dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+  <form id="form" novalidate>
+    <div class="dialog-head">
+      <h2 id="dialog-title">Thêm keyword</h2>
+      <button type="button" class="btn-text" id="close">Đóng</button>
+    </div>
+    <div class="field" id="field">
+      <label for="keyword">Keyword hoặc liên kết</label>
+      <input id="keyword" name="keyword" type="text" autocomplete="off" autofocus>
+    </div>
+    <button type="submit" class="btn-primary" id="submit">Thêm</button>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAX_KEYWORD = 300;
+  const MAX_LINK = 2048;
+  const SAVE_MS = 900;
+  const SHORT = 'spaced repetition';
+  const LONG = 'phương pháp ghi nhớ bằng cách ôn lại kiến thức theo khoảng thời gian tăng dần '.repeat(5).slice(0, 299) + 'm';
+  const SHORT_LINK = 'https://vi.wikipedia.org/wiki/Quang_hợp';
+  const LONG_LINK = 'https://example.org/thu-vien/bai-viet/phuong-phap-hoc-tap?' + 'chu-de=ghi-nho-dai-han&nguon=tap-chi-giao-duc&'.repeat(6) + 'trang=12';
+  const ADDED_LINK = 'https://example.com/khoa-hoc/tam-ly-hoc-nhan-thuc/bai-giang/' + 'duong-cong-quen-lang-va-on-tap-ngat-quang-'.repeat(3) + 'phan-2';
+  const TOO_LONG_LINK = 'https://example.org/'.padEnd(MAX_LINK + 1, 'tai-lieu/');
+  // Input is trimmed first. Anything that is not a link is a keyword, including "https://a.com ghi chú" and a bare "https://".
+  const isLink = (text) => /^https?:\/\/\S+$/i.test(text);
+  const ERRORS = {
+    empty: 'Nhập keyword hoặc liên kết.',
+    long: 'Keyword dài tối đa 300 ký tự.',
+    'link-long': 'Liên kết dài tối đa 2.048 ký tự.',
+    refused: 'Nội dung này có ký tự không dùng được. Sửa lại rồi thử lại.',
+    network: 'Chưa lưu được. Kiểm tra kết nối rồi thử lại.',
+  };
+  // These are about the text itself; an expired session or a failed save does not make the field invalid.
+  const FIELD_ERRORS = ['empty', 'long', 'link-long', 'refused'];
+
+  const items = [
+    { keyword: 'Machine Learning', date: new Date(2026, 11, 26) },
+    { keyword: SHORT_LINK, date: new Date(2026, 11, 26) },
+    { keyword: 'Ảnh hưởng của việc ngủ đủ giấc đến khả năng ghi nhớ dài hạn, sự tập trung và kết quả học tập của sinh viên đại học trong giai đoạn ôn thi cuối kỳ kéo dài nhiều tuần liên tiếp', date: new Date(2026, 11, 25) },
+    { keyword: LONG_LINK, date: new Date(2026, 11, 24) },
+    { keyword: 'Opportunity cost', date: new Date(2026, 11, 24) },
+    { keyword: 'Quang hợp', date: new Date(2026, 11, 22) },
+    { keyword: 'Zettelkasten', date: new Date(2026, 11, 21) },
+  ];
+  const state = { page: 'library', dialog: 'closed', confirm: 'none' };
+  let current = items[0];
+  let next = 'ok';
+  let saving = false;
+  let timer = 0;
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text; // Keyword text is never parsed as HTML.
+    return node;
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+  const fillTime = (node, d) => {
+    node.dateTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    node.textContent = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    return node;
+  };
+  const report = (change) => {
+    Object.assign(state, change);
+    parent.prototypeReport({ ...state });
+  };
+
+  // ---------- Pages ----------
+  function render() {
+    const onLibrary = state.page === 'library';
+    $('library').hidden = !onLibrary;
+    $('detail').hidden = onLibrary;
+    if (onLibrary) $('nav-library').setAttribute('aria-current', 'page');
+    else $('nav-library').removeAttribute('aria-current');
+    const link = isLink(current.keyword);
+    $('detail-keyword').textContent = current.keyword;
+    $('detail-keyword').classList.toggle('clamp', link);
+    $('open-link').hidden = !link;
+    if (link) $('open-link').href = current.keyword;
+    else $('open-link').removeAttribute('href');
+    fillTime($('detail-date'), current.date);
+    $('list').replaceChildren(...items.map((item) => {
+      const row = el('li', 'row');
+      const link = el('a', 'row-link');
+      link.href = '#';
+      link.append(el('span', isLink(item.keyword) ? 'one-line' : '', item.keyword));
+      if (isLink(item.keyword)) link.title = item.keyword;
+      link.addEventListener('click', (event) => { event.preventDefault(); current = item; go(isLink(item.keyword) ? 'link' : 'detail'); });
+      row.append(link, el('span', 'status', 'New'), fillTime(el('time'), item.date));
+      return row;
+    }));
+  }
+  function go(page) {
+    if (page === state.page) return;
+    hideConfirm();
+    report({ page, confirm: 'none' });
+    render();
+    scrollTo(0, 0);
+  }
+  $('nav-library').addEventListener('click', (event) => { event.preventDefault(); go('library'); });
+  $('back').addEventListener('click', (event) => { event.preventDefault(); go('library'); });
+
+  // ---------- Confirmation ----------
+  function showConfirm(keyword) {
+    const card = el('div', 'confirm-card');
+    const line = el('div', 'confirm-line');
+    const text = el('p', 'confirm-text');
+    text.append(el('span', '', 'Đã thêm “'), el('span', 'confirm-keyword', keyword), el('span', '', '”.'));
+    const close = el('button', 'btn-text', 'Đóng');
+    close.type = 'button';
+    close.addEventListener('click', () => {
+      hideConfirm();
+      report({ confirm: 'none' });
+      $('open').focus();
+    });
+    line.append(text, close);
+    card.append(line);
+    if (state.page !== 'library') {
+      const link = el('a', 'confirm-link', 'Xem trong thư viện');
+      link.href = '#';
+      link.addEventListener('click', (event) => { event.preventDefault(); go('library'); });
+      card.append(link);
+    }
+    $('confirm').replaceChildren(card);
+  }
+  const hideConfirm = () => $('confirm').replaceChildren();
+
+  // ---------- Dialog ----------
+  function clearError() {
+    $('error')?.remove();
+    $('keyword').removeAttribute('aria-invalid');
+    $('keyword').removeAttribute('aria-describedby');
+  }
+  function showError(kind) {
+    clearError();
+    const error = el('p', 'error', ERRORS[kind]);
+    error.id = 'error';
+    error.setAttribute('role', 'alert');
+    if (kind === 'session') {
+      const link = el('a', '', 'Đăng nhập lại');
+      link.href = parent.location.href.split('#')[0] + '#signin';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      error.append('Phiên đăng nhập đã hết hạn. ', link, ' rồi thử lại.');
+    }
+    $('field').append(error);
+    if (FIELD_ERRORS.includes(kind)) $('keyword').setAttribute('aria-invalid', 'true');
+    $('keyword').setAttribute('aria-describedby', 'error');
+    $('keyword').focus();
+  }
+  function setSaving(on) {
+    saving = on;
+    $('submit').disabled = on;
+    $('submit').textContent = on ? 'Đang thêm…' : 'Thêm';
+    $('close').disabled = on;
+    $('keyword').readOnly = on;
+  }
+  function openDialog(text = '') {
+    clearTimeout(timer);
+    setSaving(false);
+    clearError();
+    $('keyword').value = text;
+    if (!$('dialog').open) $('dialog').showModal();
+    $('keyword').focus();
+  }
+  function closeDialog() {
+    $('dialog').close();
+    $('open').focus();
+  }
+
+  $('open').addEventListener('click', () => { openDialog(); report({ dialog: 'empty' }); });
+  $('close').addEventListener('click', () => { closeDialog(); report({ dialog: 'closed' }); });
+  // Escape: Chrome can skip a cancelled `cancel` event on a second press, so the key itself is stopped as well.
+  addEventListener('keydown', (event) => { if (event.key === 'Escape' && saving) event.preventDefault(); }, true);
+  $('dialog').addEventListener('cancel', (event) => {
+    event.preventDefault();
+    if (saving) return;
+    closeDialog();
+    report({ dialog: 'closed' });
+  });
+  // A press on the backdrop neither closes the dialog nor takes the focus out of the field.
+  $('dialog').addEventListener('mousedown', (event) => { if (event.target === $('dialog')) event.preventDefault(); });
+  // Prototype only: the design runs in an iframe, so without this Tab would leave the dialog for the control bar.
+  addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || !$('dialog').open || state.dialog === 'saving') return;
+    const stops = [...$('dialog').querySelectorAll('button:enabled, input, a')];
+    const at = stops.indexOf(document.activeElement);
+    const to = event.shiftKey ? (at <= 0 ? stops.length - 1 : -1) : (at === -1 || at === stops.length - 1 ? 0 : -1);
+    if (to < 0) return;
+    event.preventDefault();
+    stops[to].focus();
+  });
+
+  $('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (saving) return;
+    const keyword = $('keyword').value.trim();
+    const fail = (kind) => { showError(kind); report({ dialog: `error-${kind}` }); };
+    if (!keyword) return fail('empty');
+    const link = isLink(keyword);
+    if ([...keyword].length > (link ? MAX_LINK : MAX_KEYWORD)) return fail(link ? 'link-long' : 'long');
+    clearError();
+    setSaving(true);
+    $('keyword').focus(); // The pressed button is now disabled and would drop the focus.
+    timer = setTimeout(() => {
+      setSaving(false);
+      if (next !== 'ok') return fail(next);
+      items.unshift({ keyword, date: new Date() });
+      closeDialog();
+      render();
+      showConfirm(keyword);
+      report({ dialog: 'closed', confirm: link ? 'link' : keyword.length > 60 ? 'long' : 'short' });
+    }, SAVE_MS);
+  });
+
+  // ---------- Used by the prototype control bar ----------
+  window.design = {
+    setNext(value) { next = value; },
+    apply(wanted) {
+      clearTimeout(timer);
+      setSaving(false);
+      if ($('dialog').open) $('dialog').close();
+      hideConfirm();
+      const demo = items.findIndex((item) => item.demo);
+      if (demo >= 0) items.splice(demo, 1);
+      Object.assign(state, wanted);
+      if (wanted.page !== 'library' && isLink(current.keyword) !== (wanted.page === 'link')) {
+        current = items.find((item) => (wanted.page === 'link' ? item.keyword === LONG_LINK : !isLink(item.keyword)));
+      }
+      if (wanted.confirm !== 'none') {
+        items.unshift({ keyword: { short: SHORT, long: LONG, link: ADDED_LINK }[wanted.confirm], date: new Date(), demo: true });
+        showConfirm(items[0].keyword);
+      }
+      render();
+      const mode = wanted.dialog.split('-')[0];
+      if (mode === 'closed') return;
+      openDialog({
+        empty: '', 'typed-link': SHORT_LINK,
+        'error-empty': '', 'error-long': LONG + 'm', 'error-link-long': TOO_LONG_LINK,
+      }[wanted.dialog] ?? SHORT);
+      if (mode === 'saving') setSaving(true);
+      if (mode === 'error') showError(wanted.dialog.slice('error-'.length));
+    },
+  };
+  parent.prototypeReady();
+})();
+</script>
+</template>
+
+<script>
+// Prototype control bar: keeps the bar, the URL hash and the design in step.
+(() => {
+  const bar = document.getElementById('bar');
+  const stage = document.getElementById('stage');
+  const controls = [...bar.querySelectorAll('select')];
+
+  if (location.hash === '#signin') {
+    bar.remove();
+    const note = document.createElement('p');
+    note.className = 'signin';
+    note.textContent = 'Trong ứng dụng, trang đăng nhập mở ở đây, trong tab mới. Trang này không thuộc prototype.';
+    stage.append(note);
+    return;
+  }
+
+  const read = () => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    return Object.fromEntries(controls.map((control) => {
+      const value = params.get(control.name);
+      const known = [...control.options].some((option) => option.value === value);
+      return [control.name, known ? value : control.options[0].value];
+    }));
+  };
+  const toHash = (state) => '#' + new URLSearchParams(state);
+  const frame = document.createElement('iframe');
+  frame.title = 'Thiết kế: Thêm keyword';
+  let shown = null;
+
+  function show(state) {
+    controls.forEach((control) => { control.value = state[control.name]; });
+    stage.dataset.width = state.width;
+    frame.contentWindow.design.setNext(state.next);
+    // Changing only the width or the next result keeps what is on screen, including typed text.
+    const same = shown && ['page', 'dialog', 'confirm'].every((name) => shown[name] === state[name]);
+    shown = state;
+    if (!same) frame.contentWindow.design.apply({ page: state.page, dialog: state.dialog, confirm: state.confirm });
+  }
+
+  window.prototypeReady = () => show(read());
+  window.prototypeReport = (change) => {
+    shown = { ...shown, ...change };
+    controls.forEach((control) => { control.value = shown[control.name]; });
+    history.replaceState(null, '', toHash(shown));
+  };
+  bar.addEventListener('change', () => {
+    location.hash = toHash(Object.fromEntries(controls.map((control) => [control.name, control.value])));
+  });
+  bar.addEventListener('submit', (event) => event.preventDefault());
+  addEventListener('hashchange', () => show(read()));
+
+  stage.dataset.width = read().width;
+  frame.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    + document.getElementById('tokens').outerHTML + '</head><body>'
+    + document.getElementById('design').innerHTML + '</body></html>';
+  stage.append(frame);
+})();
+</script>
+</body>
+</html>

@@ -12,13 +12,15 @@
 
 **Spec:** [docs/specs/2026-12-26-quick-add-keyword.md](../specs/2026-12-26-quick-add-keyword.md), approved 2026-12-26. It holds the exact UI copy (section 4) and the rules (section 5); briefs quote them verbatim.
 
-**Status:** approved by the project owner on 2026-12-27; implementing.
+**Status:** finished on 2026-12-27, on the branch and not merged. The project owner approved the plan that day, then added links (Task 1b and the parts marked **Links**) and accepted the prototype.
 
 ## Global Constraints
 
 - No new dependency. The dialog is the browser's own `<dialog>`.
 - UI text is Vietnamese, exists only in `fe/`, and matches spec section 4 exactly. The status label is `New`, in English.
-- Text is 1 to 300 Unicode code points after trimming. The request times out after 10 seconds.
+- Text is 1 to 300 Unicode code points after trimming, or 1 to 2,048 for a link.
+- **Links:** trimmed text is a link when it starts with `http://` or `https://` in any letter case, has something after that, and contains no whitespace. The backend and the frontend each have one function for this; the API does not say which it is.
+- The request times out after 10 seconds.
 - `create_keyword` takes `db`, then `user_id`, and ends its transaction on every path. The API takes `user_id` only from the session.
 - Never edit migration `0001`, `be/openapi.json` or `fe/src/lib/api/schema.d.ts` by hand. The last two change only through `make api-types`.
 - Out of scope: duplicates, several keywords at once, editing, deleting, changing the status, showing it on the detail page, AI, a keyboard shortcut.
@@ -44,6 +46,8 @@ Cases the spec implies but does not list. Each has a test in Task 3.
 | `be/app/api/keywords.py` | Modify | `POST /api/keywords`, status in every answer |
 | `be/openapi.json`, `fe/src/lib/api/schema.d.ts` | Generate | The contract |
 | `docs/design/quick-add-keyword/code.html` | Create | UI prototype |
+| `fe/src/lib/is-link.ts` | Create | **Links:** `isLink` |
+| `fe/src/app/keywords/[id]/page.tsx` | Modify | **Links:** "Mở liên kết" |
 | `fe/src/lib/keywords.ts` | Modify | `studyStatus` on `Keyword` |
 | `fe/src/lib/add-keyword.ts` | Create | Browser-side text check and request |
 | `fe/src/components/add-keyword.tsx` | Create | Button, dialog, confirmation |
@@ -53,8 +57,9 @@ Cases the spec implies but does not list. Each has a test in Task 3.
 | Task | Depends on | Agents |
 | --- | --- | --- |
 | 1. Backend and contract | | `opus-medium` writes, `sonnet-high` tests, `opus-medium` reviews |
+| 1b. Links in the backend | 1 | `opus-medium` writes, `sonnet-high` tests, `opus-medium` reviews |
 | 2. UI prototype | | `opus-medium`; **the project owner accepts it** |
-| 3. Frontend | 1, 2 | `sonnet-high` writes, a second `sonnet-high` tests, `sonnet-high` reviews |
+| 3. Frontend | 1b, 2 | `sonnet-high` writes, a second `sonnet-high` tests, `sonnet-high` reviews |
 | 4. Measurement, final review and check | 3 | `sonnet-high`, `opus-medium`, `haiku-xhigh` |
 
 Tasks 1 and 2 run at the same time: they share no files.
@@ -109,6 +114,22 @@ Tasks 1 and 2 run at the same time: they share no files.
 
 ---
 
+### Task 1b: Links in the backend
+
+**Files:**
+- Modify: `be/app/services/keywords.py`
+- Test: `be/tests/integration/test_keywords.py`
+
+**Decisions:**
+- `MAX_LINK_LENGTH = 2048` beside `MAX_TEXT_LENGTH`, and a private `_is_link(text: str) -> bool` for the rule in Global Constraints. `_checked_text` picks the limit after trimming. Nothing else changes: no column, no migration, no contract change.
+
+- [x] **Step 1:** Write the code. In `be/`: `uv run ruff check && uv run ruff format --check && uv run mypy`. Expected: all pass.
+- [x] **Step 2:** Tests through the API. `test_a_link_may_be_longer`: a 2,048-character `https://` link, and one starting with `HTTP://`, give 201 with the text unchanged. Add to the refused bodies: a 2,049-character link, a 301-character text that starts with a link and has a space, and 301 characters that start with `ftp://`.
+- [x] **Step 3:** Run `uv run pytest tests/integration/test_keywords.py`. Expected: all pass.
+- [x] **Step 4:** Review, fix serious findings, then commit: `feat: accept links up to 2048 characters`.
+
+---
+
 ### Task 2: UI prototype
 
 **Files:**
@@ -121,9 +142,10 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
   - Dialog: empty, typed, "Đang thêm…", and all five errors from spec section 4, including the "Đăng nhập lại" link
   - Confirmation: in the library without the link, on the detail page with "Xem trong thư viện", and with a 300-character keyword
   - Library row with the `New` label, beside a long keyword
+  - **Links:** a link in the library, on its own page and in the confirmation, a typed link, and the error for a link that is too long
 - [x] **Step 2:** The root checks it against spec section 4 and the token rule: exact copy, the confirmation covers neither the sidebar button nor the dialog at both widths, and nothing scrolls sideways at 375 px.
-- [ ] **Step 3:** The project owner opens it and accepts it. **No UI code before this.**
-- [ ] **Step 4:** Commit: `docs: add the quick add keyword prototype`.
+- [x] **Step 3:** The project owner opens it and accepts it. **No UI code before this.**
+- [x] **Step 4:** Commit: `docs: add the quick add keyword prototype`.
 
 ---
 
@@ -131,7 +153,8 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 
 **Files:**
 - Create: `fe/src/lib/add-keyword.ts`, `fe/src/components/add-keyword.tsx`
-- Modify: `fe/src/lib/keywords.ts`, `fe/src/components/workspace-shell.tsx`, `fe/src/app/library/page.tsx`
+- Modify: `fe/src/lib/keywords.ts`, `fe/src/components/workspace-shell.tsx`, `fe/src/app/library/page.tsx`, `fe/src/app/keywords/[id]/page.tsx`
+- Create for **Links**: `fe/src/lib/is-link.ts`
 - Test: `fe/tests/unit/add-keyword.test.ts`, `fe/tests/unit/session-and-keywords.test.ts`, `fe/tests/e2e/add-keyword.spec.ts`, `fe/tests/e2e/fixtures.ts`
 
 **Interfaces:**
@@ -139,10 +162,11 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 - Produces:
   - `Keyword` in `lib/keywords.ts` gains `studyStatus: components["schemas"]["KeywordResponse"]["study_status"]`
   - In `lib/add-keyword.ts`:
-    - `type AddKeywordProblem = "empty" | "too-long" | "signed-out" | "refused" | "not-saved"`
-    - `findTextProblem(text: string): "empty" | "too-long" | null`
+    - `type AddKeywordProblem = "empty" | "too-long" | "link-too-long" | "signed-out" | "refused" | "not-saved"`
+    - `findTextProblem(text: string): "empty" | "too-long" | "link-too-long" | null`
     - `addKeyword(text: string): Promise<{ text: string } | { problem: AddKeywordProblem }>`, which never throws
   - `AddKeyword()`, a client component without props
+  - `isLink(text: string): boolean` in `lib/is-link.ts`, used by the text check, the library and the detail page
 
 **Decisions for `lib/add-keyword.ts`:**
 - `findTextProblem` trims, then counts code points with `[...trimmed].length`. `addKeyword` calls it first and sends nothing when it finds a problem.
@@ -164,21 +188,24 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 
 **Decision for the library:** the label is a sibling of the row's link, not inside it, because existing tests compare the link's exact text. The page holds a `Record` of labels: `New`, `Learning`, `Mastered`. Only the first can appear until US-ORG-05.
 
-- [ ] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
-- [ ] **Step 2:** Unit tests in `add-keyword.test.ts`, with `@/lib/api/browser` replaced by a client that points at a local HTTP server, as in `session-and-keywords.test.ts`:
-  - `findTextProblem`: `""` and `" \u00a0 "` are `empty`; 300 × `"😀"` and `"  " + 300 × "a"` are `null`; 301 × `"a"` is `too-long`
+**Decisions for links:** in the library, a link's text is on one line with an ellipsis and has a `title`; the row's target does not change. On the detail page, `isLink(keyword.text)` adds an `<a>` "Mở liên kết" with the text as `href`, `target="_blank"` and `rel="noopener noreferrer"`, and clamps the heading to three lines. `isLink` is the only gate for that `href`, which is what keeps `javascript:` out.
+
+- [x] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
+- [x] **Step 2:** Unit tests in `add-keyword.test.ts`, with `@/lib/api/browser` replaced by a client that points at a local HTTP server, as in `session-and-keywords.test.ts`:
+  - `findTextProblem`: `""` and `" \u00a0 "` are `empty`; 300 × `"😀"` and `"  " + 300 × "a"` are `null`; 301 × `"a"` is `too-long`; a link of 2,048 characters is `null` and one of 2,049 is `link-too-long`; 301 characters with a space after a link is `too-long`
+  - `isLink`: true for `https://a.vn` and `HTTP://a.vn`; false for `a.vn`, `ftp://a.vn`, `https://`, `https://a.vn ghi chú` and `javascript:alert(1)//https://a.vn`
   - `addKeyword`: 201 gives the server's text; empty text sends no request; 401 gives `signed-out`; 422 `INVALID_INPUT` gives `refused`; 403, 500, a plain-text 500, 200 with HTML and a closed connection each give `not-saved`
   - The timeout: `AbortSignal.timeout` is called with `10_000`, and an aborted request gives `not-saved`
   - In `session-and-keywords.test.ts`, the exact keyword object gains `studyStatus: "new"`
-- [ ] **Step 3:** Add a worker-scoped `accountWriter` to `fixtures.ts` with one keyword, "Có sẵn". The other accounts have tests that compare whole lists, so nothing may be added to them. Tests use a text of their own and check the first row, not the whole list.
-- [ ] **Step 4:** Browser tests in `add-keyword.spec.ts`:
+- [x] **Step 3:** Add a worker-scoped `accountWriter` to `fixtures.ts` with one keyword, "Có sẵn". The other accounts have tests that compare whole lists, so nothing may be added to them. Tests use a text of their own and check the first row, not the whole list.
+- [x] **Step 4:** Browser tests in `add-keyword.spec.ts`:
 
 | Test | Asserts |
 | --- | --- |
 | AC1: Enter adds a keyword to the top of the library | First row has the text, `New` and today's date in Vietnam, without `page.reload()`. The confirmation has the exact copy and no library link |
 | AC1: adding from a keyword's page | The URL does not change; "Xem trong thư viện" leads to the library with the keyword first |
 | Back shows the new keyword | Library, open a keyword, add, `page.goBack()`: the new keyword is first |
-| AC2: only spaces | "Nhập keyword.", focus in the field, no request sent |
+| AC2: only spaces | "Nhập keyword hoặc liên kết.", focus in the field, no request sent |
 | Too long | 301 characters: the exact message, and the field still holds all 301 |
 | AC3: a failed save keeps the text | The request is aborted: exact message, text and focus kept. The next try succeeds and one row has the text |
 | Refused text | A 422 `INVALID_INPUT` answer: exact message, text kept |
@@ -187,19 +214,22 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 | While saving | The answer is held back: the button reads "Đang thêm…" and is disabled, typing changes nothing, Esc twice leaves the dialog open |
 | Closing | Esc and "Đóng" each close it and focus the button; it opens empty again. A click on the backdrop leaves it open with its text |
 | Keyboard alone | Tab to the button, open, type, save, close the confirmation. Focus ends on "Thêm keyword". Tab never leaves the open dialog for the page behind it |
-| Phone, 375 px | With an error and with a 300-character confirmation: `scrollWidth` equals `clientWidth`, and the confirmation does not overlap "Thêm keyword" |
+| A link | Added from the library, it is first, on one line, with `New`. Its page has "Mở liên kết" with the exact address, `_blank` and `noopener`. A `javascript:` text has no such link |
+| Phone, 375 px | With an error and with a 300-character confirmation, and with a 2,048-character link in the library, in the confirmation and on its page: `scrollWidth` equals `clientWidth`, and the confirmation does not overlap "Thêm keyword" |
 
-- [ ] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/add-keyword.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test fails, stop and report it: how to refresh the client cache is then a decision for the root.
-- [ ] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: add keywords from any page`.
+- [x] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/add-keyword.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test fails, stop and report it: how to refresh the client cache is then a decision for the root.
+- [x] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: add keywords from any page`.
 
 ---
 
 ### Task 4: Measurement, final review and check
 
-- [ ] **Step 1:** Measure NFR-01 with a temporary spec, `fe/tests/e2e/nfr-01.spec.ts`. The browser tests already use a production build. Emulate Chrome's "Fast 4G" over CDP: 165 ms latency, 1,012,500 bytes/s down, 168,750 bytes/s up. Add 20 keywords in the library and time each from Enter until its row is visible. Expected: at least 19 within 1,000 ms. Write the median, the slowest and the count into this plan, then delete the file.
-- [ ] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
-- [ ] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
-- [ ] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the quick add keyword results`.
+- [x] **Step 1:** Measure NFR-01 with a temporary spec, `fe/tests/e2e/nfr-01.spec.ts`. The browser tests already use a production build. Emulate Chrome's "Fast 4G" over CDP: 165 ms latency, 1,012,500 bytes/s down, 168,750 bytes/s up. Add 20 keywords in the library and time each from Enter until its row is visible. Expected: at least 19 within 1,000 ms. Write the median, the slowest and the count into this plan, then delete the file.
+  **Result, 2026-12-27:** 20 of 20 within 1,000 ms, median 369 ms, slowest 386 ms. A second run gave 20 of 20, 368.5 ms and 385 ms. The server and the database ran on the same machine and the library had at most 21 rows, so measure again after deployment, as the spec says.
+- [x] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
+- [x] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
+  **Result, 2026-12-27:** exit 0, with 274 backend, 82 unit and 42 browser tests. An earlier run failed one sign-in rate limit test (`test_addresses_of_one_caller_share_a_limit`), which needs six attempts within a real minute. The Mac slept for 18 minutes during that run, which is the likely cause. The test passed alone and in the full rerun.
+- [x] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the quick add keyword results`.
 - [ ] **Step 5:** Report to the project owner and ask how to integrate the branch. An existing development database needs `make db` once, for the new column.
 
 ## Decided by the plan author

@@ -1,0 +1,43 @@
+# Runs the project's final check (make check) on each pull request and on each push to main.
+# Code review is a separate workflow: pr-review.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to a pull request replaces its running check. Checks on main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Keeps the Makefile off the runner's own nvm, so it uses the Node installed below.
+      NVM_DIR: /nonexistent
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies
+        run: make setup
+
+      - name: Install the system packages of the test browser
+        run: cd fe && npx playwright install-deps chromium
+
+      - name: Check
+        run: make check

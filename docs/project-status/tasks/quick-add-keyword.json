@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 14,
+  "revision": 20,
   "id": "quick-add-keyword",
   "title": "Quickly add a keyword (US-CAP-02)",
   "kind": "feature",
-  "status": "implementing",
-  "summary": "Task 1 (backend and contract) finished and reviewed. The UI prototype is built and waits for the project owner's acceptance; Task 3 (frontend) starts after that.",
+  "status": "done",
+  "summary": "Adding a keyword or a link from any page is finished on feat/quick-add-keyword. Not pushed or merged; the project owner decides how to integrate it.",
   "owner": "",
   "artifacts": [
     {
@@ -17,11 +17,24 @@
       "path": "docs/plans/2026-12-26-quick-add-keyword.md"
     }
   ],
-  "verification": [],
+  "verification": [
+    {
+      "command": "make check",
+      "result": "failed",
+      "summary": "Exit 2 on eaaf133: 1 of 274 backend tests failed, a sign-in rate limit test with a real one-minute window; the Mac slept for 18 minutes during the run",
+      "at": "2026-12-27T04:26:48.932884Z"
+    },
+    {
+      "command": "make check",
+      "result": "passed",
+      "summary": "Exit 0 on eaaf133: 274 backend, 82 unit and 42 browser tests, 0 failed",
+      "at": "2026-12-27T04:26:48.932884Z"
+    }
+  ],
   "blockedReason": "",
-  "completionNote": "",
+  "completionNote": "All acceptance criteria in the spec have a passing test. NFR-01: 20 of 20 adds within 1 second on emulated 4G, slowest 386 ms; measure again after deployment. The final review found no defect in the code.",
   "createdAt": "2026-12-26T06:26:33.909768Z",
-  "updatedAt": "2026-12-27T03:07:57.479713Z",
+  "updatedAt": "2026-12-27T04:26:48.932884Z",
   "history": [
     {
       "at": "2026-12-26T06:26:33.909768Z",
@@ -92,6 +105,82 @@
       "blockedReason": "",
       "verification": [],
       "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:09:52.110250Z",
+      "source": "root",
+      "note": "Project owner asked for keyword or URL on 2026-12-27; prototype not accepted yet",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:16:16.320694Z",
+      "source": "root",
+      "note": "Project owner chose one field for a keyword or a link; spec, plan and prototype updated",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:17:47.781158Z",
+      "source": "root",
+      "note": "Project owner approved the links change and accepted the prototype on 2026-12-27",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:19:35.475500Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 1b: 60 keyword integration tests, ruff and mypy passed; review found nothing",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:27:51.970446Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 3: 82 unit tests, 24 related browser tests, typecheck and lint passed; review found nothing serious",
+      "from": "implementing",
+      "to": "implemented",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T04:26:48.932884Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Final review and make check passed",
+      "from": "implemented",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "make check",
+          "result": "failed",
+          "summary": "Exit 2 on eaaf133: 1 of 274 backend tests failed, a sign-in rate limit test with a real one-minute window; the Mac slept for 18 minutes during the run",
+          "at": "2026-12-27T04:26:48.932884Z"
+        },
+        {
+          "command": "make check",
+          "result": "passed",
+          "summary": "Exit 0 on eaaf133: 274 backend, 82 unit and 42 browser tests, 0 failed",
+          "at": "2026-12-27T04:26:48.932884Z"
+        }
+      ],
+      "artifacts": []
     }
+  ],
+  "requiredChecks": [
+    "make check"
   ]
 }

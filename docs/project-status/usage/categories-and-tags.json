@@ -10,14 +10,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T03:01:27.591Z",
-      "endedAt": "2026-12-27T03:07:04.790Z",
+      "endedAt": "2026-12-27T04:27:16.110Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 18,
-          "input": 42,
-          "cacheWrite": 254869,
-          "cacheRead": 3280528,
-          "output": 19261
+          "requests": 36,
+          "input": 86,
+          "cacheWrite": 630802,
+          "cacheRead": 8164368,
+          "output": 42447
         }
       }
     },
@@ -48,14 +48,14 @@
       "agentType": "opus-medium",
       "label": "Build categories and tags prototype",
       "startedAt": "2026-12-27T03:09:29.911Z",
-      "endedAt": "2026-12-27T03:13:42.228Z",
+      "endedAt": "2026-12-27T03:15:11.260Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 6,
-          "input": 14,
-          "cacheWrite": 99677,
-          "cacheRead": 585938,
-          "output": 33400
+          "requests": 10,
+          "input": 22,
+          "cacheWrite": 126114,
+          "cacheRead": 1187924,
+          "output": 41033
         }
       }
     },

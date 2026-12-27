@@ -12,7 +12,11 @@ from app.db.session import Session
 # Stricter than uuid.UUID(), which also accepts braces, a urn: prefix and missing hyphens.
 _ID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
+# The scheme ignores case in ASCII only: plain IGNORECASE also takes U+017F (long s) for "s".
+_LINK = re.compile(r"(?ai:https?://)\S+")
+
 MAX_TEXT_LENGTH = 300
+MAX_LINK_LENGTH = 2048
 
 StudyStatus = Literal["new", "learning", "mastered"]
 
@@ -79,11 +83,16 @@ def create_keyword(db: Session, user_id: uuid.UUID, text: str) -> Keyword:
     return _keyword(row)
 
 
+def _is_link(text: str) -> bool:
+    """Expect trimmed text. An address followed by a note is not a link."""
+    return _LINK.fullmatch(text) is not None
+
+
 def _checked_text(text: str) -> str:
     text = text.strip()
     if not text:
         raise InvalidKeywordText("The text is empty.")
-    if len(text) > MAX_TEXT_LENGTH:
+    if len(text) > (MAX_LINK_LENGTH if _is_link(text) else MAX_TEXT_LENGTH):
         raise InvalidKeywordText("The text is too long.")
     # Postgres can store neither a NUL character nor a lone surrogate.
     if "\x00" in text:

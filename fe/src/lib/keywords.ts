@@ -1,14 +1,25 @@
 import { createServerApi, unexpectedAnswer } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 
-export type Keyword = { id: string; text: string; createdAt: Date };
+export type Keyword = {
+  id: string;
+  text: string;
+  createdAt: Date;
+  studyStatus: components["schemas"]["KeywordResponse"]["study_status"];
+};
 
 function toKeyword({
   id,
   text,
   created_at,
+  study_status,
 }: components["schemas"]["KeywordResponse"]): Keyword {
-  return { id, text, createdAt: new Date(created_at) };
+  return {
+    id,
+    text,
+    createdAt: new Date(created_at),
+    studyStatus: study_status,
+  };
 }
 
 /** The signed-in user's keywords: the backend reads the user from the session. */

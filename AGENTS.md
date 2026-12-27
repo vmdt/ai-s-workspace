@@ -73,6 +73,7 @@ In `fe/`:
 - When a review comes back, from a person or a tool, use the `receiving-code-review` skill before changing anything. Two fix rounds at most, as above.
 - Raising a PR on GitHub starts an automatic review for the team lead. `REVIEW.md` holds its rules, whichever tool runs it. Setup and switching tools: `docs/code-review.md`.
 - An automatic reviewer only comments. The team lead decides and merges.
+- Review feedback from any AI, including comments, summaries and replies, is written in English. The format is in `REVIEW.md`.
 - Replying on GitHub or pushing fixes still needs a request from the user.
 
 ## Project tracking

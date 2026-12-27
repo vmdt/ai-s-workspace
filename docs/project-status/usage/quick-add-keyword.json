@@ -105,14 +105,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T02:59:43.788Z",
-      "endedAt": "2026-12-27T03:07:57.176Z",
+      "endedAt": "2026-12-27T04:26:48.715Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 17,
-          "input": 34,
-          "cacheWrite": 144318,
-          "cacheRead": 2466986,
-          "output": 19311
+          "requests": 52,
+          "input": 118,
+          "cacheWrite": 275521,
+          "cacheRead": 11404336,
+          "output": 60320
         }
       }
     },
@@ -162,14 +162,14 @@
       "agentType": "opus-medium",
       "label": "Build the quick add keyword prototype",
       "startedAt": "2026-12-27T03:02:10.632Z",
-      "endedAt": "2026-12-27T03:06:39.224Z",
+      "endedAt": "2026-12-27T03:16:07.605Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 7,
-          "input": 16,
-          "cacheWrite": 134522,
-          "cacheRead": 583247,
-          "output": 25284
+          "requests": 11,
+          "input": 26,
+          "cacheWrite": 253524,
+          "cacheRead": 1058537,
+          "output": 38753
         }
       }
     },
@@ -265,6 +265,329 @@
           "cacheWrite": 35293,
           "cacheRead": 189152,
           "output": 4119
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "affec75970c6afc2a",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Check request body limit and text uses",
+      "startedAt": "2026-12-27T03:11:34.076Z",
+      "endedAt": "2026-12-27T03:12:36.122Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 53236,
+          "cacheRead": 438339,
+          "output": 11827
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a9eec966cc804e04f",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Accept links in the backend",
+      "startedAt": "2026-12-27T03:17:51.104Z",
+      "endedAt": "2026-12-27T03:18:15.398Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 37512,
+          "cacheRead": 257660,
+          "output": 2623
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a7e24f3936a318324",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Collect frontend test context for Task 3",
+      "startedAt": "2026-12-27T03:18:00.739Z",
+      "endedAt": "2026-12-27T03:20:08.035Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 10,
+          "input": 20,
+          "cacheWrite": 122753,
+          "cacheRead": 881159,
+          "output": 28864
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a5e81701c4c2be466",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Review links change in the backend",
+      "startedAt": "2026-12-27T03:18:31.487Z",
+      "endedAt": "2026-12-27T03:19:27.972Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 10,
+          "cacheWrite": 40776,
+          "cacheRead": 261157,
+          "output": 2957
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "ae27e9f1898a71ba0",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Test links in the backend",
+      "startedAt": "2026-12-27T03:18:32.652Z",
+      "endedAt": "2026-12-27T03:19:01.415Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 80513,
+          "cacheRead": 223451,
+          "output": 2355
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a00d5b14a1d7f519a",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate keyword text limits",
+      "startedAt": "2026-12-27T03:18:47.109Z",
+      "endedAt": "2026-12-27T03:19:12.800Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 90255,
+          "cacheRead": 241936,
+          "output": 5995
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a34fa7d91cbd97c31",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Implement the quick add frontend",
+      "startedAt": "2026-12-27T03:19:04.556Z",
+      "endedAt": "2026-12-27T03:23:08.483Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 10,
+          "input": 22,
+          "cacheWrite": 96168,
+          "cacheRead": 1035494,
+          "output": 31797
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a1e61bbd483987765",
+      "step": "task-3",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Check SessionRenewal navigation behaviour",
+      "startedAt": "2026-12-27T03:22:23.114Z",
+      "endedAt": "2026-12-27T03:22:52.233Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 14,
+          "cacheWrite": 38864,
+          "cacheRead": 518515,
+          "output": 5084
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "aa9f4ec7c0e00c459",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Review the quick add frontend",
+      "startedAt": "2026-12-27T03:23:58.579Z",
+      "endedAt": "2026-12-27T03:27:29.331Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 5,
+          "input": 14,
+          "cacheWrite": 78088,
+          "cacheRead": 412402,
+          "output": 19098
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "abf3423afd37f8d55",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Write frontend unit and browser tests",
+      "startedAt": "2026-12-27T03:23:58.701Z",
+      "endedAt": "2026-12-27T03:34:11.570Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 14,
+          "input": 30,
+          "cacheWrite": 203148,
+          "cacheRead": 1572373,
+          "output": 33970
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a57becfbf8b146b56",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate fe support files",
+      "startedAt": "2026-12-27T03:24:12.408Z",
+      "endedAt": "2026-12-27T03:24:46.284Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 47775,
+          "cacheRead": 283415,
+          "output": 7751
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a859b416b523ac9b8",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Trace session renewal and config",
+      "startedAt": "2026-12-27T03:26:03.292Z",
+      "endedAt": "2026-12-27T03:26:46.521Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 48750,
+          "cacheRead": 365383,
+          "output": 9128
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a511529d8921342d2",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Final review of the whole branch",
+      "startedAt": "2026-12-27T03:27:54.482Z",
+      "endedAt": "2026-12-27T03:32:11.142Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 12,
+          "cacheWrite": 139512,
+          "cacheRead": 275375,
+          "output": 11729
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a5a548be9e088e247",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Measure add speed on emulated 4G",
+      "startedAt": "2026-12-27T03:27:55.111Z",
+      "endedAt": "2026-12-27T03:29:40.660Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 56666,
+          "cacheRead": 474332,
+          "output": 9127
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "ab15a80ab70a3513e",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate review context files",
+      "startedAt": "2026-12-27T03:28:54.501Z",
+      "endedAt": "2026-12-27T03:31:22.394Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 13,
+          "input": 26,
+          "cacheWrite": 106018,
+          "cacheRead": 1451334,
+          "output": 31484
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a9a5b5e72f149fae1",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Run the full make check once",
+      "startedAt": "2026-12-27T03:38:35.317Z",
+      "endedAt": "2026-12-27T04:23:34.410Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 163151,
+          "cacheRead": 384961,
+          "output": 9145
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "a32aede7e43f1d397",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Rerun make check with the Mac awake",
+      "startedAt": "2026-12-27T04:23:51.628Z",
+      "endedAt": "2026-12-27T04:26:31.742Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 15,
+          "input": 32,
+          "cacheWrite": 63247,
+          "cacheRead": 1257740,
+          "output": 19580
         }
       }
     }

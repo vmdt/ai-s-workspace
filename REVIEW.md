@@ -40,34 +40,34 @@ Report only what you confirmed by reading the code around the change. If you cou
 
 ## How to write it
 
-Write in Vietnamese. Keep code, file names and the three severity names in English.
+Write all review feedback in English: inline comments, the summary and replies. Do this even when the pull request, its spec or the request is in another language. Quoted UI text stays as written.
 
 **Inline comment**, one per problem, on the line that causes it: the severity in bold, what goes wrong and when, then the fix.
 
 **Summary**, one per pull request:
 
 ```markdown
-## Review cho team lead
+## Review for the team lead
 
-**Kết luận:** Có thể merge | Sửa rồi merge | Chưa nên merge
-**Lý do:** <one or two sentences>
+**Verdict:** Ready to merge | Fix, then merge | Do not merge yet
+**Reason:** <one or two sentences>
 
-**PR này làm gì:** <two or three sentences>
+**What this PR does:** <two or three sentences>
 
 | Critical | Important | Minor |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 
-**Cần sửa trước khi merge**
+**Fix before merging**
 - <finding, with file and line>
 
-**Cần team lead quyết định**
+**For the team lead to decide**
 - <item>
 
-**Chưa kiểm tra được**
+**Not checked**
 - <item, always including that no tests were run, if none were>
 ```
 
-- Any Critical finding means "Chưa nên merge". Any Important finding means at least "Sửa rồi merge".
-- "Cần team lead quyết định" always lists a changed API contract, a new dependency, a database migration, and any change to sign-in, customer data, `REVIEW.md`, `AGENTS.md`, `.claude/` or `.github/`.
-- Leave out a list that has nothing in it, except "Chưa kiểm tra được".
+- Any Critical finding means "Do not merge yet". Any Important finding means at least "Fix, then merge".
+- "For the team lead to decide" always lists a changed API contract, a new dependency, a database migration, and any change to sign-in, customer data, `REVIEW.md`, `AGENTS.md`, `.claude/` or `.github/`.
+- Leave out a list that has nothing in it, except "Not checked".

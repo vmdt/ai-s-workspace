@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 16,
+  "revision": 20,
   "updatedAt": "2026-12-27T05:11:18.484194Z",
   "requiredChecks": [
     "make check"
@@ -38,10 +38,10 @@
       "id": "quick-add-keyword",
       "title": "Quickly add a keyword (US-CAP-02)",
       "kind": "feature",
-      "status": "implementing",
-      "summary": "Task 1 (backend and contract) finished and reviewed. The UI prototype is built and waits for the project owner's acceptance; Task 3 (frontend) starts after that.",
+      "status": "done",
+      "summary": "Adding a keyword or a link from any page is finished on feat/quick-add-keyword. Not pushed or merged; the project owner decides how to integrate it.",
       "owner": "",
-      "updatedAt": "2026-12-27T03:07:57.479713Z"
+      "updatedAt": "2026-12-27T04:26:48.932884Z"
     },
     {
       "id": "categories-and-tags",
