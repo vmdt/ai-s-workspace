@@ -12,7 +12,7 @@
 
 **Spec:** [docs/specs/2026-12-27-categories-and-tags.md](../specs/2026-12-27-categories-and-tags.md), approved 2026-12-27. It holds the exact UI copy (section 5), the rules (6), the API (7) and the data (8). Briefs quote them verbatim.
 
-**Status:** plan and UI prototype approved by the project owner on 2026-12-27. Quick add keyword is finished and merged into `main` (PR #2), so its waiting conditions below are met; `main` is merged into this branch before Task 1.
+**Status:** finished on 2026-12-27; `make check` passed on a5e8b2d. Not pushed or merged. Plan and UI prototype approved by the project owner the same day. Quick add keyword is finished and merged into `main` (PR #2), so its waiting conditions below are met; `main` is merged into this branch before Task 1.
 
 ## Global Constraints
 
@@ -222,7 +222,7 @@ One file that opens in a browser, with working sample data and a switcher for th
 
 ### Task 4: Final review and check
 
-- [ ] **Step 1:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
-- [ ] **Step 2:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
-- [ ] **Step 3:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the categories and tags results`.
-- [ ] **Step 4:** Report to the project owner and ask how to integrate the branch. It goes in after quick add keyword. An existing development database then needs `make db` once.
+- [x] **Step 1:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
+- [x] **Step 2:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
+- [x] **Step 3:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the categories and tags results`.
+- [x] **Step 4:** Report to the project owner and ask how to integrate the branch. It goes in after quick add keyword. An existing development database then needs `make db` once.

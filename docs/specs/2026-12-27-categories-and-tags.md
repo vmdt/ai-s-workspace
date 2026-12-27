@@ -2,7 +2,7 @@
 
 **Tracking ID:** categories-and-tags
 
-Date: 2026-12-27. Status: approved by the project owner on 2026-12-27.
+Date: 2026-12-27. Status: approved by the project owner and built on 2026-12-27.
 Story: [US-ORG-02 in Notion](https://app.notion.com/p/44147eb4cb218172bfb8f96b48e856af). Requirements: FR-ORG-02, BR-04, NFR-05. Confirmed assumptions: AS-04, AS-07.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md).
 

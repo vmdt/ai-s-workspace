@@ -86,14 +86,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T05:09:16.370Z",
-      "endedAt": "2026-12-27T05:47:14.576Z",
+      "endedAt": "2026-12-27T05:57:13.440Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 41,
-          "input": 92,
-          "cacheWrite": 268286,
-          "cacheRead": 6725586,
-          "output": 46267
+          "requests": 49,
+          "input": 108,
+          "cacheWrite": 288684,
+          "cacheRead": 8964981,
+          "output": 51990
         }
       }
     },
@@ -314,14 +314,14 @@
       "agentType": "sonnet-high",
       "label": "Write frontend label tests",
       "startedAt": "2026-12-27T05:39:46.629Z",
-      "endedAt": "2026-12-27T05:46:35.085Z",
+      "endedAt": "2026-12-27T05:54:16.105Z",
       "models": {
         "claude-sonnet-5-6": {
-          "requests": 10,
-          "input": 20,
-          "cacheWrite": 116133,
-          "cacheRead": 918516,
-          "output": 43817
+          "requests": 21,
+          "input": 44,
+          "cacheWrite": 137797,
+          "cacheRead": 2462769,
+          "output": 55927
         }
       }
     },
@@ -398,6 +398,63 @@
           "cacheWrite": 32044,
           "cacheRead": 216817,
           "output": 7185
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "acb520eeb89a7a337",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Final review of categories branch",
+      "startedAt": "2026-12-27T05:47:17.069Z",
+      "endedAt": "2026-12-27T05:50:54.055Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 178727,
+          "cacheRead": 646227,
+          "output": 13520
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ab248fa23b9aa848e",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate rate limit and shell code",
+      "startedAt": "2026-12-27T05:48:38.585Z",
+      "endedAt": "2026-12-27T05:50:16.739Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 12,
+          "input": 24,
+          "cacheWrite": 74250,
+          "cacheRead": 697671,
+          "output": 19502
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "af677d5f168a833d7",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Run make check",
+      "startedAt": "2026-12-27T05:54:27.754Z",
+      "endedAt": "2026-12-27T05:57:07.686Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 57354,
+          "cacheRead": 247998,
+          "output": 11141
         }
       }
     }
