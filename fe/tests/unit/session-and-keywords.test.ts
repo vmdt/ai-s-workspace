@@ -47,6 +47,7 @@ const keyword = {
   id: "k1",
   text: "Quang hợp",
   created_at: "2026-01-20T05:00:00Z",
+  study_status: "new",
 };
 
 beforeAll(async () => {
@@ -117,6 +118,7 @@ test("turns created_at into a Date", async () => {
     id: "k1",
     text: "Quang hợp",
     createdAt: new Date(Date.UTC(2026, 0, 20, 5)),
+    studyStatus: "new",
   };
   answer = { status: 200, body: keyword };
   expect(await getKeyword("k1")).toStrictEqual(expected);

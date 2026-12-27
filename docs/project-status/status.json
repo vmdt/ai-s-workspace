@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 5,
-  "updatedAt": "2026-12-26T06:26:33.909768Z",
+  "revision": 20,
+  "updatedAt": "2026-12-27T04:26:48.932884Z",
   "requiredChecks": [
     "make check"
   ],
@@ -12,36 +12,45 @@
       "title": "Sign in to a private workspace (US-CAP-01)",
       "kind": "feature",
       "status": "done",
-      "summary": "Learners sign in and see only their own keywords. Now served by the Python backend. On branch refactor/fe-be-split, not merged.",
+      "summary": "Learners sign in and see only their own keywords. Now served by the Python backend. Merged into main in PR #1.",
       "owner": "",
-      "updatedAt": "2026-12-26T06:10:20.321205Z"
+      "updatedAt": "2026-12-26T07:45:23.379330Z"
     },
     {
       "id": "fe-be-split",
       "title": "Split into a Next.js frontend and a Python backend",
       "kind": "chore",
       "status": "done",
-      "summary": "fe/ (port 3000) and be/ (port 8000) run separately. On branch refactor/fe-be-split, not merged.",
+      "summary": "fe/ (port 3000) and be/ (port 8000) run separately. Merged into main in PR #1.",
       "owner": "",
-      "updatedAt": "2026-12-26T06:10:20.847003Z"
+      "updatedAt": "2026-12-26T07:45:23.655909Z"
     },
     {
       "id": "project-status-skill",
       "title": "Project status tracking skill",
       "kind": "skill",
       "status": "implemented",
-      "summary": "Skill, hooks and rules are in place; testing stopped by the user after one round. Next: the user's review and make check. Not committed.",
+      "summary": "Skill, hooks and rules are in place and merged into main in PR #1; testing stopped by the user after one round. Next: the user's review and make check.",
       "owner": "",
-      "updatedAt": "2026-12-26T06:15:07.760150Z"
+      "updatedAt": "2026-12-26T07:45:23.899438Z"
     },
     {
       "id": "quick-add-keyword",
       "title": "Quickly add a keyword (US-CAP-02)",
       "kind": "feature",
-      "status": "spec",
-      "summary": "Spec saved; waiting for approval. Coding also waits for refactor/fe-be-split to be merged.",
+      "status": "done",
+      "summary": "Adding a keyword or a link from any page is finished on feat/quick-add-keyword. Not pushed or merged; the project owner decides how to integrate it.",
       "owner": "",
-      "updatedAt": "2026-12-26T06:26:33.909768Z"
+      "updatedAt": "2026-12-27T04:26:48.932884Z"
+    },
+    {
+      "id": "categories-and-tags",
+      "title": "Manage categories and tags (US-ORG-02)",
+      "kind": "feature",
+      "status": "spec",
+      "summary": "Spec saved; waiting for approval. Next: plan and UI prototype. Code starts after the quick-add-keyword backend is committed.",
+      "owner": "",
+      "updatedAt": "2026-12-27T03:06:54.081063Z"
     }
   ]
 }

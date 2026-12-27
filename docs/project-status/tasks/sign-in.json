@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 7,
   "id": "sign-in",
   "title": "Sign in to a private workspace (US-CAP-01)",
   "kind": "feature",
   "status": "done",
-  "summary": "Learners sign in and see only their own keywords. Now served by the Python backend. On branch refactor/fe-be-split, not merged.",
+  "summary": "Learners sign in and see only their own keywords. Now served by the Python backend. Merged into main in PR #1.",
   "owner": "",
   "artifacts": [
     {
@@ -28,7 +28,7 @@
   "blockedReason": "",
   "completionNote": "Plan complete. The checks passed again after the move to the Python backend, with the same browser tests.",
   "createdAt": "2026-12-26T06:10:20.321205Z",
-  "updatedAt": "2026-12-26T06:10:20.321205Z",
+  "updatedAt": "2026-12-26T07:45:23.379330Z",
   "history": [
     {
       "at": "2026-12-26T06:10:20.321205Z",
@@ -55,6 +55,16 @@
           "path": "docs/plans/2026-12-26-sign-in.md"
         }
       ]
+    },
+    {
+      "at": "2026-12-26T07:45:23.379330Z",
+      "source": "root",
+      "note": "PR #1 merged into main",
+      "from": "done",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
     }
   ],
   "requiredChecks": [

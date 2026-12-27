@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 4,
+  "revision": 9,
   "id": "project-status-skill",
   "title": "Project status tracking skill",
   "kind": "skill",
   "status": "implemented",
-  "summary": "Skill, hooks and rules are in place; testing stopped by the user after one round. Next: the user's review and make check. Not committed.",
+  "summary": "Skill, hooks and rules are in place and merged into main in PR #1; testing stopped by the user after one round. Next: the user's review and make check.",
   "owner": "",
   "artifacts": [
     {
@@ -24,7 +24,7 @@
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-26T06:10:21.216410Z",
-  "updatedAt": "2026-12-26T06:15:07.760150Z",
+  "updatedAt": "2026-12-26T07:45:23.899438Z",
   "history": [
     {
       "at": "2026-12-26T06:10:21.216410Z",
@@ -56,6 +56,16 @@
           "at": "2026-12-26T06:15:07.760150Z"
         }
       ],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-26T07:45:23.899438Z",
+      "source": "root",
+      "note": "PR #1 merged into main",
+      "from": "implemented",
+      "to": "implemented",
+      "blockedReason": "",
+      "verification": [],
       "artifacts": []
     }
   ]

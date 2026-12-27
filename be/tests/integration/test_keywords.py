@@ -1,4 +1,5 @@
 import asyncio
+import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -7,13 +8,20 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient, Response
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import Settings
 from app.db.models import Keyword as KeywordRow
 from app.db.session import Session
 from app.main import create_app
-from app.services.keywords import Keyword, get_keyword, list_keywords
+from app.services.keywords import (
+    InvalidKeywordText,
+    Keyword,
+    create_keyword,
+    get_keyword,
+    list_keywords,
+)
 from tests.conftest import APP_URL, Account, make_account, make_session
 
 # Fixed, with letters and digits, so that every other spelling of them really differs.
@@ -55,8 +63,8 @@ def sign_in_as(client: TestClient, db: Session, account: Account) -> None:
     client.cookies.set("session", make_session(db, account))
 
 
-def error_body(code: str) -> dict[str, dict[str, str | None]]:
-    return {"error": {"code": code, "field": None}}
+def error_body(code: str, field: str | None = None) -> dict[str, dict[str, str | None]]:
+    return {"error": {"code": code, "field": field}}
 
 
 def listed(response: Response) -> list[tuple[str, str, datetime]]:
@@ -64,7 +72,9 @@ def listed(response: Response) -> list[tuple[str, str, datetime]]:
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {"items"}
-    assert all(set(item) == {"id", "text", "created_at"} for item in body["items"])
+    fields = {"id", "text", "created_at", "study_status"}
+    assert all(set(item) == fields for item in body["items"])
+    assert all(item["study_status"] == "new" for item in body["items"])
     # A time without a zone would not be equal to the aware times that were inserted.
     return [
         (item["id"], item["text"], datetime.fromisoformat(item["created_at"]))
@@ -96,7 +106,7 @@ def test_an_account_without_keywords_has_an_empty_list(db: Session, learners: Le
 
 @pytest.mark.parametrize("spelling", [str(NEW), str(NEW).upper()], ids=["lower", "upper"])
 def test_the_user_gets_their_own_keyword(db: Session, learners: Learners, spelling: str) -> None:
-    assert get_keyword(db, learners.a.id, spelling) == Keyword(NEW, "mới", NEW_AT)
+    assert get_keyword(db, learners.a.id, spelling) == Keyword(NEW, "mới", NEW_AT, "new")
 
 
 @pytest.mark.parametrize("keyword_id", [FOREIGN, UNKNOWN], ids=["foreign", "unknown"])
@@ -191,7 +201,8 @@ def test_another_accounts_keyword_answers_like_a_missing_or_malformed_one(
 
     # Without this, a route that finds nothing at all would pass.
     assert own.status_code == 200
-    assert set(own.json()) == {"id", "text", "created_at"}
+    assert set(own.json()) == {"id", "text", "created_at", "study_status"}
+    assert own.json()["study_status"] == "new"
     assert (own.json()["id"], own.json()["text"]) == (str(NEW), "mới")
     assert datetime.fromisoformat(own.json()["created_at"]) == NEW_AT
     assert foreign == visible(str(UNKNOWN)) == visible("abc")
@@ -231,3 +242,216 @@ def test_many_simultaneous_lists_are_all_answered(
     responses = asyncio.run(request_all())
 
     assert [response.status_code for response in responses] == [200] * 100
+
+
+def post_keyword(client: TestClient, body: object, origin: str = APP_URL) -> Response:
+    # json.dumps writes non-ASCII characters as escapes, so even a lone surrogate can be sent.
+    response: Response = client.post(
+        "/api/keywords",
+        content=json.dumps(body),
+        headers={"Content-Type": "application/json", "Origin": origin},
+    )
+    return response
+
+
+def stored_texts(db: Session) -> list[str]:
+    texts = list(db.scalars(select(KeywordRow.text)))
+    db.commit()
+    return texts
+
+
+def keyword_count(db: Session) -> int:
+    count = db.scalars(select(func.count()).select_from(KeywordRow)).one()
+    db.commit()
+    return count
+
+
+def test_adding_a_keyword(client: TestClient, db: Session, learners: Learners) -> None:
+    sign_in_as(client, db, learners.a)
+
+    response = post_keyword(client, {"text": "spaced repetition"})
+
+    assert response.status_code == 201
+    body = response.json()
+    assert set(body) == {"id", "text", "created_at", "study_status"}
+    assert (body["text"], body["study_status"]) == ("spaced repetition", "new")
+    assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
+    assert client.get("/api/keywords").json()["items"][0] == body
+    one = client.get(f"/api/keywords/{body['id']}")
+    assert (one.status_code, one.json()) == (200, body)
+
+
+def test_only_the_ends_are_trimmed(client: TestClient, db: Session) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": "  Học  Máy \n"})
+
+    assert response.status_code == 201
+    assert response.json()["text"] == "Học  Máy"
+    assert stored_texts(db) == ["Học  Máy"]
+
+
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        ("a" * 300, "a" * 300),
+        ("😀" * 300, "😀" * 300),
+        # U+1EA1, one precomposed code point.
+        ("  " + "\u1ea1" * 300 + "  ", "\u1ea1" * 300),
+    ],
+    ids=["ascii", "emoji", "precomposed with spaces"],
+)
+def test_text_at_the_limit_is_kept(client: TestClient, db: Session, sent: str, kept: str) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": sent})
+
+    assert response.status_code == 201
+    assert response.json()["text"] == kept
+    assert stored_texts(db) == [kept]
+
+
+def link_of(length: int, start: str = "https://") -> str:
+    return start + "a" * (length - len(start))
+
+
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        (link_of(2048), link_of(2048)),
+        (link_of(2048, "HTTP://"), link_of(2048, "HTTP://")),
+        ("  " + link_of(2048) + "  ", link_of(2048)),
+    ],
+    ids=["https", "upper-case http", "with spaces around"],
+)
+def test_a_link_may_be_longer(client: TestClient, db: Session, sent: str, kept: str) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": sent})
+
+    assert response.status_code == 201
+    assert response.json()["text"] == kept
+    assert stored_texts(db) == [kept]
+
+
+REFUSED_BODIES: dict[str, dict[str, object]] = {
+    "empty": {"text": ""},
+    "spaces": {"text": "   "},
+    "unicode spaces": {"text": "\u00a0\u3000"},
+    "too long": {"text": "a" * 301},
+    "too many emoji": {"text": "😀" * 301},
+    "link too long": {"text": link_of(2049)},
+    "link followed by a note": {"text": link_of(296) + " note"},
+    "too long ftp address": {"text": link_of(301, "ftp://")},
+    "nul": {"text": "a\u0000b"},
+    "lone surrogate": {"text": "a\ud800b"},
+    "missing": {},
+    "null": {"text": None},
+    "number": {"text": 1},
+}
+
+
+@pytest.mark.parametrize("body", REFUSED_BODIES.values(), ids=REFUSED_BODIES.keys())
+def test_refused_text(client: TestClient, db: Session, body: dict[str, object]) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, body)
+
+    assert response.status_code == 422
+    assert response.json() == error_body("INVALID_INPUT", "text")
+    assert keyword_count(db) == 0
+
+
+def test_the_same_text_twice_makes_two_keywords(client: TestClient, db: Session) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    first = post_keyword(client, {"text": "osmosis"})
+    second = post_keyword(client, {"text": "osmosis"})
+
+    assert (first.status_code, second.status_code) == (201, 201)
+    assert first.json()["id"] != second.json()["id"]
+    assert keyword_count(db) == 2
+
+
+def test_an_added_keyword_stays_private(
+    client: TestClient, db: Session, learners: Learners
+) -> None:
+    sign_in_as(client, db, learners.a)
+    added = post_keyword(client, {"text": "only for A"})
+    assert added.status_code == 201
+    keyword_id = added.json()["id"]
+
+    sign_in_as(client, db, learners.b)
+
+    assert listed(client.get("/api/keywords")) == [(str(FOREIGN), "của B", FOREIGN_AT)]
+    one = client.get(f"/api/keywords/{keyword_id}")
+    assert one.status_code == 404
+    assert one.json() == error_body("NOT_FOUND")
+
+
+def test_the_owner_comes_from_the_session(
+    client: TestClient, db: Session, learners: Learners
+) -> None:
+    sign_in_as(client, db, learners.a)
+
+    response = post_keyword(client, {"text": "mine", "user_id": str(learners.b.id)})
+
+    assert response.status_code == 201
+    keyword_id = response.json()["id"]
+    assert keyword_id in [item[0] for item in listed(client.get("/api/keywords"))]
+    sign_in_as(client, db, learners.b)
+    assert keyword_id not in [item[0] for item in listed(client.get("/api/keywords"))]
+
+
+def test_adding_needs_a_session(client: TestClient, db: Session) -> None:
+    response = post_keyword(client, {"text": "osmosis"})
+
+    assert response.status_code == 401
+    assert response.json() == error_body("UNAUTHENTICATED")
+    assert keyword_count(db) == 0
+
+
+def test_adding_needs_our_origin(client: TestClient, db: Session) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": "osmosis"}, origin="https://evil.test")
+
+    assert response.status_code == 403
+    assert response.json() == error_body("FORBIDDEN_ORIGIN")
+    assert keyword_count(db) == 0
+
+
+def test_create_keyword_ends_its_transaction(db: Session) -> None:
+    owner = make_account(db)
+    assert not db.in_transaction()
+
+    create_keyword(db, owner.id, "osmosis")
+
+    assert not db.in_transaction()
+
+    with pytest.raises(InvalidKeywordText):
+        create_keyword(db, owner.id, "   ")
+
+    assert not db.in_transaction()
+
+
+# Python's strip() and the database's idea of a blank text might disagree about these.
+UNUSUAL_SPACES = ["\u0085", "\u001c", "\u180e", "\u200b", "\u2060", "\ufeff"]
+
+
+@pytest.mark.parametrize(
+    "character", UNUSUAL_SPACES, ids=[f"U+{ord(c):04X}" for c in UNUSUAL_SPACES]
+)
+def test_unusual_spaces_never_cause_a_server_error(
+    client: TestClient, db: Session, character: str
+) -> None:
+    sign_in_as(client, db, make_account(db))
+
+    response = post_keyword(client, {"text": character})
+
+    assert response.status_code in (201, 422)
+    if response.status_code == 201:
+        assert stored_texts(db) == [character]
+    else:
+        assert response.json() == error_body("INVALID_INPUT", "text")
+        assert keyword_count(db) == 0

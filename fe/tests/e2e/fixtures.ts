@@ -42,6 +42,8 @@ type WorkerFixtures = {
   accountA: TestAccount;
   accountB: TestAccount;
   accountEmpty: TestAccount;
+  /** For tests that add keywords; no test compares its whole list. */
+  accountWriter: TestAccount;
 };
 
 export const htmlKeyword = "<b>đậm</b>";
@@ -75,6 +77,12 @@ export const test = base.extend<object, WorkerFixtures>({
   accountEmpty: [
     async ({}, provide) => {
       await provide(await makeAccount([]));
+    },
+    { scope: "worker" },
+  ],
+  accountWriter: [
+    async ({}, provide) => {
+      await provide(await makeAccount(["Có sẵn"]));
     },
     { scope: "worker" },
   ],

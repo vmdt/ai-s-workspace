@@ -267,6 +267,72 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Add Keyword",
+        "operationId": "add_keyword_api_keywords_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddKeywordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeywordResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/keywords/{keyword_id}": {
@@ -331,6 +397,19 @@
   },
   "components": {
     "schemas": {
+      "AddKeywordRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AddKeywordRequest"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -413,13 +492,23 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "study_status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "learning",
+              "mastered"
+            ],
+            "title": "Study Status"
           }
         },
         "type": "object",
         "required": [
           "id",
           "text",
-          "created_at"
+          "created_at",
+          "study_status"
         ],
         "title": "KeywordResponse"
       },
