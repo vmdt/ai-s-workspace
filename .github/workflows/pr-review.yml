@@ -6,22 +6,60 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
-# A new push replaces a review that is still running.
-concurrency:
-  group: pr-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 permissions: {}
 
 jobs:
-  claude:
-    # Set the repository variable PR_REVIEWER to anything but "claude" to turn this job off.
-    # Forks and bots are skipped: they get no secrets, so the job could only fail.
+  # Skips the review when every new commit is a chore ("chore:" or "chore(scope):").
+  # New commits are those of the push; when a pull request is opened, reopened or marked ready,
+  # they are all of its commits. So a chore on top of unreviewed work does not skip the review.
+  gate:
+    # Set the repository variable PR_REVIEWER to anything but "claude" to turn the review off.
+    # Forks and bots are skipped: they get no secrets, so the review could only fail.
     if: >-
       (vars.PR_REVIEWER == '' || vars.PR_REVIEWER == 'claude') &&
       !github.event.pull_request.draft &&
       github.event.pull_request.user.type != 'Bot' &&
       github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      review: ${{ steps.commits.outputs.review }}
+    steps:
+      - id: commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        # When the commits cannot all be listed, the review runs.
+        run: |
+          first_line='.commit.message | split("\n")[0]'
+          if [ "$ACTION" = synchronize ]; then
+            subjects=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" \
+              --jq "if .total_commits > (.commits | length) then \"too many\" else .commits[] | $first_line end") || subjects=""
+          else
+            subjects=$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq ".[] | $first_line") || subjects=""
+          fi
+          review=true
+          if [ -n "$subjects" ] && ! grep -qvE '^chore(\([^)]*\))?!?:' <<<"$subjects"; then
+            review=false
+            echo "Only chore commits: no code review."
+          fi
+          echo "review=$review" >> "$GITHUB_OUTPUT"
+
+  claude:
+    needs: gate
+    if: needs.gate.outputs.review == 'true'
+    # A new review replaces one that is still running. This is set on the job, not the workflow,
+    # so a chore push does not cancel the review of earlier commits.
+    concurrency:
+      group: pr-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
