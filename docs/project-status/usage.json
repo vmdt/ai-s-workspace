@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "tasks": {
     "categories-and-tags": {
-      "agents": 1,
-      "requests": 31,
-      "input": 68,
-      "cacheWrite": 372085,
-      "cacheRead": 4589513,
-      "output": 64110
+      "agents": 3,
+      "requests": 67,
+      "input": 150,
+      "cacheWrite": 685477,
+      "cacheRead": 11488391,
+      "output": 165000
     },
     "fe-be-split": {
       "agents": 32,
@@ -26,12 +26,12 @@
       "output": 36821
     },
     "quick-add-keyword": {
-      "agents": 11,
-      "requests": 165,
-      "input": 362,
-      "cacheWrite": 1497387,
-      "cacheRead": 14921378,
-      "output": 331609
+      "agents": 12,
+      "requests": 189,
+      "input": 422,
+      "cacheWrite": 1716653,
+      "cacheRead": 18802076,
+      "output": 373021
     },
     "sign-in": {
       "agents": 1,

@@ -105,14 +105,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T02:59:43.788Z",
-      "endedAt": "2026-12-27T03:07:57.176Z",
+      "endedAt": "2026-12-27T03:17:47.471Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 17,
-          "input": 34,
-          "cacheWrite": 144318,
-          "cacheRead": 2466986,
-          "output": 19311
+          "requests": 31,
+          "input": 72,
+          "cacheWrite": 191346,
+          "cacheRead": 5434055,
+          "output": 35427
         }
       }
     },
@@ -162,14 +162,14 @@
       "agentType": "opus-medium",
       "label": "Build the quick add keyword prototype",
       "startedAt": "2026-12-27T03:02:10.632Z",
-      "endedAt": "2026-12-27T03:06:39.224Z",
+      "endedAt": "2026-12-27T03:16:07.605Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 7,
-          "input": 16,
-          "cacheWrite": 134522,
-          "cacheRead": 583247,
-          "output": 25284
+          "requests": 11,
+          "input": 26,
+          "cacheWrite": 253524,
+          "cacheRead": 1058537,
+          "output": 38753
         }
       }
     },
@@ -265,6 +265,25 @@
           "cacheWrite": 35293,
           "cacheRead": 189152,
           "output": 4119
+        }
+      }
+    },
+    {
+      "session": "d7b0d976-9e16-40c6-b015-7f4797f7466a",
+      "agent": "affec75970c6afc2a",
+      "step": "task-1b",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Check request body limit and text uses",
+      "startedAt": "2026-12-27T03:11:34.076Z",
+      "endedAt": "2026-12-27T03:12:36.122Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 53236,
+          "cacheRead": 438339,
+          "output": 11827
         }
       }
     }

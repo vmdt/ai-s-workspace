@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 14,
+  "revision": 17,
   "id": "quick-add-keyword",
   "title": "Quickly add a keyword (US-CAP-02)",
   "kind": "feature",
   "status": "implementing",
-  "summary": "Task 1 (backend and contract) finished and reviewed. The UI prototype is built and waits for the project owner's acceptance; Task 3 (frontend) starts after that.",
+  "summary": "Spec and plan with links approved, prototype accepted. Next: Task 1b (links in the backend), then Task 3 (frontend).",
   "owner": "",
   "artifacts": [
     {
@@ -21,7 +21,7 @@
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-26T06:26:33.909768Z",
-  "updatedAt": "2026-12-27T03:07:57.479713Z",
+  "updatedAt": "2026-12-27T03:17:47.781158Z",
   "history": [
     {
       "at": "2026-12-26T06:26:33.909768Z",
@@ -87,6 +87,36 @@
       "at": "2026-12-27T03:07:57.479713Z",
       "source": "fable-opus-orchestrator",
       "note": "Task 1: 101 related integration tests, ruff and mypy passed; review found nothing. Task 2: prototype checked by the root",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:09:52.110250Z",
+      "source": "root",
+      "note": "Project owner asked for keyword or URL on 2026-12-27; prototype not accepted yet",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:16:16.320694Z",
+      "source": "root",
+      "note": "Project owner chose one field for a keyword or a link; spec, plan and prototype updated",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T03:17:47.781158Z",
+      "source": "root",
+      "note": "Project owner approved the links change and accepted the prototype on 2026-12-27",
       "from": "implementing",
       "to": "implementing",
       "blockedReason": "",

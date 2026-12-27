@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 14,
-  "updatedAt": "2026-12-27T03:07:57.479713Z",
+  "revision": 17,
+  "updatedAt": "2026-12-27T03:17:47.781158Z",
   "requiredChecks": [
     "make check"
   ],
@@ -39,9 +39,9 @@
       "title": "Quickly add a keyword (US-CAP-02)",
       "kind": "feature",
       "status": "implementing",
-      "summary": "Task 1 (backend and contract) finished and reviewed. The UI prototype is built and waits for the project owner's acceptance; Task 3 (frontend) starts after that.",
+      "summary": "Spec and plan with links approved, prototype accepted. Next: Task 1b (links in the backend), then Task 3 (frontend).",
       "owner": "",
-      "updatedAt": "2026-12-27T03:07:57.479713Z"
+      "updatedAt": "2026-12-27T03:17:47.781158Z"
     },
     {
       "id": "categories-and-tags",
