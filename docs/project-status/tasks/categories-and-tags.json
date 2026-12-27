@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 16,
+  "revision": 21,
   "id": "categories-and-tags",
   "title": "Manage categories and tags (US-ORG-02)",
   "kind": "feature",
   "status": "implementing",
-  "summary": "Plan and UI prototype approved. Next: merge main into feat/categories-and-tags, then Task 1 (schema, services and API).",
+  "summary": "Backend (Task 1) written, tested and reviewed. Next: Task 3, the frontend, against the accepted prototype.",
   "owner": "",
   "artifacts": [
     {
@@ -21,7 +21,7 @@
   "blockedReason": "",
   "completionNote": "",
   "createdAt": "2026-12-27T03:06:54.081063Z",
-  "updatedAt": "2026-12-27T05:11:18.484194Z",
+  "updatedAt": "2026-12-27T05:28:33.103420Z",
   "history": [
     {
       "at": "2026-12-27T03:06:54.081063Z",
@@ -62,6 +62,16 @@
       "source": "fable-opus-orchestrator",
       "note": "Project owner approved the plan and the prototype",
       "from": "plan",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T05:28:33.103420Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 1 finished: integration tests pass, review findings fixed",
+      "from": "implementing",
       "to": "implementing",
       "blockedReason": "",
       "verification": [],

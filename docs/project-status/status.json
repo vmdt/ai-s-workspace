@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 20,
-  "updatedAt": "2026-12-27T05:11:18.484194Z",
+  "revision": 21,
+  "updatedAt": "2026-12-27T05:28:33.103420Z",
   "requiredChecks": [
     "make check"
   ],
@@ -48,9 +48,9 @@
       "title": "Manage categories and tags (US-ORG-02)",
       "kind": "feature",
       "status": "implementing",
-      "summary": "Plan and UI prototype approved. Next: merge main into feat/categories-and-tags, then Task 1 (schema, services and API).",
+      "summary": "Backend (Task 1) written, tested and reviewed. Next: Task 3, the frontend, against the accepted prototype.",
       "owner": "",
-      "updatedAt": "2026-12-27T05:11:18.484194Z"
+      "updatedAt": "2026-12-27T05:28:33.103420Z"
     }
   ]
 }

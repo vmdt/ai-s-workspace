@@ -86,14 +86,128 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T05:09:16.370Z",
-      "endedAt": "2026-12-27T05:11:18.302Z",
+      "endedAt": "2026-12-27T05:28:32.588Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 9,
+          "requests": 30,
+          "input": 70,
+          "cacheWrite": 212440,
+          "cacheRead": 4044695,
+          "output": 32209
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "aa736ff49d004608e",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map backend context for categories",
+      "startedAt": "2026-12-27T05:11:41.024Z",
+      "endedAt": "2026-12-27T05:14:07.633Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 13,
           "input": 26,
-          "cacheWrite": 115380,
-          "cacheRead": 694276,
-          "output": 5931
+          "cacheWrite": 87968,
+          "cacheRead": 695236,
+          "output": 31093
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ac3e463c5506f7abb",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Write categories and tags backend",
+      "startedAt": "2026-12-27T05:14:57.501Z",
+      "endedAt": "2026-12-27T05:22:31.793Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 11,
+          "input": 24,
+          "cacheWrite": 98723,
+          "cacheRead": 745956,
+          "output": 30879
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "aa639fd64e062f8c2",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Write backend tests for labels",
+      "startedAt": "2026-12-27T05:19:32.127Z",
+      "endedAt": "2026-12-27T05:27:51.021Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 13,
+          "input": 30,
+          "cacheWrite": 135267,
+          "cacheRead": 1165042,
+          "output": 64409
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ac61c586552c6fea9",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Review categories and tags backend",
+      "startedAt": "2026-12-27T05:19:32.286Z",
+      "endedAt": "2026-12-27T05:21:52.633Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 5,
+          "input": 12,
+          "cacheWrite": 94166,
+          "cacheRead": 303777,
+          "output": 12318
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "aeb94abb6c60f128a",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "List migration file names",
+      "startedAt": "2026-12-27T05:19:53.787Z",
+      "endedAt": "2026-12-27T05:20:23.115Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 45585,
+          "cacheRead": 154791,
+          "output": 5888
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a48574441d6c2c187",
+      "step": "task-3",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map frontend context for labels",
+      "startedAt": "2026-12-27T05:22:46.598Z",
+      "endedAt": "2026-12-27T05:25:39.271Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 14,
+          "input": 28,
+          "cacheWrite": 109429,
+          "cacheRead": 940481,
+          "output": 38333
         }
       }
     }

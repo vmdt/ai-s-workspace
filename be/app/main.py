@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, health, keywords
+from app.api import auth, categories, health, keywords, tags
 from app.api.body_limit import BodyLimitMiddleware
 from app.api.errors import ErrorResponse, UnexpectedErrorMiddleware, add_error_handlers
 from app.api.no_store import NoStoreMiddleware
@@ -39,6 +39,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(keywords.router)
+    app.include_router(categories.router)
+    app.include_router(tags.router)
 
     # The last one added is the outermost.
     app.add_middleware(BodyLimitMiddleware)

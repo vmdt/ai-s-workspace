@@ -66,6 +66,7 @@ Cases the spec implies but does not list. Each has a test in the task named.
 | `fe/src/app/categories/page.tsx`, `label-list.tsx` | Create | Management page and its interactive list |
 | `fe/src/app/categories/[id]/page.tsx`, `not-found.tsx` | Create | One category |
 | `fe/src/app/keywords/[id]/page.tsx`, `keyword-labels.tsx` | Modify, create | Category and tag sections |
+| `fe/src/components/keyword-link.tsx`, `fe/src/app/library/page.tsx` | Create, modify | A keyword's link in a list, shared by the library and the category page |
 | `fe/src/components/workspace-shell.tsx`, `not-found-message.tsx` | Modify | Menu item; an optional link target |
 | `fe/src/app/globals.css` | Modify | One new colour token |
 
@@ -114,10 +115,10 @@ Over ten files, but one agent writes them: they share one contract, and most are
 - **API.** Requests: `NameRequest(name: str)` and `SetCategoryRequest(category_id: str | None)`, where the field is required. A malformed ID in the body is `NOT_FOUND`; a wrong type is `INVALID_INPUT`. `InvalidName` becomes `ApiError(422, "INVALID_INPUT", "name")` and `DuplicateName` becomes `ApiError(409, "DUPLICATE", "name")`.
 - `GET /api/keywords/{id}` answers with `KeywordDetailResponse`, a subclass of `KeywordResponse`. The list and `POST` keep `KeywordResponse`.
 
-- [ ] **Step 1:** Write the code and run `make api-types`. In `be/`: `uv run ruff check && uv run ruff format --check && uv run mypy`. In `fe/`: `npm run typecheck`. Expected: all pass, and the generated files show only the endpoints and fields of spec section 7.
+- [x] **Step 1:** Write the code and run `make api-types`. In `be/`: `uv run ruff check && uv run ruff format --check && uv run mypy`. In `fe/`: `npm run typecheck`. Expected: all pass, and the generated files show only the endpoints and fields of spec section 7.
 - [x] **Step 2:** Confirm that the quick add thread has finished its final check. Do not run a database test before that.
-- [ ] **Step 3:** In `test_keywords.py`, update the three places that pin the single answer (near lines 109, 204 and 281) to include `category` equal to `None` and `tags` equal to `[]`. Change nothing else there.
-- [ ] **Step 4:** Add these tests, through the API unless noted. Rows marked *both* exist for categories and for tags.
+- [x] **Step 3:** In `test_keywords.py`, update the three places that pin the single answer (near lines 109, 204 and 281) to include `category` equal to `None` and `tags` equal to `[]`. Change nothing else there.
+- [x] **Step 4:** Add these tests, through the API unless noted. Rows marked *both* exist for categories and for tags.
 
 | Test | Asserts |
 | --- | --- |
@@ -139,9 +140,9 @@ Over ten files, but one agent writes them: they share one contract, and most are
 | `test_assigning_while_the_category_is_deleted`, service | One session holds the uncommitted deletion while `set_category` runs in a thread. After the commit it returns false, and the keyword has no category |
 | `test_every_function_ends_its_transaction`, service | `db.in_transaction()` is false after success, not found and refusal, for each function |
 
-- [ ] **Step 5:** In `test_schema.py`: a keyword of A with B's category, and a `keyword_tag` row joining A's keyword to B's tag, each raise `ForeignKeyViolation`; a category without an origin raises `CheckViolation`; a keyword from before `0003` ends with no category and no origin, written like `test_existing_keywords_become_new`; deleting a user deletes their categories, tags and links and nobody else's. In `test_app.py`: add `GET /api/categories` and `GET /api/tags`, signed in, 200, to the rows of `test_an_answer_is_never_stored`.
-- [ ] **Step 6:** Run `uv run pytest tests/integration`. Expected: all pass, including the existing test that the migrations match the models.
-- [ ] **Step 7:** Review the diff, fix serious findings, then commit: `feat: add categories and tags to the API`.
+- [x] **Step 5:** In `test_schema.py`: a keyword of A with B's category, and a `keyword_tag` row joining A's keyword to B's tag, each raise `ForeignKeyViolation`; a category without an origin raises `CheckViolation`; a keyword from before `0003` ends with no category and no origin, written like `test_existing_keywords_become_new`; deleting a user deletes their categories, tags and links and nobody else's. In `test_app.py`: add `GET /api/categories` and `GET /api/tags`, signed in, 200, to the rows of `test_an_answer_is_never_stored`.
+- [x] **Step 6:** Run `uv run pytest tests/integration`. Expected: all pass, including the existing test that the migrations match the models.
+- [x] **Step 7:** Review the diff, fix serious findings, then commit: `feat: add categories and tags to the API`.
 
 ---
 
@@ -187,7 +188,8 @@ One file that opens in a browser, with working sample data and a switcher for th
 - `KeywordLabels` is one client component for both sections of the keyword page. It shows a tag list only when some tag is not yet on the keyword.
 - `NotFoundMessage` gains optional `href` and `label`, which default to the library link. The category page passes `/categories` and "Về category và tag".
 - No `loading.tsx` under `categories/[id]`: it would send status 200 before `notFound()` runs.
-- The category page shows keyword text exactly as the library does after quick add is merged, including shortened links.
+- The category page shows keyword text exactly as the library does, including shortened links, through a shared `KeywordLink` moved out of the library page. Dates use `formatDate`, not the format in the prototype.
+- Two writers in turn, to keep each small: first the shared files, the management page and the category page; then the keyword page. One test writer and one review cover both.
 
 - [x] **Step 1:** With the quick add branch finished, merge `main`, which contains it, into this branch. Done before Task 1.
 - [ ] **Step 2:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.

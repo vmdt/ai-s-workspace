@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "tasks": {
     "categories-and-tags": {
-      "agents": 3,
-      "requests": 77,
-      "input": 178,
-      "cacheWrite": 1116584,
-      "cacheRead": 12182667,
-      "output": 171085
+      "agents": 9,
+      "requests": 159,
+      "input": 352,
+      "cacheWrite": 1784782,
+      "cacheRead": 19538369,
+      "output": 380283
     },
     "fe-be-split": {
       "agents": 32,

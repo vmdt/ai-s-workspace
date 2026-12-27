@@ -17,7 +17,7 @@ from app.db.session import Session
 from app.main import create_app
 from app.services.keywords import (
     InvalidKeywordText,
-    Keyword,
+    KeywordDetail,
     create_keyword,
     get_keyword,
     list_keywords,
@@ -106,7 +106,9 @@ def test_an_account_without_keywords_has_an_empty_list(db: Session, learners: Le
 
 @pytest.mark.parametrize("spelling", [str(NEW), str(NEW).upper()], ids=["lower", "upper"])
 def test_the_user_gets_their_own_keyword(db: Session, learners: Learners, spelling: str) -> None:
-    assert get_keyword(db, learners.a.id, spelling) == Keyword(NEW, "mới", NEW_AT, "new")
+    expected = KeywordDetail(NEW, "mới", NEW_AT, "new", None, [])
+
+    assert get_keyword(db, learners.a.id, spelling) == expected
 
 
 @pytest.mark.parametrize("keyword_id", [FOREIGN, UNKNOWN], ids=["foreign", "unknown"])
@@ -201,7 +203,8 @@ def test_another_accounts_keyword_answers_like_a_missing_or_malformed_one(
 
     # Without this, a route that finds nothing at all would pass.
     assert own.status_code == 200
-    assert set(own.json()) == {"id", "text", "created_at", "study_status"}
+    assert set(own.json()) == {"id", "text", "created_at", "study_status", "category", "tags"}
+    assert (own.json()["category"], own.json()["tags"]) == (None, [])
     assert own.json()["study_status"] == "new"
     assert (own.json()["id"], own.json()["text"]) == (str(NEW), "mới")
     assert datetime.fromisoformat(own.json()["created_at"]) == NEW_AT
@@ -278,7 +281,7 @@ def test_adding_a_keyword(client: TestClient, db: Session, learners: Learners) -
     assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
     assert client.get("/api/keywords").json()["items"][0] == body
     one = client.get(f"/api/keywords/{body['id']}")
-    assert (one.status_code, one.json()) == (200, body)
+    assert (one.status_code, one.json()) == (200, {**body, "category": None, "tags": []})
 
 
 def test_only_the_ends_are_trimmed(client: TestClient, db: Session) -> None:
