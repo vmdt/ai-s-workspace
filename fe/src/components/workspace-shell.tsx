@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CurrentUser } from "@/lib/session";
+import { AddKeyword } from "./add-keyword";
 import { SessionRenewal } from "./session-renewal";
 import { SignOutButton } from "./sign-out-button";
 
@@ -22,6 +23,7 @@ export function WorkspaceShell({
       <SessionRenewal />
       <aside className="flex flex-col gap-1 border-b border-line bg-white px-3.5 py-5 md:w-58 md:shrink-0 md:border-r md:border-b-0">
         <p className="px-3 pb-3.5 font-bold">AI Study Workspace</p>
+        <AddKeyword />
         <nav aria-label="Chính">
           {menu.map(({ href, label }) => (
             <Link

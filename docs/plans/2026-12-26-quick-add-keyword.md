@@ -190,15 +190,15 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 
 **Decisions for links:** in the library, a link's text is on one line with an ellipsis and has a `title`; the row's target does not change. On the detail page, `isLink(keyword.text)` adds an `<a>` "Mở liên kết" with the text as `href`, `target="_blank"` and `rel="noopener noreferrer"`, and clamps the heading to three lines. `isLink` is the only gate for that `href`, which is what keeps `javascript:` out.
 
-- [ ] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
-- [ ] **Step 2:** Unit tests in `add-keyword.test.ts`, with `@/lib/api/browser` replaced by a client that points at a local HTTP server, as in `session-and-keywords.test.ts`:
+- [x] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/`. Expected: both pass.
+- [x] **Step 2:** Unit tests in `add-keyword.test.ts`, with `@/lib/api/browser` replaced by a client that points at a local HTTP server, as in `session-and-keywords.test.ts`:
   - `findTextProblem`: `""` and `" \u00a0 "` are `empty`; 300 × `"😀"` and `"  " + 300 × "a"` are `null`; 301 × `"a"` is `too-long`; a link of 2,048 characters is `null` and one of 2,049 is `link-too-long`; 301 characters with a space after a link is `too-long`
   - `isLink`: true for `https://a.vn` and `HTTP://a.vn`; false for `a.vn`, `ftp://a.vn`, `https://`, `https://a.vn ghi chú` and `javascript:alert(1)//https://a.vn`
   - `addKeyword`: 201 gives the server's text; empty text sends no request; 401 gives `signed-out`; 422 `INVALID_INPUT` gives `refused`; 403, 500, a plain-text 500, 200 with HTML and a closed connection each give `not-saved`
   - The timeout: `AbortSignal.timeout` is called with `10_000`, and an aborted request gives `not-saved`
   - In `session-and-keywords.test.ts`, the exact keyword object gains `studyStatus: "new"`
-- [ ] **Step 3:** Add a worker-scoped `accountWriter` to `fixtures.ts` with one keyword, "Có sẵn". The other accounts have tests that compare whole lists, so nothing may be added to them. Tests use a text of their own and check the first row, not the whole list.
-- [ ] **Step 4:** Browser tests in `add-keyword.spec.ts`:
+- [x] **Step 3:** Add a worker-scoped `accountWriter` to `fixtures.ts` with one keyword, "Có sẵn". The other accounts have tests that compare whole lists, so nothing may be added to them. Tests use a text of their own and check the first row, not the whole list.
+- [x] **Step 4:** Browser tests in `add-keyword.spec.ts`:
 
 | Test | Asserts |
 | --- | --- |
@@ -217,8 +217,8 @@ One file that opens in a browser, with its CSS and JavaScript inside. It copies 
 | A link | Added from the library, it is first, on one line, with `New`. Its page has "Mở liên kết" with the exact address, `_blank` and `noopener`. A `javascript:` text has no such link |
 | Phone, 375 px | With an error and with a 300-character confirmation, and with a 2,048-character link in the library, in the confirmation and on its page: `scrollWidth` equals `clientWidth`, and the confirmation does not overlap "Thêm keyword" |
 
-- [ ] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/add-keyword.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test fails, stop and report it: how to refresh the client cache is then a decision for the root.
-- [ ] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: add keywords from any page`.
+- [x] **Step 5:** Run `npm test`, then `npm run test:e2e -- tests/e2e/add-keyword.spec.ts tests/e2e/workspace.spec.ts`. Expected: all pass. If the Back test fails, stop and report it: how to refresh the client cache is then a decision for the root.
+- [x] **Step 6:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: add keywords from any page`.
 
 ---
 

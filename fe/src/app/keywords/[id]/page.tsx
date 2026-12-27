@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { formatDate } from "@/lib/format-date";
+import { isLink } from "@/lib/is-link";
 import { getKeyword } from "@/lib/keywords";
 import { requireUser } from "@/lib/session";
 
@@ -16,6 +17,7 @@ export default async function KeywordPage({
   const user = await requireUser(`/keywords/${id}`);
   const keyword = await getKeyword(id);
   if (!keyword) notFound();
+  const link = isLink(keyword.text);
 
   return (
     <WorkspaceShell user={user}>
@@ -25,7 +27,9 @@ export default async function KeywordPage({
       >
         Về thư viện
       </Link>
-      <h1 className="text-[26px] leading-[34px] font-bold tracking-[-0.01em] wrap-anywhere">
+      <h1
+        className={`text-[26px] leading-[34px] font-bold tracking-[-0.01em] wrap-anywhere ${link ? "line-clamp-3" : ""}`}
+      >
         {keyword.text}
       </h1>
       <p className="text-sm text-muted">
@@ -34,6 +38,16 @@ export default async function KeywordPage({
           {formatDate(keyword.createdAt)}
         </time>
       </p>
+      {link && (
+        <a
+          href={keyword.text}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center self-start rounded-lg bg-primary px-4 text-sm font-semibold text-white"
+        >
+          Mở liên kết
+        </a>
+      )}
     </WorkspaceShell>
   );
 }

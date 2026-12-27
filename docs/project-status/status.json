@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 18,
-  "updatedAt": "2026-12-27T03:19:35.475500Z",
+  "revision": 19,
+  "updatedAt": "2026-12-27T03:27:51.970446Z",
   "requiredChecks": [
     "make check"
   ],
@@ -38,10 +38,10 @@
       "id": "quick-add-keyword",
       "title": "Quickly add a keyword (US-CAP-02)",
       "kind": "feature",
-      "status": "implementing",
-      "summary": "Tasks 1, 1b and 2 finished. Task 3 (frontend) is being written; its tests and review follow, then Task 4.",
+      "status": "implemented",
+      "summary": "All code written, tested and reviewed per task. Task 4 left: NFR-01 measurement, final branch review, make check.",
       "owner": "",
-      "updatedAt": "2026-12-27T03:19:35.475500Z"
+      "updatedAt": "2026-12-27T03:27:51.970446Z"
     },
     {
       "id": "categories-and-tags",
