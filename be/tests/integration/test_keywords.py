@@ -72,9 +72,10 @@ def listed(response: Response) -> list[tuple[str, str, datetime]]:
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {"items"}
-    fields = {"id", "text", "created_at", "study_status"}
+    fields = {"id", "text", "created_at", "study_status", "enrichment"}
     assert all(set(item) == fields for item in body["items"])
     assert all(item["study_status"] == "new" for item in body["items"])
+    assert all(item["enrichment"] is None for item in body["items"])
     # A time without a zone would not be equal to the aware times that were inserted.
     return [
         (item["id"], item["text"], datetime.fromisoformat(item["created_at"]))
@@ -106,7 +107,7 @@ def test_an_account_without_keywords_has_an_empty_list(db: Session, learners: Le
 
 @pytest.mark.parametrize("spelling", [str(NEW), str(NEW).upper()], ids=["lower", "upper"])
 def test_the_user_gets_their_own_keyword(db: Session, learners: Learners, spelling: str) -> None:
-    expected = KeywordDetail(NEW, "mới", NEW_AT, "new", None, [])
+    expected = KeywordDetail(NEW, "mới", NEW_AT, "new", None, None, [], None)
 
     assert get_keyword(db, learners.a.id, spelling) == expected
 
@@ -203,8 +204,10 @@ def test_another_accounts_keyword_answers_like_a_missing_or_malformed_one(
 
     # Without this, a route that finds nothing at all would pass.
     assert own.status_code == 200
-    assert set(own.json()) == {"id", "text", "created_at", "study_status", "category", "tags"}
+    fields = {"id", "text", "created_at", "study_status", "enrichment"}
+    assert set(own.json()) == {*fields, "category", "tags", "summary"}
     assert (own.json()["category"], own.json()["tags"]) == (None, [])
+    assert (own.json()["enrichment"], own.json()["summary"]) == (None, None)
     assert own.json()["study_status"] == "new"
     assert (own.json()["id"], own.json()["text"]) == (str(NEW), "mới")
     assert datetime.fromisoformat(own.json()["created_at"]) == NEW_AT
@@ -276,12 +279,14 @@ def test_adding_a_keyword(client: TestClient, db: Session, learners: Learners) -
 
     assert response.status_code == 201
     body = response.json()
-    assert set(body) == {"id", "text", "created_at", "study_status"}
+    assert set(body) == {"id", "text", "created_at", "study_status", "enrichment"}
     assert (body["text"], body["study_status"]) == ("spaced repetition", "new")
+    assert body["enrichment"] is None
     assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
     assert client.get("/api/keywords").json()["items"][0] == body
     one = client.get(f"/api/keywords/{body['id']}")
-    assert (one.status_code, one.json()) == (200, {**body, "category": None, "tags": []})
+    detail: dict[str, object] = {**body, "category": None, "tags": [], "summary": None}
+    assert (one.status_code, one.json()) == (200, detail)
 
 
 def test_only_the_ends_are_trimmed(client: TestClient, db: Session) -> None:
@@ -428,12 +433,12 @@ def test_create_keyword_ends_its_transaction(db: Session) -> None:
     owner = make_account(db)
     assert not db.in_transaction()
 
-    create_keyword(db, owner.id, "osmosis")
+    create_keyword(db, owner.id, "osmosis", enrich=False)
 
     assert not db.in_transaction()
 
     with pytest.raises(InvalidKeywordText):
-        create_keyword(db, owner.id, "   ")
+        create_keyword(db, owner.id, "   ", enrich=False)
 
     assert not db.in_transaction()
 

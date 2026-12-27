@@ -4,7 +4,8 @@ from datetime import datetime
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import AppSettings, CurrentUser, DbSession
+from app.api.enrichment import EnrichmentResponse, enrichment_response
 from app.api.errors import ApiError, ErrorResponse
 from app.services.keyword_labels import add_tag, remove_tag, set_category
 from app.services.keywords import (
@@ -13,6 +14,7 @@ from app.services.keywords import (
     KeywordDetail,
     Label,
     StudyStatus,
+    Summary,
     create_keyword,
     get_keyword,
     list_keywords,
@@ -35,6 +37,7 @@ class KeywordResponse(BaseModel):
     text: str
     created_at: datetime
     study_status: StudyStatus
+    enrichment: EnrichmentResponse | None
 
 
 class LabelResponse(BaseModel):
@@ -42,9 +45,20 @@ class LabelResponse(BaseModel):
     name: str
 
 
+class SummarySourceResponse(BaseModel):
+    title: str
+    url: str
+
+
+class SummaryResponse(BaseModel):
+    definition: str
+    sources: list[SummarySourceResponse]
+
+
 class KeywordDetailResponse(KeywordResponse):
     category: LabelResponse | None
     tags: list[LabelResponse]
+    summary: SummaryResponse | None
 
 
 class KeywordListResponse(BaseModel):
@@ -57,11 +71,21 @@ def _keyword_response(keyword: Keyword) -> KeywordResponse:
         text=keyword.text,
         created_at=keyword.created_at,
         study_status=keyword.study_status,
+        enrichment=enrichment_response(keyword.enrichment),
     )
 
 
 def _label_response(label: Label) -> LabelResponse:
     return LabelResponse(id=label.id, name=label.name)
+
+
+def _summary_response(summary: Summary) -> SummaryResponse:
+    return SummaryResponse(
+        definition=summary.definition,
+        sources=[
+            SummarySourceResponse(title=source.title, url=source.url) for source in summary.sources
+        ],
+    )
 
 
 def _detail_response(keyword: KeywordDetail) -> KeywordDetailResponse:
@@ -70,8 +94,10 @@ def _detail_response(keyword: KeywordDetail) -> KeywordDetailResponse:
         text=keyword.text,
         created_at=keyword.created_at,
         study_status=keyword.study_status,
+        enrichment=enrichment_response(keyword.enrichment),
         category=None if keyword.category is None else _label_response(keyword.category),
         tags=[_label_response(tag) for tag in keyword.tags],
+        summary=None if keyword.summary is None else _summary_response(keyword.summary),
     )
 
 
@@ -87,9 +113,11 @@ def read_keywords(user: CurrentUser, db: DbSession) -> KeywordListResponse:
     status_code=201,
     responses={status: {"model": ErrorResponse} for status in (401, 403, 413)},
 )
-def add_keyword(body: AddKeywordRequest, user: CurrentUser, db: DbSession) -> KeywordResponse:
+def add_keyword(
+    body: AddKeywordRequest, user: CurrentUser, db: DbSession, settings: AppSettings
+) -> KeywordResponse:
     try:
-        keyword = create_keyword(db, user.id, body.text)
+        keyword = create_keyword(db, user.id, body.text, enrich=settings.enrichment_enabled)
     except InvalidKeywordText:
         raise ApiError(422, "INVALID_INPUT", "text") from None
     return _keyword_response(keyword)

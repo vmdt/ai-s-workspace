@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # Contains the database password, so it stays out of the repr.
     database_url: str = Field(repr=False)
     app_url: str
+    enrichment_enabled: bool = False
 
     @field_validator("database_url")
     @classmethod

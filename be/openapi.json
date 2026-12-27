@@ -1258,6 +1258,44 @@
           }
         }
       }
+    },
+    "/api/enrichment-status": {
+      "get": {
+        "summary": "Read Enrichment Status",
+        "operationId": "read_enrichment_status_api_enrichment_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1372,6 +1410,61 @@
         ],
         "title": "CategoryResponse"
       },
+      "EnrichmentResponse": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "searching",
+                  "writing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SEARCH_UNAVAILABLE",
+                  "AI_UNAVAILABLE",
+                  "NO_SOURCES",
+                  "AI_REFUSED",
+                  "REQUEST_REJECTED",
+                  "INTERRUPTED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "step",
+          "error_code"
+        ],
+        "title": "EnrichmentResponse"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -1448,6 +1541,16 @@
             ],
             "title": "Study Status"
           },
+          "enrichment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrichmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "category": {
             "anyOf": [
               {
@@ -1464,6 +1567,16 @@
             },
             "type": "array",
             "title": "Tags"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1472,8 +1585,10 @@
           "text",
           "created_at",
           "study_status",
+          "enrichment",
           "category",
-          "tags"
+          "tags",
+          "summary"
         ],
         "title": "KeywordDetailResponse"
       },
@@ -1517,6 +1632,16 @@
               "mastered"
             ],
             "title": "Study Status"
+          },
+          "enrichment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrichmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1524,7 +1649,8 @@
           "id",
           "text",
           "created_at",
-          "study_status"
+          "study_status",
+          "enrichment"
         ],
         "title": "KeywordResponse"
       },
@@ -1559,6 +1685,88 @@
           "name"
         ],
         "title": "NameRequest"
+      },
+      "ProgressListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ProgressListResponse"
+      },
+      "ProgressResponse": {
+        "properties": {
+          "keyword_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Keyword Id"
+          },
+          "keyword_text": {
+            "type": "string",
+            "title": "Keyword Text"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "searching",
+                  "writing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SEARCH_UNAVAILABLE",
+                  "AI_UNAVAILABLE",
+                  "NO_SOURCES",
+                  "AI_REFUSED",
+                  "REQUEST_REJECTED",
+                  "INTERRUPTED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keyword_id",
+          "keyword_text",
+          "state",
+          "step",
+          "error_code"
+        ],
+        "title": "ProgressResponse"
       },
       "SetCategoryRequest": {
         "properties": {
@@ -1598,6 +1806,45 @@
           "password"
         ],
         "title": "SignInRequest"
+      },
+      "SummaryResponse": {
+        "properties": {
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SummarySourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "definition",
+          "sources"
+        ],
+        "title": "SummaryResponse"
+      },
+      "SummarySourceResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "SummarySourceResponse"
       },
       "TagListResponse": {
         "properties": {

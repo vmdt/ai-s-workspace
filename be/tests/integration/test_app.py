@@ -189,6 +189,8 @@ def test_an_unexpected_error_reveals_no_message(
         ("POST", "/api/keywords", True, 201),
         ("GET", "/api/categories", True, 200),
         ("GET", "/api/tags", True, 200),
+        ("GET", "/api/enrichment-status", True, 200),
+        ("GET", "/api/enrichment-status", False, 401),
         ("GET", "/api/test/cacheable", False, 200),
         ("POST", "/api/auth/sign-out", True, 204),
         ("GET", "/api/auth/me", False, 401),

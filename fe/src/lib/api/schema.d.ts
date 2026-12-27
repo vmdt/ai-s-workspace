@@ -232,6 +232,23 @@ export interface paths {
         patch: operations["change_tag_api_tags__tag_id__patch"];
         trace?: never;
     };
+    "/api/enrichment-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Enrichment Status */
+        get: operations["read_enrichment_status_api_enrichment_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -287,6 +304,18 @@ export interface components {
             /** Keyword Count */
             keyword_count: number;
         };
+        /** EnrichmentResponse */
+        EnrichmentResponse: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "processing" | "succeeded" | "failed";
+            /** Step */
+            step: ("searching" | "writing") | null;
+            /** Error Code */
+            error_code: ("SEARCH_UNAVAILABLE" | "AI_UNAVAILABLE" | "NO_SOURCES" | "AI_REFUSED" | "REQUEST_REJECTED" | "INTERRUPTED") | null;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -325,9 +354,11 @@ export interface components {
              * @enum {string}
              */
             study_status: "new" | "learning" | "mastered";
+            enrichment: components["schemas"]["EnrichmentResponse"] | null;
             category: components["schemas"]["LabelResponse"] | null;
             /** Tags */
             tags: components["schemas"]["LabelResponse"][];
+            summary: components["schemas"]["SummaryResponse"] | null;
         };
         /** KeywordListResponse */
         KeywordListResponse: {
@@ -353,6 +384,7 @@ export interface components {
              * @enum {string}
              */
             study_status: "new" | "learning" | "mastered";
+            enrichment: components["schemas"]["EnrichmentResponse"] | null;
         };
         /** LabelResponse */
         LabelResponse: {
@@ -369,6 +401,30 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** ProgressListResponse */
+        ProgressListResponse: {
+            /** Items */
+            items: components["schemas"]["ProgressResponse"][];
+        };
+        /** ProgressResponse */
+        ProgressResponse: {
+            /**
+             * Keyword Id
+             * Format: uuid
+             */
+            keyword_id: string;
+            /** Keyword Text */
+            keyword_text: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "processing" | "succeeded" | "failed";
+            /** Step */
+            step: ("searching" | "writing") | null;
+            /** Error Code */
+            error_code: ("SEARCH_UNAVAILABLE" | "AI_UNAVAILABLE" | "NO_SOURCES" | "AI_REFUSED" | "REQUEST_REJECTED" | "INTERRUPTED") | null;
+        };
         /** SetCategoryRequest */
         SetCategoryRequest: {
             /** Category Id */
@@ -380,6 +436,20 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** SummaryResponse */
+        SummaryResponse: {
+            /** Definition */
+            definition: string;
+            /** Sources */
+            sources: components["schemas"]["SummarySourceResponse"][];
+        };
+        /** SummarySourceResponse */
+        SummarySourceResponse: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
         };
         /** TagListResponse */
         TagListResponse: {
@@ -1528,6 +1598,44 @@ export interface operations {
             };
             /** @description Content Too Large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_enrichment_status_api_enrichment_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressListResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
