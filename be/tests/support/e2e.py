@@ -1,21 +1,33 @@
-"""Data for the frontend's browser tests. Each command prints one JSON object."""
+"""Data and the backend for the frontend's browser tests.
+
+Each command prints one JSON object, except `serve`, which runs the API and a worker until it is
+stopped.
+"""
 
 import json
 import os
 import sys
+import threading
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
+import uvicorn
 from alembic.util import CommandError as MigrationError
 from sqlalchemy import func, insert, select, text, update
 
 from app.cli import Command, CommandError, CommandParser, non_empty, open_session, run
+from app.core.config import ConfigError, load_settings
 from app.db.models import Base, Keyword, User, UserSession
-from app.db.session import Session
+from app.db.session import Session, make_engine, make_session_factory
+from app.main import create_app
 from app.services.accounts import create_account, normalize_email
 from app.services.sessions import SESSION_LIFETIME
+from app.worker.loop import Worker
+from app.worker.research import Researcher
+from app.worker.search import Pace
 from tests.support.database import check_database, prepare_database
+from tests.support.stand_ins import StandInSearch, StandInWriter
 
 PROGRAM = "uv run python -m tests.support.e2e"
 E2E_DATABASE = frozenset({"ai_study_e2e"})
@@ -116,12 +128,40 @@ def restore_keywords(argv: Sequence[str]) -> None:
     print(json.dumps({}))
 
 
+def serve(argv: Sequence[str]) -> None:
+    parser = CommandParser(f"{PROGRAM} serve --port PORT")
+    parser.add_argument("--port", required=True, type=int)
+    args = parser.parse_args(argv)
+
+    url = _database_url()
+    try:
+        app = create_app(load_settings())
+    except ConfigError as error:
+        raise CommandError(str(error)) from None
+
+    stop = threading.Event()
+    session_factory = make_session_factory(make_engine(url))
+    researcher = Researcher(
+        session_factory, StandInSearch(), StandInWriter(), Pace(1_000), sleep=stop.wait
+    )
+    worker = Worker(session_factory, researcher, 1_000, stop_seconds=0)
+    thread = threading.Thread(target=worker.run, args=(stop,), daemon=True)
+    thread.start()
+    try:
+        # The same options as `python -m app`.
+        uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False, server_header=False)
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+
+
 COMMANDS: dict[str, Command] = {
     "prepare": prepare,
     "create-user": create_user,
     "age-session": age_session,
     "break-keywords": break_keywords,
     "restore-keywords": restore_keywords,
+    "serve": serve,
 }
 
 

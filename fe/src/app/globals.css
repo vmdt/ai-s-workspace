@@ -17,6 +17,7 @@
   --color-danger: #a32020;
   --color-danger-soft: #fdecea;
   --color-focus: #e3a400;
+  --color-info: #1d5fa8;
 }
 
 @layer base {

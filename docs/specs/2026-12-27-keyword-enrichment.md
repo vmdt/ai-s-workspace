@@ -121,6 +121,7 @@ A section "Định nghĩa" under the date added.
 - It stops when nothing is unfinished, pauses while the tab is hidden, and asks at once when the tab is visible again.
 - A failed request is ignored and tried again 3 seconds later. An expired session stops it. Asking for progress does not renew the session. Renewal is already a separate request, so nothing in sign-in changes.
 - When a keyword on the keyword page finishes or fails, a screen reader hears the new status once. Nothing is announced on the two lists.
+- Known limit: if progress can be read but the refresh right after it fails, Next.js reloads the page or shows the error page, and text not yet saved is lost. Next.js gives no way to catch this. Being offline is safe, because asking for progress fails first.
 
 ## 5. Rules
 

@@ -7,6 +7,7 @@ import { SignOutButton } from "./sign-out-button";
 
 const menu = [
   { href: "/library", label: "Thư viện" },
+  { href: "/enrichment", label: "Tiến độ AI" },
   { href: "/categories", label: "Category và tag" },
 ];
 

@@ -58,8 +58,9 @@ Cases the spec implies but does not list. Each has a test in the task named.
 | `be/app/worker/compare.py` | Create | The comparison command |
 | `be/pyproject.toml`, `be/uv.lock`, `be/.env.example`, `Makefile` | Modify | Dependencies, settings, third process |
 | `docs/design/keyword-enrichment/code.html` | Create | UI prototype |
-| `fe/src/lib/enrichment.ts` | Create | Types, Vietnamese labels and details, `listProgress` |
-| `fe/src/lib/keywords.ts` | Modify | Progress and summary on keywords |
+| `fe/src/lib/enrichment.ts` | Create | Types, Vietnamese labels and details, `pendingRuns`. Nothing that only runs on the server, because the browser uses it too |
+| `fe/src/lib/watch-progress.ts` | Create | When to ask for progress and when to report a change. No React, so unit tests need no new dependency |
+| `fe/src/lib/keywords.ts` | Modify | Progress and summary on keywords; `listProgress` |
 | `fe/src/components/enrichment-status.tsx` | Create | The badge |
 | `fe/src/components/enrichment-updates.tsx` | Create | Polling, refreshing, announcing |
 | `fe/src/app/enrichment/page.tsx` | Create | "Tiến độ AI" |
@@ -222,13 +223,15 @@ Cases the spec implies but does not list. Each has a test in the task named.
 
 ### Task 4: Frontend
 
-**Files:** the `fe/src/` rows above, `be/tests/support/e2e.py`, `fe/playwright.config.ts`. Test: `fe/tests/unit/enrichment.test.ts`, `enrichment-updates.test.tsx` or the existing equivalent, `fe/tests/e2e/enrichment.spec.ts` (create); `fe/tests/unit/session-and-keywords.test.ts`, `fe/tests/e2e/fixtures.ts` (modify).
+**Files:** the `fe/src/` rows above, `be/tests/support/e2e.py`, `fe/playwright.config.ts`. Test: `fe/tests/unit/enrichment.test.ts`, `watch-progress.test.ts`, `fe/tests/e2e/enrichment.spec.ts` (create); `fe/tests/unit/session-and-keywords.test.ts`, `fe/tests/e2e/fixtures.ts` (modify).
 
 **Interfaces:**
 
 - Consumes: the generated types from Task 1; `Worker`, `Researcher` and the stand-ins from Task 2; `api` from `@/lib/api/browser`; `createServerApi` from `@/lib/api/server`.
 - Produces:
-  - `enrichment.ts`: `type Enrichment` from the generated types; `isUnfinished(e: Enrichment | null): boolean`; `enrichmentLabel(e): string`; `enrichmentDetail(e): string`; `pendingRuns(items: { keywordId: string; enrichment: Enrichment | null }[]): Record<string, string>`, from keyword ID to `state:step`, unfinished only; `listProgress(): Promise<{ keywordId; keywordText; enrichment }[]>`
+  - `enrichment.ts`: `type Enrichment` from the generated types; `isUnfinished(e: Enrichment | null): boolean`; `enrichmentLabel(e): string`; `enrichmentDetail(e): string`; `pendingRuns(items: { keywordId: string; enrichment: Enrichment | null }[]): Record<string, string>`, from keyword ID to `state:step`, unfinished only
+  - `keywords.ts`: `listProgress(): Promise<{ keywordId; keywordText; enrichment }[]>`
+  - `watch-progress.ts`: `watchProgress(pending: Record<string, string>, onChange: () => void): () => void`. It returns the function that stops it
   - `EnrichmentStatus({ enrichment })`
   - `EnrichmentUpdates({ pending, announcement }: { pending: Record<string, string>; announcement?: string })`
   - `e2e.py serve --port <port>`: the API, with the worker and the stand-ins on a thread of the same process
@@ -243,9 +246,9 @@ Cases the spec implies but does not list. Each has a test in the task named.
 - The progress page uses a real table; on a narrow screen CSS turns its rows into blocks and keeps the table roles.
 - The browser tests run with enrichment on, a limit of 1,000 and no pace, so every existing test also runs beside a live worker. `serve` keeps one process, so no worker is left behind when a test run is cancelled.
 
-- [ ] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/` and the three `be/` checks. Expected: all pass.
-- [ ] **Step 2:** Unit tests: each state, step and error code has the exact label and detail of spec section 4; `pendingRuns`; the reads against a local server. For `EnrichmentUpdates`, with fake timers: 3 seconds after each answer, no call when nothing is pending, one refresh per change, no call during a refresh, hidden and visible, an error, 401, and one announcement.
-- [ ] **Step 3:** Browser tests in `enrichment.spec.ts`, with a worker-scoped account of their own:
+- [x] **Step 1:** Write the code against the accepted prototype. Run `npm run typecheck && npm run lint` in `fe/` and the three `be/` checks. Expected: all pass.
+- [x] **Step 2:** Unit tests: each state, step and error code has the exact label and detail of spec section 4; `pendingRuns`; the reads against a local server. For `watchProgress`, with fake timers: 3 seconds after each answer, one report per change and no call after it, hidden and visible, an error, 401, and stopping. The browser tests cover `EnrichmentUpdates`: nothing is asked when nothing is pending, and one announcement.
+- [x] **Step 3:** Browser tests in `enrichment.spec.ts`, with a worker-scoped account of their own:
 
 | Test | Asserts |
 | --- | --- |
@@ -261,8 +264,8 @@ Cases the spec implies but does not list. Each has a test in the task named.
 | Announcement | On the keyword page the live region says "Tiến độ AI: Xong" once |
 | Phone, 375 px | The three screens with a 300-character keyword without spaces: `scrollWidth` equals `clientWidth` |
 
-- [ ] **Step 4:** Run `npm test`, then the whole `npm run test:e2e` once, because every browser test now runs beside a worker. Expected: all pass. A failure in an older test is reported to the root, not worked around.
-- [ ] **Step 5:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: show enrichment progress and definitions`.
+- [x] **Step 4:** Run `npm test`, then the whole `npm run test:e2e` once, because every browser test now runs beside a worker. Expected: all pass. A failure in an older test is reported to the root, not worked around.
+- [x] **Step 5:** Review the diff against the brief and the prototype, fix serious findings, then commit: `feat: show enrichment progress and definitions`.
 
 ---
 

@@ -27,8 +27,9 @@ export default defineConfig({
   // Started one at a time, in this order. A server already running is an error.
   webServer: [
     {
+      // `serve` runs the API and a worker with stand-ins for the AI services.
       command:
-        "uv run python -m tests.support.e2e prepare && uv run python -m app --port 8100",
+        "uv run python -m tests.support.e2e prepare && uv run python -m tests.support.e2e serve --port 8100",
       cwd: "../be",
       url: "http://127.0.0.1:8100/api/health",
       env: backendEnv,

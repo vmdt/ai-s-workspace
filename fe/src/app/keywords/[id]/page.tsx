@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EnrichmentUpdates } from "@/components/enrichment-updates";
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { enrichmentLabel, pendingRuns } from "@/lib/enrichment";
 import { formatDate } from "@/lib/format-date";
 import { isLink } from "@/lib/is-link";
 import { getKeyword } from "@/lib/keywords";
 import { listCategories, listTags } from "@/lib/labels";
 import { requireUser } from "@/lib/session";
+import { Definition } from "./definition";
 import { KeywordLabels } from "./keyword-labels";
 
 export const metadata: Metadata = { title: "Keyword" };
@@ -24,6 +27,7 @@ export default async function KeywordPage({
   ]);
   if (!keyword) notFound();
   const link = isLink(keyword.text);
+  const { enrichment, summary } = keyword;
 
   return (
     <WorkspaceShell user={user}>
@@ -54,6 +58,7 @@ export default async function KeywordPage({
           Mở liên kết
         </a>
       )}
+      {enrichment && <Definition enrichment={enrichment} summary={summary} />}
       <KeywordLabels
         keywordId={keyword.id}
         category={keyword.category}
@@ -67,6 +72,13 @@ export default async function KeywordPage({
       >
         Quản lý category và tag
       </Link>
+      {enrichment && (
+        <EnrichmentUpdates
+          key={keyword.id}
+          pending={pendingRuns([{ keywordId: keyword.id, enrichment }])}
+          announcement={`Tiến độ AI: ${enrichmentLabel(enrichment)}`}
+        />
+      )}
     </WorkspaceShell>
   );
 }

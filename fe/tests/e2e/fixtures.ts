@@ -33,7 +33,7 @@ export async function runBackend<T>(...args: string[]): Promise<T> {
 }
 
 /** The keywords are dated 20 January 2026 and earlier, a day apart. */
-function makeAccount(texts: string[]): Promise<TestAccount> {
+export function makeAccount(texts: string[]): Promise<TestAccount> {
   const keywords = texts.map((text) => `--keyword=${text}`);
   return runBackend("create-user", ...keywords);
 }
@@ -46,6 +46,8 @@ type WorkerFixtures = {
   accountWriter: TestAccount;
   /** For categories and tags, so that no other test's lists change. */
   accountOrganizer: TestAccount;
+  /** For enrichment: its keywords are added during the tests, so they get runs. */
+  accountResearcher: TestAccount;
 };
 
 export const htmlKeyword = "<b>đậm</b>";
@@ -100,6 +102,12 @@ export const test = base.extend<object, WorkerFixtures>({
           "Quy luật cung cầu",
         ]),
       );
+    },
+    { scope: "worker" },
+  ],
+  accountResearcher: [
+    async ({}, provide) => {
+      await provide(await makeAccount([]));
     },
     { scope: "worker" },
   ],

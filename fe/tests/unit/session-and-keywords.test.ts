@@ -9,7 +9,7 @@ import {
   test,
   vi,
 } from "vitest";
-import { getKeyword, listKeywords } from "@/lib/keywords";
+import { getKeyword, listKeywords, listProgress } from "@/lib/keywords";
 import { listCategories, listTags } from "@/lib/labels";
 import { getCurrentUser } from "@/lib/session";
 
@@ -49,6 +49,7 @@ const keyword = {
   text: "Quang hợp",
   created_at: "2026-01-20T05:00:00Z",
   study_status: "new",
+  enrichment: null,
 };
 
 beforeAll(async () => {
@@ -119,6 +120,7 @@ const expectedKeyword = {
   text: "Quang hợp",
   createdAt: new Date(Date.UTC(2026, 0, 20, 5)),
   studyStatus: "new",
+  enrichment: null,
 };
 
 test("turns created_at into a Date, and the list has no labels", async () => {
@@ -134,24 +136,107 @@ test("gives a keyword's category and its tags in Vietnamese order", async () => 
   const ethics = { id: "t3", name: "Đạo đức" };
   answer = {
     status: 200,
-    body: { ...keyword, category, tags: [ethics, population, food] },
+    body: {
+      ...keyword,
+      category,
+      tags: [ethics, population, food],
+      summary: null,
+    },
   };
 
   expect(await getKeyword("k1")).toStrictEqual({
     ...expectedKeyword,
     category,
     tags: [food, population, ethics],
+    summary: null,
   });
 });
 
 test("gives a keyword without a category or tags", async () => {
-  answer = { status: 200, body: { ...keyword, category: null, tags: [] } };
+  answer = {
+    status: 200,
+    body: { ...keyword, category: null, tags: [], summary: null },
+  };
   expect(await getKeyword("k1")).toStrictEqual({
     ...expectedKeyword,
     category: null,
     tags: [],
+    summary: null,
   });
 });
+
+const succeeded = { state: "succeeded", step: null, error_code: null };
+const failed = { state: "failed", step: null, error_code: "NO_SOURCES" };
+const writing = { state: "processing", step: "writing", error_code: null };
+
+test("passes on the run of each listed keyword", async () => {
+  answer = {
+    status: 200,
+    body: {
+      items: [
+        { ...keyword, enrichment: writing },
+        { ...keyword, id: "k2", enrichment: null },
+      ],
+    },
+  };
+  expect(await listKeywords()).toStrictEqual([
+    { ...expectedKeyword, enrichment: writing },
+    { ...expectedKeyword, id: "k2" },
+  ]);
+});
+
+test("passes on a keyword's run and summary", async () => {
+  const summary = {
+    definition: "Cây tạo chất hữu cơ từ ánh sáng.",
+    sources: [
+      { title: "Trang hai", url: "https://two.example.test/" },
+      { title: "Trang một", url: "https://one.example.test/" },
+    ],
+  };
+  answer = {
+    status: 200,
+    body: {
+      ...keyword,
+      category: null,
+      tags: [],
+      enrichment: succeeded,
+      summary,
+    },
+  };
+  expect(await getKeyword("k1")).toStrictEqual({
+    ...expectedKeyword,
+    enrichment: succeeded,
+    category: null,
+    tags: [],
+    summary,
+  });
+});
+
+test("gives the progress in the backend's order, with the session", async () => {
+  answer = {
+    status: 200,
+    body: {
+      items: [
+        { keyword_id: "k2", keyword_text: "Zeta", ...writing },
+        { keyword_id: "k1", keyword_text: "Alpha", ...failed },
+      ],
+    },
+  };
+  expect(await listProgress()).toStrictEqual([
+    { keywordId: "k2", keywordText: "Zeta", enrichment: writing },
+    { keywordId: "k1", keywordText: "Alpha", enrichment: failed },
+  ]);
+  expect(requests.map(({ url }) => url)).toEqual(["/api/enrichment-status"]);
+  expect(requests[0].headers.cookie).toBe("session=token-123");
+});
+
+test.each([401, 500])(
+  "throws when the progress request gets a %i",
+  async (status) => {
+    answer = { status, body: {} };
+    await expect(listProgress()).rejects.toThrow(String(status));
+  },
+);
 
 // Neither as sent nor by code point are these in Vietnamese order.
 const unsortedLabels = [

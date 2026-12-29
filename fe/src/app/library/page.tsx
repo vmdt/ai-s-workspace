@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { EnrichmentStatus } from "@/components/enrichment-status";
+import { EnrichmentUpdates } from "@/components/enrichment-updates";
 import { KeywordLink } from "@/components/keyword-link";
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { pendingRuns } from "@/lib/enrichment";
 import { formatDate } from "@/lib/format-date";
 import { type Keyword, listKeywords } from "@/lib/keywords";
 import { requireUser } from "@/lib/session";
@@ -28,18 +31,22 @@ export default async function LibraryPage() {
         </p>
       ) : (
         <ul className="divide-y divide-line rounded-xl border border-line bg-white">
-          {keywords.map(({ id, text, createdAt, studyStatus }) => (
+          {keywords.map(({ id, text, createdAt, studyStatus, enrichment }) => (
+            // Below lg the statuses and the date go under the keyword.
             <li
               key={id}
-              className="flex items-center justify-between gap-4 px-4 py-1"
+              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 pt-1 pb-3 lg:flex-nowrap lg:gap-4 lg:py-1"
             >
-              <KeywordLink id={id} text={text} />
-              <span className="ml-auto flex-none rounded-md bg-active px-2.25 py-0.75 text-[13px] leading-[18px] font-medium whitespace-nowrap text-primary">
+              <div className="min-w-0 basis-full lg:mr-auto lg:basis-auto">
+                <KeywordLink id={id} text={text} />
+              </div>
+              {enrichment && <EnrichmentStatus enrichment={enrichment} />}
+              <span className="flex-none rounded-md bg-active px-2.25 py-0.75 text-[13px] leading-[18px] font-medium whitespace-nowrap text-primary">
                 {statusLabels[studyStatus]}
               </span>
               <time
                 dateTime={createdAt.toISOString()}
-                className="shrink-0 text-sm whitespace-nowrap text-muted"
+                className="ml-auto shrink-0 text-sm whitespace-nowrap text-muted lg:ml-0"
               >
                 {formatDate(createdAt)}
               </time>
@@ -47,6 +54,14 @@ export default async function LibraryPage() {
           ))}
         </ul>
       )}
+      <EnrichmentUpdates
+        pending={pendingRuns(
+          keywords.map(({ id, enrichment }) => ({
+            keywordId: id,
+            enrichment,
+          })),
+        )}
+      />
     </WorkspaceShell>
   );
 }
