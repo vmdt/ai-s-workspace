@@ -1,5 +1,6 @@
 import type { Locator, Page, Route } from "@playwright/test";
 import {
+  clearCookiesAfterRenewal,
   expect,
   fillSignIn,
   signIn,
@@ -244,10 +245,11 @@ test("an expired session keeps the text until the next sign-in", async ({
   context,
   accountWriter,
 }) => {
-  await signIn(page, accountWriter);
   const text = unique("Hết phiên");
-  await openWith(page, text);
-  await context.clearCookies();
+  await clearCookiesAfterRenewal(page, async () => {
+    await signIn(page, accountWriter);
+    await openWith(page, text);
+  });
 
   await field(page).press("Enter");
 

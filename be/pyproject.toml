@@ -46,6 +46,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "TID"]
 "sqlalchemy".msg = "The API layer calls app.services and never queries the database."
 "psycopg".msg = "The API layer calls app.services and never queries the database."
 "app.db.models".msg = "The API layer calls app.services and never queries the database."
+"app.services.enrichment_queue".msg = "Only app.worker uses the enrichment queue."
 
 [tool.ruff.lint.per-file-ignores]
 "!app/api/**" = ["TID251"]

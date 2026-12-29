@@ -1,5 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, fillSignIn, signIn, test } from "./fixtures";
+import {
+  clearCookiesAfterRenewal,
+  expect,
+  fillSignIn,
+  signIn,
+  test,
+} from "./fixtures";
 
 type Item = { id: string; name: string };
 
@@ -574,15 +580,12 @@ test("Expired session: signing in again lets the save through", async ({
   context,
   accountOrganizer,
 }) => {
-  // A renewal still in flight would bring back the cookie cleared below.
-  await page.route("**/api/auth/renew", (route) =>
-    route.fulfill({ status: 204 }),
-  );
   await signIn(page, accountOrganizer);
   const name = unique("Hết phiên");
-  await openLists(page);
-  await newCategory(page).fill(name);
-  await context.clearCookies();
+  await clearCookiesAfterRenewal(page, async () => {
+    await openLists(page);
+    await newCategory(page).fill(name);
+  });
 
   await newCategory(page).press("Enter");
 
@@ -635,12 +638,11 @@ test("Another account: its category looks like a missing one", async ({
 
 test("Sign-in return: a category's address survives signing in", async ({
   page,
-  context,
   accountOrganizer,
 }) => {
   await signIn(page, accountOrganizer);
   const category = await createCategory(page, unique("Quay về"));
-  await context.clearCookies();
+  await clearCookiesAfterRenewal(page, () => openLists(page));
 
   await page.goto(`/categories/${category.id}`);
   await expect(page).toHaveURL(

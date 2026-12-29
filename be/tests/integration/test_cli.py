@@ -13,7 +13,7 @@ from app.cli.openapi import write_schema
 from app.cli.seed import SAMPLES
 from app.core import config
 from app.core.config import Settings
-from app.db.models import Keyword, User
+from app.db.models import EnrichmentRun, Keyword, User
 from app.db.session import Session
 from app.main import create_app
 from app.services.accounts import authenticate
@@ -187,8 +187,9 @@ def test_seed_refuses_a_database_that_is_not_local(
 
 
 def test_seed_can_run_again_and_keeps_other_accounts(
-    db: Session, capsys: pytest.CaptureFixture[str]
+    db: Session, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    monkeypatch.setenv("ENRICHMENT_ENABLED", "true")
     other = make_account(db, "other@school.test")
     db.add(Keyword(user_id=other.id, text="của riêng"))
     db.commit()
@@ -211,6 +212,7 @@ def test_seed_can_run_again_and_keeps_other_accounts(
         assert authenticate(db, email, passwords[email]) is not None
     assert [keyword.text for keyword in list_keywords(db, other.id)] == ["của riêng"]
     assert db.scalars(select(func.count()).select_from(Keyword)).one() == 9
+    assert db.scalars(select(func.count()).select_from(EnrichmentRun)).one() == 0
 
 
 def test_export_openapi_checks_the_committed_file_without_configuration(

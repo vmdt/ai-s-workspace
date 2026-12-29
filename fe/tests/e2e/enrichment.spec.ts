@@ -1,5 +1,11 @@
 import type { Page, Response } from "@playwright/test";
-import { expect, makeAccount, signIn, test } from "./fixtures";
+import {
+  clearCookiesAfterRenewal,
+  expect,
+  makeAccount,
+  signIn,
+  test,
+} from "./fixtures";
 
 // The backend's stand-ins: `[slow]` makes the search take 5 s, `[no-sources]`
 // finds nothing, `[html]` puts HTML in a page name and in the definition.
@@ -426,25 +432,21 @@ test("Nothing to ask: a finished library asks no progress", async ({ page }) => 
 
 test("Signed out: one refused question, then no more", async ({
   page,
-  context,
   accountResearcher,
 }) => {
-  // A renewal still in flight would bring back the cookie cleared below.
-  await page.route("**/api/auth/renew", (route) =>
-    route.fulfill({ status: 204 }),
-  );
   await signIn(page, accountResearcher);
   const text = unique("[slow] Hết phiên");
   await addKeyword(page, text);
-  await page.goto("/library");
-  await expect(opener(page)).toBeEnabled();
-  await expect(libraryRow(page, text)).toContainText(unfinished);
 
   const refused = page.waitForResponse(
     (response: Response) =>
       isProgress(response.url()) && response.status() === 401,
   );
-  await context.clearCookies();
+  await clearCookiesAfterRenewal(page, async () => {
+    await page.goto("/library");
+    await expect(opener(page)).toBeEnabled();
+    await expect(libraryRow(page, text)).toContainText(unfinished);
+  });
   await refused;
   const asked = watchQuestions(page);
   // Two more periods of 3 s.

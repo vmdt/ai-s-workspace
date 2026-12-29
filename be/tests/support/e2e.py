@@ -12,22 +12,15 @@ import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
-import uvicorn
 from alembic.util import CommandError as MigrationError
 from sqlalchemy import func, insert, select, text, update
 
 from app.cli import Command, CommandError, CommandParser, non_empty, open_session, run
-from app.core.config import ConfigError, load_settings
 from app.db.models import Base, Keyword, User, UserSession
-from app.db.session import Session, make_engine, make_session_factory
-from app.main import create_app
+from app.db.session import Session
 from app.services.accounts import create_account, normalize_email
 from app.services.sessions import SESSION_LIFETIME
-from app.worker.loop import Worker
-from app.worker.research import Researcher
-from app.worker.search import Pace
 from tests.support.database import check_database, prepare_database
-from tests.support.stand_ins import StandInSearch, StandInWriter
 
 PROGRAM = "uv run python -m tests.support.e2e"
 E2E_DATABASE = frozenset({"ai_study_e2e"})
@@ -129,6 +122,17 @@ def restore_keywords(argv: Sequence[str]) -> None:
 
 
 def serve(argv: Sequence[str]) -> None:
+    # Here, not at the top: the other commands run during tests, and these take seconds to load.
+    import uvicorn
+
+    from app.core.config import ConfigError, load_settings
+    from app.db.session import make_engine, make_session_factory
+    from app.main import create_app
+    from app.worker.loop import Worker
+    from app.worker.research import Researcher
+    from app.worker.search import Pace
+    from tests.support.stand_ins import StandInSearch, StandInWriter
+
     parser = CommandParser(f"{PROGRAM} serve --port PORT")
     parser.add_argument("--port", required=True, type=int)
     args = parser.parse_args(argv)

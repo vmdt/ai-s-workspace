@@ -129,6 +129,22 @@ export async function signIn(page: Page, account: TestAccount): Promise<void> {
   await page.waitForURL("**/library");
 }
 
+/**
+ * Runs `open`, which must load a signed-in page, and clears the cookies only
+ * after that page's session renewal is answered. An answer that arrives later
+ * would set the session cookie again.
+ */
+export async function clearCookiesAfterRenewal(
+  page: Page,
+  open: () => Promise<unknown>,
+): Promise<void> {
+  // Waits for a request sent from now on, so an earlier page's does not count.
+  const renewal = page.waitForRequest("**/api/auth/renew");
+  await open();
+  await (await renewal).response();
+  await page.context().clearCookies();
+}
+
 /** Makes the account's sessions look last renewed this many days ago. */
 export async function ageSession(email: string, days: number): Promise<void> {
   await runBackend("age-session", `--email=${email}`, `--days=${days}`);
