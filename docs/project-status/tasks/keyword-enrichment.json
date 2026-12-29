@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "revision": 30,
+  "id": "keyword-enrichment",
+  "title": "Enrich keywords automatically and show progress (US-ENR-01)",
+  "kind": "feature",
+  "status": "implementing",
+  "summary": "Tasks 1 to 3 are done (API, worker, accepted prototype). In progress: the screens and browser tests (Task 4).",
+  "owner": "",
+  "artifacts": [
+    {
+      "kind": "spec",
+      "path": "docs/specs/2026-12-27-keyword-enrichment.md"
+    },
+    {
+      "kind": "plan",
+      "path": "docs/plans/2026-12-27-keyword-enrichment.md"
+    }
+  ],
+  "verification": [],
+  "blockedReason": "",
+  "completionNote": "",
+  "createdAt": "2026-12-27T06:38:08.834829Z",
+  "updatedAt": "2026-12-29T04:37:36.991459Z",
+  "history": [
+    {
+      "at": "2026-12-27T06:38:08.834829Z",
+      "source": "brainstorming",
+      "note": "Spec draft saved",
+      "from": null,
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-27-keyword-enrichment.md"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-27T06:39:20.129399Z",
+      "source": "brainstorming",
+      "note": "Builder check findings applied",
+      "from": "spec",
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T06:42:00.272499Z",
+      "source": "brainstorming",
+      "note": "Spec approved",
+      "from": "spec",
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-27T06:44:09.531601Z",
+      "source": "writing-plans",
+      "note": "Plan saved",
+      "from": "spec",
+      "to": "plan",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "docs/specs/2026-12-27-keyword-enrichment.md"
+        },
+        {
+          "kind": "plan",
+          "path": "docs/plans/2026-12-27-keyword-enrichment.md"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-27T06:45:43.066383Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Implementation started",
+      "from": "plan",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T04:35:06.677360Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 2 committed after review and one fix round; 727 backend tests passed",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T04:37:36.991459Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Project owner accepted the UI prototype",
+      "from": "implementing",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    }
+  ]
+}

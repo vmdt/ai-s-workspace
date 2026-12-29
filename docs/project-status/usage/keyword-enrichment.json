@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "id": "keyword-enrichment",
+  "runs": [
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "main",
+      "agentType": "main",
+      "step": "",
+      "label": "",
+      "source": "focus",
+      "startedAt": "2026-12-27T05:57:20.879Z",
+      "endedAt": "2026-12-29T04:37:36.770Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 82,
+          "input": 186,
+          "cacheWrite": 644494,
+          "cacheRead": 19121311,
+          "output": 109054
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a037cb91b6b122ef2",
+      "step": "explore",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Map code touched by enrichment",
+      "startedAt": "2026-12-27T06:23:18.512Z",
+      "endedAt": "2026-12-27T06:26:23.183Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 15,
+          "input": 30,
+          "cacheWrite": 118872,
+          "cacheRead": 1039355,
+          "output": 39741
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ad2080c9b0c6759ac",
+      "step": "",
+      "source": "focus",
+      "agentType": "web-fetch",
+      "label": "Read Geekflare terms and privacy",
+      "startedAt": "2026-12-27T06:35:02.993Z",
+      "endedAt": "2026-12-27T06:35:46.556Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 12,
+          "cacheWrite": 55185,
+          "cacheRead": 125999,
+          "output": 8997
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a39121dce602dcad2",
+      "step": "",
+      "source": "focus",
+      "agentType": "web-fetch",
+      "label": "Read Geekflare search API docs",
+      "startedAt": "2026-12-27T06:35:03.067Z",
+      "endedAt": "2026-12-27T06:35:45.026Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 3,
+          "input": 6,
+          "cacheWrite": 60429,
+          "cacheRead": 29966,
+          "output": 9475
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a58ee22ae74942f07",
+      "step": "spec-check",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Builder check of enrichment spec",
+      "startedAt": "2026-12-27T06:38:06.749Z",
+      "endedAt": "2026-12-27T06:38:51.050Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 2,
+          "input": 4,
+          "cacheWrite": 51939,
+          "cacheRead": 30244,
+          "output": 4857
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ad3061a612fe3e082",
+      "step": "prototype",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Build enrichment UI prototype",
+      "startedAt": "2026-12-27T06:42:02.553Z",
+      "endedAt": "2026-12-27T06:47:24.836Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 122939,
+          "cacheRead": 549419,
+          "output": 31746
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a3b6a0d1e10b1515a",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 1: schema, services, API",
+      "startedAt": "2026-12-27T06:46:06.257Z",
+      "endedAt": "2026-12-27T07:02:01.573Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 10,
+          "input": 24,
+          "cacheWrite": 210189,
+          "cacheRead": 730077,
+          "output": 44927
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "aa337e75f4a61c8eb",
+      "step": "task-1",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate db session and alembic setup",
+      "startedAt": "2026-12-27T06:48:48.716Z",
+      "endedAt": "2026-12-27T06:50:06.336Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 61138,
+          "cacheRead": 222323,
+          "output": 15595
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a44c5e904294026ef",
+      "step": "task-1-review",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 1: review the diff",
+      "startedAt": "2026-12-27T06:53:08.341Z",
+      "endedAt": "2026-12-27T06:56:16.951Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 5,
+          "input": 12,
+          "cacheWrite": 71649,
+          "cacheRead": 266821,
+          "output": 12538
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a54a9865079d9ae25",
+      "step": "task-1-tests",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 1: write and run tests",
+      "startedAt": "2026-12-27T06:53:09.170Z",
+      "endedAt": "2026-12-27T07:03:36.045Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 16,
+          "input": 36,
+          "cacheWrite": 148447,
+          "cacheRead": 1705389,
+          "output": 48662
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a74e2a229462cb857",
+      "step": "task-1-review",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate session and caller code",
+      "startedAt": "2026-12-27T06:53:57.251Z",
+      "endedAt": "2026-12-27T06:55:05.706Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 56617,
+          "cacheRead": 258150,
+          "output": 15132
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a31155052af34ec5b",
+      "step": "task-1-tests",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate session renewal and pinned keyword tests",
+      "startedAt": "2026-12-27T06:54:32.788Z",
+      "endedAt": "2026-12-27T06:55:53.518Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 11,
+          "input": 22,
+          "cacheWrite": 65603,
+          "cacheRead": 571536,
+          "output": 16043
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a3783181c99655b92",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 2: enrichment worker",
+      "startedAt": "2026-12-27T07:04:12.757Z",
+      "endedAt": "2026-12-27T07:15:51.206Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 16,
+          "input": 38,
+          "cacheWrite": 192810,
+          "cacheRead": 2436825,
+          "output": 55243
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a46e01b63d5f21b87",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate Anthropic SDK symbols",
+      "startedAt": "2026-12-27T07:07:19.146Z",
+      "endedAt": "2026-12-27T07:09:07.461Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 27,
+          "input": 54,
+          "cacheWrite": 84612,
+          "cacheRead": 1538075,
+          "output": 20391
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a08953a94c7e0e57b",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 2: review the worker",
+      "startedAt": "2026-12-27T07:15:25.685Z",
+      "endedAt": "2026-12-27T07:21:42.412Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 148875,
+          "cacheRead": 114959,
+          "output": 3376
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "addc7012503b8ce03",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate env and logging uses",
+      "startedAt": "2026-12-27T07:15:48.195Z",
+      "endedAt": "2026-12-27T07:21:33.401Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 65,
+          "input": 130,
+          "cacheWrite": 188839,
+          "cacheRead": 7301874,
+          "output": 69749
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "afb7c3593de3e3045",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 2: test the worker",
+      "startedAt": "2026-12-27T07:16:16.808Z",
+      "endedAt": "2026-12-27T07:21:35.184Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 119485,
+          "cacheRead": 416262,
+          "output": 39233
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "abb1c48e4feb8ca30",
+      "step": "task-2",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "List backend test layout and fixtures",
+      "startedAt": "2026-12-27T07:16:32.260Z",
+      "endedAt": "2026-12-27T07:17:30.453Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 38034,
+          "cacheRead": 226439,
+          "output": 11570
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a962755aed9c4a55d",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 2: finish worker tests",
+      "startedAt": "2026-12-29T04:06:15.125Z",
+      "endedAt": "2026-12-29T04:34:48.292Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 32,
+          "input": 68,
+          "cacheWrite": 385765,
+          "cacheRead": 4410747,
+          "output": 88549
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a01bc877c9d126b5d",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 2: review the worker",
+      "startedAt": "2026-12-29T04:06:15.507Z",
+      "endedAt": "2026-12-29T04:16:36.160Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 7,
+          "input": 14,
+          "cacheWrite": 253057,
+          "cacheRead": 473384,
+          "output": 22467
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a3d045348cc19b86d",
+      "step": "task-2",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate httpx and settings tests",
+      "startedAt": "2026-12-29T04:06:47.035Z",
+      "endedAt": "2026-12-29T04:07:39.397Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 5,
+          "input": 10,
+          "cacheWrite": 57724,
+          "cacheRead": 179160,
+          "output": 11922
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "af69f7f65e4077033",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate SDK behaviours in installed packages",
+      "startedAt": "2026-12-29T04:07:01.004Z",
+      "endedAt": "2026-12-29T04:12:22.277Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 42,
+          "input": 84,
+          "cacheWrite": 146503,
+          "cacheRead": 3949113,
+          "output": 75014
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "aee557d7c7b59cc0e",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Check keyword text edits and FE URL parsing",
+      "startedAt": "2026-12-29T04:14:53.285Z",
+      "endedAt": "2026-12-29T04:15:37.036Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite": 42940,
+          "cacheRead": 149215,
+          "output": 12075
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a6d36bc28114c42e0",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Task 2: fix review findings",
+      "startedAt": "2026-12-29T04:20:06.674Z",
+      "endedAt": "2026-12-29T04:29:42.347Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 10,
+          "input": 22,
+          "cacheWrite": 98419,
+          "cacheRead": 789181,
+          "output": 16045
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a59a51d9b626918a2",
+      "step": "task-2",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "List SDK environment reads",
+      "startedAt": "2026-12-29T04:20:37.920Z",
+      "endedAt": "2026-12-29T04:24:20.262Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 51,
+          "input": 102,
+          "cacheWrite": 113180,
+          "cacheRead": 4168678,
+          "output": 46141
+        }
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 23,
-  "updatedAt": "2026-12-27T05:57:13.633952Z",
+  "revision": 30,
+  "updatedAt": "2026-12-29T04:37:36.991459Z",
   "requiredChecks": [
     "make check"
   ],
@@ -51,6 +51,15 @@
       "summary": "Categories and tags are finished on feat/categories-and-tags. Not pushed or merged; the project owner decides how to integrate it.",
       "owner": "",
       "updatedAt": "2026-12-27T05:57:13.633952Z"
+    },
+    {
+      "id": "keyword-enrichment",
+      "title": "Enrich keywords automatically and show progress (US-ENR-01)",
+      "kind": "feature",
+      "status": "implementing",
+      "summary": "Tasks 1 to 3 are done (API, worker, accepted prototype). In progress: the screens and browser tests (Task 4).",
+      "owner": "",
+      "updatedAt": "2026-12-29T04:37:36.991459Z"
     }
   ]
 }
