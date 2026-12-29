@@ -1,4 +1,4 @@
-"""Take runs from the queue and research up to five at a time."""
+"""Take runs from the queue and research a few at a time."""
 
 import logging
 import threading
@@ -39,12 +39,14 @@ class Worker:
         clock: Callable[[], float] = time.monotonic,
         *,
         stop_seconds: float = STOP_SECONDS,
+        max_open_runs: int = MAX_OPEN_RUNS,
     ) -> None:
         self._session_factory = session_factory
         self._researcher = researcher
         self._daily_limit = daily_limit
         self._clock = clock
         self._stop_seconds = stop_seconds
+        self._max_open_runs = max_open_runs
         # Guards everything below. Notified when a run is no longer open.
         self._changed = threading.Condition()
         self._open_runs: dict[ClaimedRun, bool] = {}
@@ -64,7 +66,7 @@ class Worker:
     def _seconds_to_wait(self) -> float:
         """Return 0 when another run may start now."""
         with self._changed:
-            limit = MAX_OPEN_RUNS
+            limit = self._max_open_runs
             if self._paused_until is not None:
                 left = self._paused_until - self._clock()
                 if left > 0:

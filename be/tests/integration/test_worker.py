@@ -199,10 +199,18 @@ class Harness:
         writer: Writer,
         daily_limit: int = 100,
         stop_seconds: float = 5,
+        max_open_runs: int = loop.MAX_OPEN_RUNS,
     ) -> tuple[Worker, Watched]:
         pace = Pace(1, clock=self.clock, sleep=lambda seconds: self.stop.is_set())
         watched = Watched(Researcher(self.factory, search, writer, pace, sleep=self.stop.wait))
-        worker = Worker(self.factory, watched, daily_limit, self.clock, stop_seconds=stop_seconds)
+        worker = Worker(
+            self.factory,
+            watched,
+            daily_limit,
+            self.clock,
+            stop_seconds=stop_seconds,
+            max_open_runs=max_open_runs,
+        )
         return worker, watched
 
     def work_until(
@@ -304,6 +312,27 @@ def test_twenty_keywords(harness: Harness) -> None:
         assert saved["current_summary_id"] == summary["id"]
         [source] = [found for found in sources if found["summary_id"] == summary["id"]]
         assert (source["user_id"], source["url"]) == (owner, f"https://example.test/{keyword}")
+
+
+def test_no_more_runs_are_open_than_the_limit(harness: Harness) -> None:
+    owner = make_account(harness.db)
+    harness.queue(owner, *(f"keyword {number}" for number in range(6)))
+
+    def search(query: str) -> list[Page]:
+        # Stays open while the loop goes round, so that a third run would have its chance.
+        harness.stop.let_the_loop_go_round(3)
+        return pages_for(query)
+
+    worker, watched = harness.worker(Search(search), Writes(), max_open_runs=2)
+    harness.stop.done = harness.finished(6)
+
+    worker.run(harness.stop)
+
+    assert not harness.stop.timed_out
+    assert watched.gauge.most == 2
+    assert [outcome_of(stored) for stored in harness.runs().values()] == [
+        ("succeeded", None, 1)
+    ] * 6
 
 
 @pytest.mark.parametrize("blocked_at", ["searching", "writing"])
@@ -954,6 +983,7 @@ def test_the_process(settings: Settings, number: signal.Signals) -> None:
         "SEARCH_API_KEY": "",
         "SEARCH_REQUESTS_PER_SECOND": "1",
         "COMMANDCODE_API_KEY": "",
+        "SUMMARY_PROVIDER": "commandcode-cli",
         "SUMMARY_MODEL": "claude-opus-5-6",
     }
     process = subprocess.Popen(

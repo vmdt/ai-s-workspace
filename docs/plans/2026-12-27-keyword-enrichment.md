@@ -12,7 +12,7 @@
 
 **Spec:** [docs/specs/2026-12-27-keyword-enrichment.md](../specs/2026-12-27-keyword-enrichment.md), approved 2026-12-27. It holds the exact UI copy (section 4), the rules (5), the adapter (6), the writer (7), the API and settings (8) and the data (9). Briefs quote them verbatim.
 
-**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29. All tasks done on 2026-12-29. Task 6 is a rework approved the same day: it replaces Anthropic's own API with commandcode.ai, and where it differs from Tasks 2 and 5, Task 6 counts. Open for the project owner: the model comparison (NFR-02).
+**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29. Tasks 1 to 7 done on 2026-12-29. Task 6 is a rework approved the same day: it replaces Anthropic's own API with commandcode.ai, and where it differs from Tasks 2 and 5, Task 6 counts. Task 7 is a second rework: it adds the Command Code CLI as a writer and makes it the default. Open for the project owner: the first real call through the CLI, and the model comparison (NFR-02).
 
 ## Global Constraints
 
@@ -305,3 +305,17 @@ Spec rules 7 and 17 and sections 7, 8 and 11, as changed on 2026-12-29.
 - [x] **Step 3:** `opus-medium` reviews the diff against the spec and `REVIEW.md`. Two fix rounds at most.
 - [x] **Step 4:** `haiku-xhigh` runs `make check` on the final code, three runs at most in total, then reports the result either way. Run 1 failed: two long browser tests of `categories.spec.ts` passed their 10-second limit by about a second, with no step hanging. They now use `test.slow()`. Run 2 passed.
 - [x] **Step 5:** Commit `feat: write definitions through commandcode.ai`, then record `done`.
+
+---
+
+### Task 7: Rework, write through the Command Code CLI
+
+Spec section 7, "The CLI", and the settings in section 8. For the project owner's own testing.
+
+**Files:** create `be/app/worker/commandcode_cli.py`; modify `writer.py`, `loop.py`, `compare.py`, `__main__.py`, `config.py`, `be/.env.example`. Tests: create `be/tests/unit/test_commandcode_cli.py` with a stand-in program; adapt the tests of the modified files.
+
+- [x] **Step 1:** `CommandCodeCliWriter(api_key, model, command="command-code", timeout=40.0)` behind the same `Writer` interface, and `WRITERS`, from the name in `SUMMARY_PROVIDER` to a writer, like `PROVIDERS` for search. `Worker` takes the number of runs at a time.
+- [x] **Step 2:** An unexplained account problem names the word that was found, for example `AccountProblem: upgrade`.
+- [x] **Step 3:** Tests: the exact command, settings and environment; nothing secret in the arguments; each exit code; a timeout kills the children; the folders are gone afterwards; no text of the tool in a log or error.
+- [x] **Step 4:** Review by `opus-medium`, then `make check`, three runs at most.
+- [x] **Step 5:** Commit `feat: write definitions through the Command Code CLI`, then record `done`. The project owner makes the first real call.

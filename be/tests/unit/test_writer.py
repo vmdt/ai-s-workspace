@@ -51,7 +51,8 @@ ACCOUNT_CODES = [
     "model_region_unavailable",
     "cmd_zdr_no_providers",
 ]
-ACCOUNT_WORDS = ["credit", "usage limit", "upgrade", "unsupported model", "session id", "region"]
+# The most specific come first.
+ACCOUNT_WORDS = ["unsupported model", "session id", "usage limit", "upgrade", "region", "credit"]
 PLACES = [
     "as the code",
     "in the message",
@@ -402,7 +403,16 @@ def test_a_code_counts_only_with_its_statuses(
 def test_an_account_word_in_the_message_blocks(serve: Serve, word: str, status: int) -> None:
     answer = error_answer(status, f"{ECHO}. {word.title()}: see your account.")
 
-    assert_means(answer, serve, WriterBlocked, "AccountProblem")
+    assert_means(answer, serve, WriterBlocked, f"AccountProblem: {word}")
+
+
+@pytest.mark.parametrize("first", range(len(ACCOUNT_WORDS) - 1), ids=ACCOUNT_WORDS[:-1])
+def test_of_several_account_words_the_most_specific_is_named(serve: Serve, first: int) -> None:
+    # The message has them in the opposite order.
+    words = ". ".join(reversed(ACCOUNT_WORDS[first:]))
+    answer = error_answer(403, f"{ECHO}. {words}.")
+
+    assert_means(answer, serve, WriterBlocked, f"AccountProblem: {ACCOUNT_WORDS[first]}")
 
 
 def quoting(word: str, sent_in: str) -> tuple[str, str, list[Page]]:
@@ -463,7 +473,13 @@ def test_an_exact_code_counts_although_we_sent_it(
 @pytest.mark.parametrize(
     ("keyword", "message", "status", "error", "cause"),
     [
-        ("credit card", "credit card: please upgrade", 400, WriterBlocked, "AccountProblem"),
+        (
+            "credit card",
+            "credit card: please upgrade",
+            400,
+            WriterBlocked,
+            "AccountProblem: upgrade",
+        ),
         (
             "what is unsupported_model",
             "unsupported_model: upgrade_required",
@@ -527,7 +543,7 @@ def test_a_limit_is_also_an_unavailable_service() -> None:
         (401, "UNAUTHORIZED", ECHO, WriterBlocked, 401),
         (400, "UPSTREAM_REFUSED", ECHO, WriterRefused, "upstream_refused"),
         (403, "UPGRADE_REQUIRED", ECHO, WriterBlocked, "upgrade_required"),
-        (403, "FORBIDDEN", f"{ECHO} No credits left.", WriterBlocked, "AccountProblem"),
+        (403, "FORBIDDEN", f"{ECHO} No credits left.", WriterBlocked, "AccountProblem: credit"),
         (429, "RATE_LIMITED", ECHO, WriterLimited, 429),
     ],
 )

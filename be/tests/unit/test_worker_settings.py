@@ -10,6 +10,7 @@ from app.core import config
 from app.core.config import ConfigError, Settings, load_worker_settings
 from app.worker import __main__ as worker_main
 from app.worker.search import PROVIDERS
+from app.worker.writer import WRITERS
 
 PASSWORD = "s3cret-password"
 SEARCH_KEY = "search-key-1f9c2e7b"
@@ -22,6 +23,7 @@ OPTIONAL = (
     "SEARCH_PROVIDER",
     "SEARCH_API_KEY",
     "SEARCH_REQUESTS_PER_SECOND",
+    "SUMMARY_PROVIDER",
     "COMMANDCODE_API_KEY",
     "ANTHROPIC_API_KEY",
     "SUMMARY_MODEL",
@@ -82,13 +84,15 @@ def test_the_defaults_leave_enrichment_off_without_keys() -> None:
     assert settings.enrichment_daily_limit == 20
     assert settings.search_provider == "geekflare"
     assert settings.search_requests_per_second == 1
-    assert settings.summary_model == "claude-opus-5-6"
+    assert settings.summary_provider == "commandcode-cli"
+    assert settings.summary_model == "deepseek/deepseek-v4.1-flash"
     assert settings.search_api_key.get_secret_value() == ""
     assert settings.commandcode_api_key.get_secret_value() == ""
 
 
 def test_off_it_needs_neither_keys_nor_a_known_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SEARCH_PROVIDER", "unknown")
+    monkeypatch.setenv("SUMMARY_PROVIDER", "unknown")
 
     assert load_worker_settings().enrichment_enabled is False
 
@@ -150,6 +154,30 @@ def test_an_unknown_provider_lists_the_known_ones(
     assert error_message() == f"{PREFIX}SEARCH_PROVIDER (known: geekflare)"
 
 
+@pytest.mark.parametrize("provider", ["openai", "", AI_KEY], ids=["openai", "empty", "a key"])
+def test_an_unknown_writer_lists_the_known_ones(
+    monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    switch_on(monkeypatch, SUMMARY_PROVIDER=provider)
+
+    assert error_message() == f"{PREFIX}SUMMARY_PROVIDER (known: commandcode-cli, commandcode-api)"
+
+
+def test_the_invalid_settings_are_named_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    switch_on(
+        monkeypatch,
+        SEARCH_PROVIDER="unknown",
+        SEARCH_API_KEY="",
+        SUMMARY_PROVIDER="unknown",
+        COMMANDCODE_API_KEY="",
+    )
+
+    assert error_message() == (
+        f"{PREFIX}SEARCH_PROVIDER (known: geekflare), SEARCH_API_KEY, "
+        "SUMMARY_PROVIDER (known: commandcode-cli, commandcode-api), COMMANDCODE_API_KEY"
+    )
+
+
 @pytest.mark.parametrize(
     ("name", "value"),
     [
@@ -209,7 +237,20 @@ def test_a_configuration_error_ends_the_start(
     assert AI_KEY not in output.out + output.err
 
 
-def test_each_setting_reaches_its_part(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("chosen", "writer", "open_runs"),
+    [
+        (None, "commandcode-cli", 2),
+        ("commandcode-cli", "commandcode-cli", 2),
+        ("commandcode-api", "commandcode-api", 5),
+    ],
+    ids=["the default", "the CLI", "the API"],
+)
+def test_each_setting_reaches_its_part(
+    monkeypatch: pytest.MonkeyPatch, chosen: str | None, writer: str, open_runs: int
+) -> None:
+    if chosen is not None:
+        monkeypatch.setenv("SUMMARY_PROVIDER", chosen)
     switch_on(
         monkeypatch,
         ENRICHMENT_DAILY_LIMIT="7",
@@ -219,8 +260,16 @@ def test_each_setting_reaches_its_part(monkeypatch: pytest.MonkeyPatch) -> None:
     built: dict[str, Any] = {}
 
     class Worker:
-        def __init__(self, session_factory: object, researcher: object, daily_limit: int) -> None:
+        def __init__(
+            self,
+            session_factory: object,
+            researcher: object,
+            daily_limit: int,
+            *,
+            max_open_runs: int,
+        ) -> None:
             built["daily_limit"] = daily_limit
+            built["max_open_runs"] = max_open_runs
 
         def run(self, stop: threading.Event) -> None:
             built["stop"] = stop
@@ -234,7 +283,8 @@ def test_each_setting_reaches_its_part(monkeypatch: pytest.MonkeyPatch) -> None:
         return "researcher"
 
     monkeypatch.setitem(PROVIDERS, "geekflare", lambda key: ("search", key))
-    monkeypatch.setattr(worker_main, "CommandCodeWriter", lambda key, model: ("writer", key, model))
+    for name in list(WRITERS):
+        monkeypatch.setitem(WRITERS, name, lambda key, model, name=name: (name, key, model))
     monkeypatch.setattr(worker_main, "Pace", pace)
     monkeypatch.setattr(worker_main, "Researcher", researcher)
     monkeypatch.setattr(worker_main, "Worker", Worker)
@@ -243,10 +293,11 @@ def test_each_setting_reaches_its_part(monkeypatch: pytest.MonkeyPatch) -> None:
 
     stop = built["stop"]
     assert built["daily_limit"] == 7
+    assert built["max_open_runs"] == open_runs
     # Every wait of a run ends when the worker is stopping.
     assert built["pace"] == (3, stop.wait)
     assert built["researcher"] == (
-        (("search", SEARCH_KEY), ("writer", AI_KEY, "a-model"), "pace"),
+        (("search", SEARCH_KEY), (writer, AI_KEY, "a-model"), "pace"),
         stop.wait,
     )
 

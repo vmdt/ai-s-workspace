@@ -6,7 +6,7 @@ import pytest
 from app.core import config
 from app.worker import compare as comparison
 from app.worker.search import PROVIDERS, Pace, Page, SearchBlocked, SearchUnavailable
-from app.worker.writer import Draft, WriterBlocked, WriterLimited, WriterRejected
+from app.worker.writer import WRITERS, Draft, WriterBlocked, WriterLimited, WriterRejected
 from tests.support.stand_ins import StandInSearch
 
 OPUS = "claude-opus-5-6"
@@ -47,12 +47,14 @@ class Writer:
         seconds: dict[str, float] | None = None,
         failures: dict[str, Exception] | None = None,
         answered_by: str | None = None,
+        tokens: tuple[int, int] = (120, 30),
     ) -> None:
         self.model = model
         self.answered_by = answered_by or model
         self.clock = clock
         self.seconds = seconds or {}
         self.failures = failures or {}
+        self.tokens = tokens
         self.calls: list[tuple[str, list[Page]]] = []
 
     def write(self, keyword: str, pages: list[Page]) -> Draft:
@@ -60,7 +62,7 @@ class Writer:
         self.clock.now += self.seconds.get(keyword, 1)
         if keyword in self.failures:
             raise self.failures[keyword]
-        return Draft(f"{self.model} defines {keyword}.", [2], self.answered_by, 120, 30)
+        return Draft(f"{self.model} defines {keyword}.", [2], self.answered_by, *self.tokens)
 
 
 def run(
@@ -155,6 +157,17 @@ def test_a_model_of_another_maker_has_a_price(capsys: pytest.CaptureFixture[str]
     assert "Answered by" not in output
 
 
+def test_the_price_of_the_default_model(capsys: pytest.CaptureFixture[str]) -> None:
+    clock = Clock()
+    model = "deepseek/deepseek-v4.1-flash"
+    writer = Writer(model, clock, tokens=(1_000_000, 2_000_000))
+
+    assert run(Search(clock), {model: writer}, ["one"]) == 0
+
+    # 0.15 and 0.60 US dollars per million tokens.
+    assert "Cost: 1.3500 USD\n" in capsys.readouterr().out
+
+
 def test_searches_keep_the_pace() -> None:
     clock = Clock()
     search = Search(clock)
@@ -245,17 +258,20 @@ def environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         "SEARCH_PROVIDER": "geekflare",
         "SEARCH_API_KEY": SEARCH_KEY,
         "SEARCH_REQUESTS_PER_SECOND": "10000",
+        "SUMMARY_PROVIDER": "commandcode-cli",
         "COMMANDCODE_API_KEY": AI_KEY,
     }.items():
         monkeypatch.setenv(name, value)
 
 
+@pytest.mark.parametrize("provider", ["commandcode-cli", "commandcode-api"])
 def test_the_command(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
     environment: None,
     no_connections: None,
+    provider: str,
 ) -> None:
     clock = Clock()
     search = Search(clock)
@@ -265,12 +281,20 @@ def test_the_command(
         keys.append(key)
         return search
 
-    def make_writer(key: str, model: str) -> Writer:
-        keys.append(key)
-        return Writer(model, clock)
+    built: list[str] = []
+
+    def make_writer(name: str) -> Callable[[str, str], Writer]:
+        def make(key: str, model: str) -> Writer:
+            built.append(name)
+            keys.append(key)
+            return Writer(model, clock)
+
+        return make
 
     monkeypatch.setitem(PROVIDERS, "geekflare", make_search)
-    monkeypatch.setattr(comparison, "CommandCodeWriter", make_writer)
+    monkeypatch.setenv("SUMMARY_PROVIDER", provider)
+    for name in list(WRITERS):
+        monkeypatch.setitem(WRITERS, name, make_writer(name))
     file = tmp_path / "keywords.txt"
     file.write_text("  one \n\ntwo\n", encoding="utf-8")
 
@@ -279,6 +303,7 @@ def test_the_command(
     assert status == 0
     assert search.queries == ["one", "two"]
     assert keys == [SEARCH_KEY, AI_KEY, AI_KEY]
+    assert built == [provider, provider]
     output = capsys.readouterr().out
     assert output.count("== Totals for") == 2
     assert SEARCH_KEY not in output

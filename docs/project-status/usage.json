@@ -18,12 +18,12 @@
       "output": 758331
     },
     "keyword-enrichment": {
-      "agents": 52,
-      "requests": 821,
-      "input": 1752,
-      "cacheWrite": 6810055,
-      "cacheRead": 88360847,
-      "output": 1555726
+      "agents": 61,
+      "requests": 924,
+      "input": 1990,
+      "cacheWrite": 8070322,
+      "cacheRead": 99616944,
+      "output": 1773055
     },
     "project-status-skill": {
       "agents": 0,

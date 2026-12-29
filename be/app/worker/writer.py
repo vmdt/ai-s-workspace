@@ -1,11 +1,16 @@
-"""Write a definition from the pages that a search found, with a model at commandcode.ai."""
+"""Write a definition from the pages that a search found, with a model at commandcode.ai.
 
+The CLI's writer has its own file. To add a writer, add one line to `WRITERS`.
+"""
+
+import importlib
 import json
 import os
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol, get_args
+from typing import Any, Protocol, cast, get_args
 
 import anthropic
 from anthropic.types import Message, StopReason, TextBlock, Usage
@@ -22,8 +27,8 @@ MAX_MODEL_LENGTH = 200
 _BLOCKED = frozenset({401, 402, 404, 422})
 _MAY_PASS = frozenset({408, 409})
 
-_REFUSAL_CODES = ("content_policy_refused", "upstream_refused")
-_ACCOUNT_CODES = (
+REFUSAL_CODES = ("content_policy_refused", "upstream_refused")
+ACCOUNT_CODES = (
     "unsupported_model",
     "session_id_required",
     "upgrade_required",
@@ -31,7 +36,8 @@ _ACCOUNT_CODES = (
     "cmd_zdr_no_providers",
 )
 # For errors without a code, where only the text tells an account problem from a bad request.
-_ACCOUNT_WORDS = ("credit", "usage limit", "upgrade", "unsupported model", "session id", "region")
+# The most specific come first: the first match is the one that the error names.
+ACCOUNT_WORDS = ("unsupported model", "session id", "usage limit", "upgrade", "region", "credit")
 
 _STOP_REASONS = frozenset(get_args(StopReason))
 _CODE_FENCE = re.compile(r"```[\w+-]*[ \t]*\r?\n(.*)\n[ \t]*```", re.DOTALL)
@@ -95,7 +101,22 @@ class WriterRefused(ServiceError):
     """The model declines to write about this keyword."""
 
 
-class _Answer(BaseModel):
+def _adapter(module: str, name: str) -> Callable[[str, str], Writer]:
+    def create(api_key: str, model: str) -> Writer:
+        # Imported on use, because the adapters import this module.
+        adapter = getattr(importlib.import_module(f"app.worker.{module}"), name)
+        return cast(Writer, adapter(api_key, model))
+
+    return create
+
+
+WRITERS: dict[str, Callable[[str, str], Writer]] = {
+    "commandcode-cli": _adapter("commandcode_cli", "CommandCodeCliWriter"),
+    "commandcode-api": _adapter("writer", "CommandCodeWriter"),
+}
+
+
+class Answer(BaseModel):
     model_config = ConfigDict(strict=True, hide_input_in_errors=True)
 
     definition: str
@@ -119,7 +140,7 @@ class CommandCodeWriter:
         self._timeout = timeout
 
     def write(self, keyword: str, pages: list[Page]) -> Draft:
-        sent = _as_data(keyword, pages)
+        sent = as_data(keyword, pages)
         failure: ServiceError
         try:
             message = call_within(self._timeout, lambda: self._request(sent))
@@ -168,7 +189,7 @@ class CommandCodeWriter:
             )
 
 
-def _as_data(keyword: str, pages: list[Page]) -> str:
+def as_data(keyword: str, pages: list[Page]) -> str:
     """Build the message as JSON, so that no page can end its own text and start instructions."""
     return json.dumps(
         {
@@ -184,13 +205,13 @@ def _as_data(keyword: str, pages: list[Page]) -> str:
 
 def _error_for(error: anthropic.APIStatusError, sent: str) -> ServiceError:
     status = error.status_code
-    if status in (400, 403) and (code := _find_code(error, _REFUSAL_CODES, sent)):
+    if status in (400, 403) and (code := _find_code(error, REFUSAL_CODES, sent)):
         return WriterRefused(code)
     if status in (400, 403, 429):
-        if code := _find_code(error, _ACCOUNT_CODES, sent):
+        if code := _find_code(error, ACCOUNT_CODES, sent):
             return WriterBlocked(code)
-        if _find_in_message(error, _ACCOUNT_WORDS, sent):
-            return WriterBlocked("AccountProblem")
+        if phrase := find_phrase(error.api_message, ACCOUNT_WORDS, sent):
+            return WriterBlocked(f"AccountProblem: {phrase}")
     if status in _BLOCKED:
         return WriterBlocked(status)
     if status == 429:
@@ -209,16 +230,13 @@ def _find_code(error: anthropic.APIStatusError, codes: tuple[str, ...], sent: st
     given = details.get("code") if isinstance(details, dict) else None
     if isinstance(given, str) and given.lower() in codes:
         return given.lower()
-    return _find_in_message(error, codes, sent)
+    return find_phrase(error.api_message, codes, sent)
 
 
-def _find_in_message(
-    error: anthropic.APIStatusError, phrases: tuple[str, ...], sent: str
-) -> str | None:
+def find_phrase(message: object, phrases: tuple[str, ...], sent: str) -> str | None:
     """Return the first of our lowercase `phrases` that the message has and `sent` does not."""
     # What we sent does not count: the service may quote the request, and a keyword such as "credit
     # card" would then hold up the queue.
-    message: object = error.api_message
     if not isinstance(message, str):
         return None
     message, sent = message.lower(), sent.lower()
@@ -251,7 +269,7 @@ def _read_draft(message: object, requested_model: str) -> Draft:
     texts: list[Any] = [
         block.text for block in content if isinstance(block, TextBlock) and block.type == "text"
     ]
-    answer = _read_answer(texts[-1]) if texts and isinstance(texts[-1], str) else None
+    answer = read_answer(texts[-1]) if texts and isinstance(texts[-1], str) else None
     if answer is None:
         raise WriterUnavailable("UnreadableAnswer")
     model: Any = message.model
@@ -274,7 +292,7 @@ def _is_model_name(value: object) -> bool:
     )
 
 
-def _read_answer(text: str) -> _Answer | None:
+def read_answer(text: str) -> Answer | None:
     text = text.strip()
     # Some models add a code fence although the instructions forbid it.
     if fenced := _CODE_FENCE.fullmatch(text):
@@ -283,6 +301,6 @@ def _read_answer(text: str) -> _Answer | None:
         # Pydantic refuses a lone surrogate, which one odd character on a page can cause. Dropping
         # it here saves the answer.
         clean = json.dumps(json.loads(text), ensure_ascii=False).encode(errors="ignore")
-        return _Answer.model_validate_json(clean)
+        return Answer.model_validate_json(clean)
     except ValueError, RecursionError:
         return None

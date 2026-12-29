@@ -309,7 +309,7 @@ def researcher_of(server: LocalServer, sleep: Callable[[float], bool | None]) ->
     ("status", "message", "cause"),
     [
         (402, "You have reached the end of your balance.", "402"),
-        (429, "You've reached your 5-hour usage limit.", "AccountProblem"),
+        (429, "You've reached your 5-hour usage limit.", "AccountProblem: usage limit"),
     ],
     ids=["no payment", "a usage limit"],
 )

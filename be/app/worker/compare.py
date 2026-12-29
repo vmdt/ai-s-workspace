@@ -11,7 +11,7 @@ from pathlib import Path
 from app.core.config import ConfigError, load_worker_settings
 from app.worker.research import NoSources, Sleep, Summary, find_pages, write_summary
 from app.worker.search import PROVIDERS, Pace, SearchBlocked, SearchProvider, ServiceError
-from app.worker.writer import CommandCodeWriter, Writer, WriterBlocked, WriterLimited
+from app.worker.writer import WRITERS, Writer, WriterBlocked, WriterLimited
 
 TARGET_SECONDS = 60
 
@@ -22,6 +22,7 @@ PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     # Its peak price. At other times it is half of this.
     "deepseek/deepseek-v4-flash": (0.30, 1.20),
+    "deepseek/deepseek-v4.1-flash": (0.15, 0.60),
     "z-ai/glm-5.3-flash": (0.15, 0.50),
     "moonshotai/Kimi-K3": (3.0, 15.0),
 }
@@ -166,12 +167,13 @@ def main(argv: Sequence[str]) -> int:
         print("The keyword file is empty.", file=sys.stderr)
         return 1
 
+    make_writer = WRITERS[settings.summary_provider]
     writer_key = settings.commandcode_api_key.get_secret_value()
     return compare(
         keywords,
         args.models,
         PROVIDERS[settings.search_provider](settings.search_api_key.get_secret_value()),
-        lambda model: CommandCodeWriter(writer_key, model),
+        lambda model: make_writer(writer_key, model),
         Pace(settings.search_requests_per_second),
     )
 

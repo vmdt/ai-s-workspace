@@ -63,7 +63,8 @@ class WorkerSettings(_DatabaseSettings):
     # seconds that its claim lasts.
     search_requests_per_second: float = Field(default=1, ge=0.5, allow_inf_nan=False)
     commandcode_api_key: SecretStr = SecretStr("")
-    summary_model: str = Field(default="claude-opus-5-6", min_length=1)
+    summary_provider: str = "commandcode-cli"
+    summary_model: str = Field(default="deepseek/deepseek-v4.1-flash", min_length=1)
 
 
 def load_settings() -> Settings:
@@ -76,12 +77,15 @@ def load_worker_settings(*, keys_required: bool = False) -> WorkerSettings:
     if settings.enrichment_enabled or keys_required:
         # Imported here, so that the API does not load the worker.
         from app.worker.search import PROVIDERS
+        from app.worker.writer import WRITERS
 
         invalid = []
         if settings.search_provider not in PROVIDERS:
             invalid.append(f"SEARCH_PROVIDER (known: {', '.join(PROVIDERS)})")
         if not _is_key(settings.search_api_key):
             invalid.append("SEARCH_API_KEY")
+        if settings.summary_provider not in WRITERS:
+            invalid.append(f"SUMMARY_PROVIDER (known: {', '.join(WRITERS)})")
         if not _is_key(settings.commandcode_api_key):
             invalid.append("COMMANDCODE_API_KEY")
         if invalid:

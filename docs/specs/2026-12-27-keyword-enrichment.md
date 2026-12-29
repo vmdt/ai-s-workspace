@@ -2,7 +2,7 @@
 
 **Tracking ID:** keyword-enrichment
 
-Date: 2026-12-27. Status: approved by the project owner on 2026-12-27, built on 2026-12-29. Rework approved and built on 2026-12-29: definitions are written through commandcode.ai instead of Anthropic's own API (section 7). The model comparison (NFR-02) is still open.
+Date: 2026-12-27. Status: approved by the project owner on 2026-12-27, built on 2026-12-29. Rework approved and built on 2026-12-29: definitions are written through commandcode.ai instead of Anthropic's own API (section 7). Second rework, same day: also through its command-line tool, for the project owner's own testing. The model comparison (NFR-02) is still open.
 Story: [US-ENR-01 in Notion](https://app.notion.com/p/44147eb4cb2181fcbca2da762a966120). Requirements: FR-ENR-01, NFR-02, NFR-05, BR-02, BR-03, BR-05. Confirmed assumption: AS-02.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md), section 8.
 
@@ -54,6 +54,7 @@ US-ENR-05 must still be finished before the group gets AI.
 | Approach | Trade-off |
 | --- | --- |
 | **commandcode.ai's API, in the format of Anthropic's (chosen by the project owner)** | One key for Claude and several open models, and the same library. But one more company sees the texts, and its documents promise neither a fixed answer format nor a fallback for refusals |
+| **commandcode.ai's command-line tool (CLI), next to its API (chosen by the project owner for testing)** | Works with the 1 USD Go plan, which has no API access. But it is a coding agent with tools, so it must be locked down, it adds about 8,000 tokens of its own instructions, and Go includes no Claude model |
 | Anthropic's own API, as first built | Enforces the answer format and has a fallback for refusals, but offers only Claude |
 | Both, chosen by a setting | Two sets of errors and tests to maintain, for a choice nobody asked for |
 
@@ -193,8 +194,8 @@ Checked on 2026-12-27 in the [search reference](https://docs.geekflare.com/endpo
 Facts about the service were read on 2026-12-29 in its [API](https://commandcode.ai/docs/provider), [prices and limits](https://commandcode.ai/docs/resources/pricing-limits), [terms](https://commandcode.ai/terms) and [privacy](https://commandcode.ai/privacy) pages.
 
 - One request per run, without tools, to `https://api.commandcode.ai/provider/v1/messages`. It has the format of Anthropic's API, so Anthropic's Python library sends it. The answer holds the definition and the numbers of the sources it used.
-- The writer sits behind an interface of its own, for tests and for a later change of provider. Only commandcode.ai is built.
-- `SUMMARY_MODEL` chooses the model, by its commandcode.ai ID. It starts as `claude-opus-5-6`, and the project owner decides after the comparison. Only models that answer at `/messages` work: Claude and some open models such as DeepSeek, GLM and Kimi, but not GPT or Gemini.
+- The writer sits behind an interface of its own, for tests and for a later change of provider. Two are built, both for commandcode.ai: `commandcode-cli` and `commandcode-api`. `SUMMARY_PROVIDER` chooses one. The rest of this list is about the API.
+- `SUMMARY_MODEL` chooses the model, by its commandcode.ai ID. It starts as `deepseek/deepseek-v4.1-flash`, which the Go plan includes, and the project owner decides after the comparison. With the API, only models that answer at `/messages` work: Claude and some open models such as DeepSeek, GLM and Kimi, but not GPT or Gemini.
 - **Format:** the service does not document an enforced format, so the instructions ask for one JSON object and the worker checks it. A code fence around the object is accepted. Only documented fields are sent, so no effort level and no fallback for refusals.
 - **Session:** the service requires a `CommandCode-Session-Id`. Each request gets a new random one, because each is a conversation of its own.
 - **Retention:** each request carries `x-cmd-zdr: 1`. Without it the service keeps requests for up to 30 days. A model that cannot honour it is refused with 422. The service's pages do not say how this works for Claude Opus 5.6, for which Anthropic requires 30 days.
@@ -209,10 +210,30 @@ Facts about the service were read on 2026-12-29 in its [API](https://commandcode
 | A refusal by the model, or 400 or 403 with `content_policy_refused` or `upstream_refused` | `AI_REFUSED` |
 | Any other answer from 400 to 499, an unexplained 403 included | `REQUEST_REJECTED` |
 
-- The service does not document its answer when credit or a plan's limit runs out, so the worker also looks for those words in the error. It ignores a word or code in that text if the request itself contains it, because the service may quote the request. It never logs that text.
+- The service does not document its answer when credit or a plan's limit runs out, so the worker also looks for those words in the error. It ignores a word or code in that text if the request itself contains it, because the service may quote the request. It never logs that text, only which of its own words it found, for example `AccountProblem: upgrade`.
 - An unexplained 403 fails only its own run. If it paused the worker instead, one keyword that the service refuses could hold up the queue for ever.
 
-**Before the group uses it,** the project owner checks two things. The terms allow use for "internal business or personal purposes" but not "for the benefit of a third party", and no page says whether an app with invited users is allowed: ask support@commandcode.ai. And the Go plan has no access to this API.
+**The CLI** (`commandcode-cli`), checked with version 1.100.3 on 2026-12-29:
+
+- For the project owner's own testing only. The [Go plan](https://commandcode.ai/docs/plans/go) page says that scripts are not allowed on Go, while the [headless](https://commandcode.ai/docs/headless) page shows the CLI used in scripts. The project owner knows this and decided to test with it. It must not serve the group.
+- One run of `command-code -p` per try, in a new empty home and working directory that are deleted afterwards. The keyword and pages go in through standard input, and the key through the environment, so neither is in the command line. No other variable of the worker is passed on.
+- **Locked down** (rule 13): without this, a web page could make the agent read any file and put it in a definition. Every tool is denied by a rule in that home, and a hook refuses every tool call as well, because the rules do not cover sub-agents. Bypassing the rules is switched off, nothing is ever asked, and a run has one turn. So a tool that is called anyway cannot return anything to the model. This was tried with a hostile stand-in model: with default settings it read a planted file, with these it read nothing and started no sub-agent. Web tools are not offered in that offline test, so their blocking is not proven.
+- Our instructions are added to the agent's own, which cannot be replaced.
+- After 40 seconds, and when the worker stops, the process and its children are killed. Only a hard kill of the worker leaves them running until they end by themselves. Two runs at a time instead of five, because each needs about 180 MB.
+- It asks for zero data retention, turns off telemetry and updates, and saves no session.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0, with an answer in the right format | Success |
+| Any, when the CLI says that the model declined | `AI_REFUSED` |
+| 3, 10, 11, 127, a CLI that cannot be started, a Node version that is too old, an unknown or withdrawn model, a model outside the plan, a used-up limit, no provider without retention, or an error that names an account problem as in the table above | Rule 7 |
+| 5, or a timeout while the service answers 429 | May pass. After the third try, rule 7 |
+| 4 without one of these reasons | `REQUEST_REJECTED` |
+| Any other, a timeout, or an answer in a wrong format | May pass, rule 6. 8 means that the model tried to use a tool |
+
+The CLI itself repeats a failed request for about 45 seconds, so an overload usually ends as our timeout.
+
+**Before the group uses it,** the project owner checks two things. The terms allow use for "internal business or personal purposes" but not "for the benefit of a third party", and no page says whether an app with invited users is allowed: ask support@commandcode.ai. And the plan must allow the API and the model: Go has no access to this API, and the models that [GOAT](https://commandcode.ai/docs/plans/goat) includes do not list Claude Opus.
 
 **Time limits:** 20 seconds for a search and 40 for writing. The architecture says 10 for a search, but here it also reads three pages. Each limit covers the whole request. NFR-02 asks for 60 seconds from the start of processing in 90% of runs, so most runs must succeed on the first try.
 
@@ -235,8 +256,9 @@ This changes the contract, so approving this spec approves the change.
 | `SEARCH_PROVIDER` | Worker | `geekflare` |
 | `SEARCH_API_KEY` | Worker | None |
 | `SEARCH_REQUESTS_PER_SECOND` | Worker | `1` |
+| `SUMMARY_PROVIDER` | Worker | `commandcode-cli` |
 | `COMMANDCODE_API_KEY` | Worker | None |
-| `SUMMARY_MODEL` | Worker | `claude-opus-5-6` |
+| `SUMMARY_MODEL` | Worker | `deepseek/deepseek-v4.1-flash` |
 
 - The limit of 20 a day keeps a month of free search credits from being used up in a day or two. Raise it with a paid plan.
 - When enrichment is off, the worker says so and waits without doing anything, so `make dev` works without keys.

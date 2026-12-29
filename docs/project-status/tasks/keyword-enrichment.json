@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 35,
+  "revision": 39,
   "id": "keyword-enrichment",
   "title": "Enrich keywords automatically and show progress (US-ENR-01)",
   "kind": "feature",
   "status": "done",
-  "summary": "Rework done on feat/keyword-enrichment, not pushed: definitions are written through commandcode.ai. Enrichment stays off until the project owner adds both keys, checks the service's terms and compares the models.",
+  "summary": "Second rework done on feat/keyword-enrichment, not pushed: definitions are written with the Command Code CLI, for the project owner's own testing on the Go plan. No real call through the CLI has been made yet.",
   "owner": "",
   "artifacts": [
     {
@@ -21,14 +21,14 @@
     {
       "command": "make check",
       "result": "passed",
-      "summary": "Exit 0 on 2026-12-29: 963 pytest, 257 vitest, 76 Playwright passed; lint, types and API contract OK. An earlier run failed on two browser tests that passed their time limit; fixed.",
-      "at": "2026-12-29T06:53:01.434510Z"
+      "summary": "Exit 0 on 2026-12-29, first run: 1110 pytest, 257 vitest, 76 Playwright passed; lint, types, API contract and build OK.",
+      "at": "2026-12-29T07:41:17.402413Z"
     }
   ],
   "blockedReason": "",
-  "completionNote": "commandcode.ai replaces Anthropic's API behind the same writer interface. Reviewed: 0 critical, 1 important fixed. No real call has been made; NFR-02 is still unproven.",
+  "completionNote": "The CLI runs without tools in an empty home and directory; tried with a hostile stand-in model. Reviewed: 0 critical, 3 important fixed. Open for the project owner: the first real call, and NFR-02. Must not serve the group on the Go plan.",
   "createdAt": "2026-12-27T06:38:08.834829Z",
-  "updatedAt": "2026-12-29T06:53:01.434510Z",
+  "updatedAt": "2026-12-29T07:41:17.402413Z",
   "history": [
     {
       "at": "2026-12-27T06:38:08.834829Z",
@@ -180,6 +180,53 @@
           "result": "passed",
           "summary": "Exit 0 on 2026-12-29: 963 pytest, 257 vitest, 76 Playwright passed; lint, types and API contract OK. An earlier run failed on two browser tests that passed their time limit; fixed.",
           "at": "2026-12-29T06:53:01.434510Z"
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T07:04:56.161174Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Logging fix approved by the project owner after the first real run logged only AccountProblem.",
+      "from": "done",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T07:12:01.412969Z",
+      "source": "fable-opus-orchestrator",
+      "note": "First real run was refused. Owner chose the CLI over GOAT or Anthropic's API. An untested logging fix in writer.py stays uncommitted.",
+      "from": "implementing",
+      "to": "blocked",
+      "blockedReason": "The project owner is on the Go plan, which has no API access, and its page says scripts are not allowed on Go. The owner chose the CLI, on condition that support confirms this use in writing.",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T07:21:12.892687Z",
+      "source": "fable-opus-orchestrator",
+      "note": "The project owner decided to use the CLI on the Go plan for testing only, without asking support first, after seeing the plan page's sentence about scripts.",
+      "from": "blocked",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T07:41:17.402413Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Rework 2 (plan Task 7): final verification passed",
+      "from": "implementing",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "make check",
+          "result": "passed",
+          "summary": "Exit 0 on 2026-12-29, first run: 1110 pytest, 257 vitest, 76 Playwright passed; lint, types, API contract and build OK.",
+          "at": "2026-12-29T07:41:17.402413Z"
         }
       ],
       "artifacts": []

@@ -6,12 +6,15 @@ from collections.abc import Callable
 
 from app.core.config import ConfigError, WorkerSettings, load_worker_settings
 from app.db.session import make_engine, make_session_factory
-from app.worker.loop import Worker
+from app.worker.loop import MAX_OPEN_RUNS, Worker
 from app.worker.research import Researcher
 from app.worker.search import PROVIDERS, Pace
-from app.worker.writer import CommandCodeWriter
+from app.worker.writer import WRITERS
 
 logger = logging.getLogger(__name__)
+
+# Each run of the CLI needs about 180 MB of memory.
+MAX_OPEN_CLI_RUNS = 2
 
 
 def main() -> int:
@@ -41,12 +44,20 @@ def _work(settings: WorkerSettings, stop: threading.Event) -> None:
     researcher = Researcher(
         session_factory,
         PROVIDERS[settings.search_provider](settings.search_api_key.get_secret_value()),
-        CommandCodeWriter(settings.commandcode_api_key.get_secret_value(), settings.summary_model),
+        WRITERS[settings.summary_provider](
+            settings.commandcode_api_key.get_secret_value(), settings.summary_model
+        ),
         Pace(settings.search_requests_per_second, sleep=stop.wait),
         sleep=stop.wait,
     )
     logger.info("Looking for keywords")
-    Worker(session_factory, researcher, settings.enrichment_daily_limit).run(stop)
+    uses_cli = settings.summary_provider == "commandcode-cli"
+    Worker(
+        session_factory,
+        researcher,
+        settings.enrichment_daily_limit,
+        max_open_runs=MAX_OPEN_CLI_RUNS if uses_cli else MAX_OPEN_RUNS,
+    ).run(stop)
 
 
 def _set_on_signal(stop: threading.Event) -> None:
