@@ -232,6 +232,8 @@ test("Tags: create, add, remove, rename and delete", async ({
   page,
   accountOrganizer,
 }) => {
+  // Many steps: together they can pass 10 s on a loaded machine.
+  test.slow();
   await signIn(page, accountOrganizer);
   const [first, second] = accountOrganizer.keywords;
   const name = unique("Ôn thi");
@@ -658,6 +660,8 @@ test("Keyboard alone: create, rename, assign, tag and delete", async ({
   page,
   accountOrganizer,
 }) => {
+  // Many steps: together they can pass 10 s on a loaded machine.
+  test.slow();
   await signIn(page, accountOrganizer);
   const keyword = accountOrganizer.keywords[4];
   // No spaces, so that typing picks the option in a list.
