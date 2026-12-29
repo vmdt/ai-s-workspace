@@ -24,14 +24,15 @@ from app.worker.search import (
     Stopped,
 )
 from app.worker.writer import (
-    ClaudeWriter,
+    CommandCodeWriter,
     Draft,
     WriterBlocked,
+    WriterLimited,
     WriterRefused,
     WriterRejected,
     WriterUnavailable,
 )
-from tests.support.services import claude_error, serving
+from tests.support.services import MODEL, LocalServer, error_answer, serving
 
 KEYWORD = "osmosis"
 PAGES = [
@@ -272,40 +273,80 @@ def test_a_run_that_is_no_longer_claimed_is_lost(
     assert (len(search.queries), len(writer.calls)) == (searches, writes)
 
 
+def test_a_limit_that_stays_blocks_and_keeps_the_pages(store: Store) -> None:
+    search = Search()
+    limited = WriterLimited(429)
+    writer = Writer(limited, limited, limited, draft())
+    waits: list[float] = []
+    one = researcher(search, writer, waits.append)
+    claimed = claimed_run()
+
+    assert one.run(claimed) == "blocked"
+
+    assert waits == [5, 15]
+    assert (store.failed, store.saved, len(writer.calls)) == ([], [], 3)
+    assert one.run(claimed) == "finished"
+    assert len(search.queries) == 1
+
+
+def test_a_limit_that_passes_is_retried(store: Store) -> None:
+    writer = Writer(WriterLimited(429), draft())
+    waits: list[float] = []
+
+    assert researcher(Search(), writer, waits.append).run(claimed_run()) == "finished"
+
+    assert waits == [5]
+    assert (len(store.saved), store.failed, len(writer.calls)) == (1, [], 2)
+
+
+def researcher_of(server: LocalServer, sleep: Callable[[float], bool | None]) -> Researcher:
+    """A researcher whose writer asks `server`."""
+    writer = CommandCodeWriter("cc-test", MODEL, base_url=server.url, timeout=5)
+    return Researcher(sessionmaker(class_=Session), Search(), writer, CountingPace(), sleep=sleep)
+
+
 @pytest.mark.parametrize(
-    ("status", "message", "error_code"),
+    ("status", "message", "cause"),
     [
-        (429, "You have reached your API usage limits", "enforced_spend_limit_reached"),
-        (400, "You have reached your specified API usage limits", None),
+        (402, "You have reached the end of your balance.", "402"),
+        (429, "You've reached your 5-hour usage limit.", "AccountProblem"),
     ],
-    ids=["the tier's limit", "the organization's limit"],
+    ids=["no payment", "a usage limit"],
 )
-def test_a_spend_limit_blocks_and_its_message_is_not_logged(
+def test_an_account_problem_blocks_and_its_message_is_not_logged(
     store: Store,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
     status: int,
     message: str,
-    error_code: str | None,
+    cause: str,
 ) -> None:
     caplog.set_level(logging.INFO)
 
     with serving(monkeypatch) as serve:
-        server = serve(claude_error(status, message, error_code))
-        writer = ClaudeWriter("sk-ant-test", "claude-opus-5-6", base_url=server.url, timeout=5)
-        one = Researcher(
-            sessionmaker(class_=Session),
-            Search(),
-            writer,
-            CountingPace(),
-            sleep=lambda seconds: pytest.fail("retried"),
-        )
+        server = serve(error_answer(status, message))
+        one = researcher_of(server, lambda seconds: pytest.fail("retried"))
 
         assert one.run(claimed_run()) == "blocked"
 
-    assert "WriterBlocked, cause SpendLimit" in caplog.text
-    assert "You have reached" not in caplog.text
+    assert f"WriterBlocked, cause {cause}" in caplog.text
+    assert "reached" not in caplog.text
     assert (store.failed, len(server.requests)) == ([], 1)
+
+
+def test_an_unexplained_429_is_logged_as_a_limit(
+    store: Store, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    with serving(monkeypatch) as serve:
+        server = serve(error_answer(429, "Too many requests."))
+
+        assert researcher_of(server, lambda seconds: False).run(claimed_run()) == "blocked"
+
+    assert "WriterLimited, cause 429" in caplog.text
+    assert "Too many requests" not in caplog.text
+    assert (store.failed, len(server.requests)) == ([], 3)
 
 
 def test_a_database_error_while_saving_is_logged_by_type_only(

@@ -86,7 +86,7 @@ The frontend never opens a database connection. Neither the frontend nor the API
 | Sign-in | Our own code, Argon2id through `argon2-cffi` | See ADR-010 |
 | Job queue | Postgres, `enrichment_run` rows claimed with `for update skip locked` | No Redis and no queue library. The row that shows progress is also the job |
 | Web search | Geekflare, behind an adapter | The project owner has free credit. Another service needs one adapter file and two settings |
-| LLM | Claude, through `anthropic`. The model is a setting | The project owner picks it after comparing models on the same keywords |
+| LLM | commandcode.ai, through `anthropic`, whose format it accepts. The model is a setting | The project owner picks it after comparing models on the same keywords |
 | API types | `openapi-typescript`, `openapi-fetch` | The frontend fails its type check when the contract changes |
 | Mind map | React Flow (`@xyflow/react`) | MIT license. We build branch collapsing ourselves, because the ready-made example is in the paid Pro package |
 | Tests | Pytest, Vitest, Playwright | Backend against real Postgres, frontend units, and end-to-end |

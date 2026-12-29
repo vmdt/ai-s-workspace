@@ -13,7 +13,7 @@ from app.worker.search import PROVIDERS
 
 PASSWORD = "s3cret-password"
 SEARCH_KEY = "search-key-1f9c2e7b"
-AI_KEY = "sk-ant-test-6b1d0a9e"
+AI_KEY = "cc-test-6b1d0a9e"
 DATABASE = f"postgres://app:{PASSWORD}@db.test:5432/study"
 PREFIX = "Missing or invalid environment variables: "
 OPTIONAL = (
@@ -22,6 +22,7 @@ OPTIONAL = (
     "SEARCH_PROVIDER",
     "SEARCH_API_KEY",
     "SEARCH_REQUESTS_PER_SECOND",
+    "COMMANDCODE_API_KEY",
     "ANTHROPIC_API_KEY",
     "SUMMARY_MODEL",
 )
@@ -56,7 +57,7 @@ def switch_on(monkeypatch: pytest.MonkeyPatch, **values: str) -> None:
     for name, value in {
         "ENRICHMENT_ENABLED": "true",
         "SEARCH_API_KEY": SEARCH_KEY,
-        "ANTHROPIC_API_KEY": AI_KEY,
+        "COMMANDCODE_API_KEY": AI_KEY,
         **values,
     }.items():
         monkeypatch.setenv(name, value)
@@ -83,7 +84,7 @@ def test_the_defaults_leave_enrichment_off_without_keys() -> None:
     assert settings.search_requests_per_second == 1
     assert settings.summary_model == "claude-opus-5-6"
     assert settings.search_api_key.get_secret_value() == ""
-    assert settings.anthropic_api_key.get_secret_value() == ""
+    assert settings.commandcode_api_key.get_secret_value() == ""
 
 
 def test_off_it_needs_neither_keys_nor_a_known_provider(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -99,12 +100,12 @@ def test_on_with_both_keys_and_none_in_the_repr(monkeypatch: pytest.MonkeyPatch)
 
     assert settings.enrichment_enabled is True
     assert settings.search_api_key.get_secret_value() == SEARCH_KEY
-    assert settings.anthropic_api_key.get_secret_value() == AI_KEY
+    assert settings.commandcode_api_key.get_secret_value() == AI_KEY
     for secret in (SEARCH_KEY, AI_KEY, PASSWORD):
         assert secret not in f"{settings!r} {settings}"
 
 
-@pytest.mark.parametrize("name", ["SEARCH_API_KEY", "ANTHROPIC_API_KEY"])
+@pytest.mark.parametrize("name", ["SEARCH_API_KEY", "COMMANDCODE_API_KEY"])
 @pytest.mark.parametrize(
     "value",
     [None, "", "two words", "khoá", "line\nbreak", " padded "],
@@ -123,7 +124,21 @@ def test_on_each_key_is_required(
 
 
 def test_the_comparison_needs_the_keys_while_off() -> None:
-    assert error_message(keys_required=True) == f"{PREFIX}SEARCH_API_KEY, ANTHROPIC_API_KEY"
+    assert error_message(keys_required=True) == f"{PREFIX}SEARCH_API_KEY, COMMANDCODE_API_KEY"
+
+
+def test_the_key_of_another_ai_service_is_not_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    switch_on(monkeypatch)
+    monkeypatch.delenv("COMMANDCODE_API_KEY")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", AI_KEY)
+
+    assert error_message() == PREFIX + "COMMANDCODE_API_KEY"
+
+    monkeypatch.setenv("ENRICHMENT_ENABLED", "false")
+    settings = load_worker_settings()
+    assert settings.commandcode_api_key.get_secret_value() == ""
+    assert AI_KEY not in settings.model_dump().values()
+    assert "anthropic_api_key" not in type(settings).model_fields
 
 
 @pytest.mark.parametrize("provider", ["brave", "", SEARCH_KEY], ids=["brave", "empty", "a key"])
@@ -219,7 +234,7 @@ def test_each_setting_reaches_its_part(monkeypatch: pytest.MonkeyPatch) -> None:
         return "researcher"
 
     monkeypatch.setitem(PROVIDERS, "geekflare", lambda key: ("search", key))
-    monkeypatch.setattr(worker_main, "ClaudeWriter", lambda key, model: ("writer", key, model))
+    monkeypatch.setattr(worker_main, "CommandCodeWriter", lambda key, model: ("writer", key, model))
     monkeypatch.setattr(worker_main, "Pace", pace)
     monkeypatch.setattr(worker_main, "Researcher", researcher)
     monkeypatch.setattr(worker_main, "Worker", Worker)

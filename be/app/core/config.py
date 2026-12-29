@@ -62,7 +62,7 @@ class WorkerSettings(_DatabaseSettings):
     # All runs share this pace. A slower one could keep a run waiting for longer than the 300
     # seconds that its claim lasts.
     search_requests_per_second: float = Field(default=1, ge=0.5, allow_inf_nan=False)
-    anthropic_api_key: SecretStr = SecretStr("")
+    commandcode_api_key: SecretStr = SecretStr("")
     summary_model: str = Field(default="claude-opus-5-6", min_length=1)
 
 
@@ -82,8 +82,8 @@ def load_worker_settings(*, keys_required: bool = False) -> WorkerSettings:
             invalid.append(f"SEARCH_PROVIDER (known: {', '.join(PROVIDERS)})")
         if not _is_key(settings.search_api_key):
             invalid.append("SEARCH_API_KEY")
-        if not _is_key(settings.anthropic_api_key):
-            invalid.append("ANTHROPIC_API_KEY")
+        if not _is_key(settings.commandcode_api_key):
+            invalid.append("COMMANDCODE_API_KEY")
         if invalid:
             raise _config_error(invalid)
     return settings

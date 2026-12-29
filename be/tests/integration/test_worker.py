@@ -42,7 +42,13 @@ from app.worker.search import (
     SearchRejected,
     SearchUnavailable,
 )
-from app.worker.writer import ClaudeWriter, Draft, Writer, WriterBlocked
+from app.worker.writer import (
+    CommandCodeWriter,
+    Draft,
+    Writer,
+    WriterBlocked,
+    WriterLimited,
+)
 from tests.conftest import APP_URL, Account, make_account
 from tests.integration.enrichment_support import queue, row
 from tests.integration.label_support import CREATED_AT, table
@@ -51,10 +57,10 @@ from tests.integration.test_keywords import post_keyword, sign_in_as
 from tests.support.services import (
     Answer,
     Received,
-    claude_definition,
-    claude_error,
-    claude_message,
+    definition_answer,
+    error_answer,
     json_answer,
+    message_answer,
     search_answer,
     serving,
 )
@@ -409,6 +415,43 @@ def test_a_blocked_service(
     else:
         assert sorted(set(searches.queries)) == keywords
         assert len(searches.queries) == 18
+
+
+def test_a_limit_that_stays_returns_the_run_and_pauses(
+    harness: Harness, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    owner = make_account(harness.db)
+    [run_id] = harness.queue(owner, "osmosis")
+    tries: list[float] = []
+    during_the_pause: list[dict[str, Any]] = []
+
+    def write(keyword: str, pages: list[Page]) -> Draft:
+        tries.append(harness.clock.now)
+        # The first run uses up its three tries.
+        if len(tries) <= 3:
+            raise WriterLimited(429)
+        return draft_for(keyword, pages)
+
+    finished = harness.finished(1)
+
+    def done() -> bool:
+        if harness.clock.now > 800 and not during_the_pause:
+            wait_until(lambda: harness.runs()[run_id]["state"] == "queued")
+            during_the_pause.append(harness.runs()[run_id])
+        return harness.clock.now > 900 and finished()
+
+    service = Search()
+    harness.work_until(done, service, Writes(write))
+
+    [paused] = during_the_pause
+    assert outcome_of(paused) == ("queued", None, 0)
+    assert paused["claim_token"] is None
+    assert "No new runs for 15 minutes" in caplog.messages
+    assert len(tries) == 4
+    assert tries[3] >= tries[2] + 900
+    assert outcome_of(harness.runs()[run_id]) == ("succeeded", None, 1)
+    assert service.queries == ["osmosis"]
 
 
 def test_a_run_from_before_the_pause_does_not_end_it(harness: Harness) -> None:
@@ -820,7 +863,7 @@ def test_logs(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(logging.DEBUG)
-    search_key, ai_key = "search-key-1f9c2e7b", "sk-ant-test-6b1d0a9e"
+    search_key, ai_key = "search-key-1f9c2e7b", "cc-test-6b1d0a9e"
     owner = make_account(harness.db)
     names = ["fine", "down", "refused", "rejected", "broken", "unsaved", "blocked"]
     keywords = [f"{name} secretkeyword" for name in names]
@@ -840,16 +883,16 @@ def test_logs(
             }
         )
 
-    def answer_claude(request: Received) -> Answer:
+    def answer_writer(request: Received) -> Answer:
         keyword = json.loads(request.json()["messages"][0]["content"])["keyword"]
         if keyword.startswith("refused"):
-            return claude_message(echo, stop_reason="refusal")
+            return message_answer(echo, stop_reason="refusal")
         if keyword.startswith("rejected"):
-            return claude_error(400, echo)
+            return error_answer(400, echo)
         if keyword.startswith("blocked") and not blocked:
             blocked.append(keyword)
-            return claude_error(401, echo)
-        return claude_definition(f"secretdefinition {keyword}", [1])
+            return error_answer(401, echo)
+        return definition_answer(f"secretdefinition {keyword}", [1])
 
     def start_writing(db: Session, user_id: uuid.UUID, run_id: uuid.UUID, token: uuid.UUID) -> bool:
         if run_id == run_ids["broken"]:
@@ -866,8 +909,8 @@ def test_logs(
 
     with serving(monkeypatch) as serve:
         search = GeekflareSearch(search_key, base_url=serve(answer_search).url, timeout=5)
-        writer = ClaudeWriter(
-            ai_key, "claude-opus-5-6", base_url=serve(answer_claude).url, timeout=5
+        writer = CommandCodeWriter(
+            ai_key, "claude-opus-5-6", base_url=serve(answer_writer).url, timeout=5
         )
         # All but the one whose result cannot be saved, which stays claimed. The refused account
         # causes a pause, so the runs are only read after it.
@@ -910,7 +953,7 @@ def test_the_process(settings: Settings, number: signal.Signals) -> None:
         "SEARCH_PROVIDER": "geekflare",
         "SEARCH_API_KEY": "",
         "SEARCH_REQUESTS_PER_SECOND": "1",
-        "ANTHROPIC_API_KEY": "",
+        "COMMANDCODE_API_KEY": "",
         "SUMMARY_MODEL": "claude-opus-5-6",
     }
     process = subprocess.Popen(

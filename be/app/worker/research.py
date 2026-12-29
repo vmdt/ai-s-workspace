@@ -35,6 +35,7 @@ from app.worker.writer import (
     Draft,
     Writer,
     WriterBlocked,
+    WriterLimited,
     WriterRefused,
     WriterRejected,
     WriterUnavailable,
@@ -114,7 +115,8 @@ class Researcher:
                 if not start_writing(db, claimed.user_id, claimed.id, claimed.token):
                     return "lost"
             summary = write_summary(self._writer, self._sleep, keyword, pages, label)
-        except (SearchBlocked, WriterBlocked) as error:
+        # Before `_FAILURES`, where a limit would count as any other unavailable service.
+        except (SearchBlocked, WriterBlocked, WriterLimited) as error:
             _log_error(label, error)
             if pages is not None:
                 self._kept_pages[claimed.id] = pages

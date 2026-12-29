@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "project": "ai-study-workspace",
-  "revision": 32,
-  "updatedAt": "2026-12-29T05:43:41.148275Z",
+  "revision": 35,
+  "updatedAt": "2026-12-29T06:53:01.434510Z",
   "requiredChecks": [
     "make check"
   ],
@@ -57,9 +57,9 @@
       "title": "Enrich keywords automatically and show progress (US-ENR-01)",
       "kind": "feature",
       "status": "done",
-      "summary": "Built and checked on feat/keyword-enrichment, not pushed. Enrichment stays off until the project owner adds both keys and compares the models.",
+      "summary": "Rework done on feat/keyword-enrichment, not pushed: definitions are written through commandcode.ai. Enrichment stays off until the project owner adds both keys, checks the service's terms and compares the models.",
       "owner": "",
-      "updatedAt": "2026-12-29T05:43:41.148275Z"
+      "updatedAt": "2026-12-29T06:53:01.434510Z"
     }
   ]
 }

@@ -22,7 +22,7 @@ You need Node 24 (`nvm install`), `uv` and a running Docker.
 
 In `be/`:
 - Manage accounts: `uv run python -m app.cli user-create --email <email> --name <name>`, `uv run python -m app.cli user-reset-password --email <email>`
-- Compare Claude models: `uv run python -m app.worker.compare --file <keywords> --models <a,b>`. It costs money and search credits, so only the project owner runs it.
+- Compare AI models: `uv run python -m app.worker.compare --file <keywords> --models <a,b>`. It costs money and search credits, so only the project owner runs it.
 - Test one file: `uv run pytest <path>`
 - Create a migration: `uv run alembic revision --autogenerate -m "<message>"`, then review it
 
@@ -33,7 +33,7 @@ In `fe/`:
 ## Architecture
 - `be/app/api/`: HTTP routes. Get data only through `be/app/services/`.
 - `be/app/services/`: business rules and all queries on users' data.
-- `be/app/worker/`: takes queued keywords, searches the web through an adapter, writes definitions with Claude, and saves them through `be/app/services/`. A new search service needs one adapter file and one line in `PROVIDERS` in `search.py`.
+- `be/app/worker/`: takes queued keywords, searches the web through an adapter, writes definitions through commandcode.ai, and saves them through `be/app/services/`. A new search service needs one adapter file and one line in `PROVIDERS` in `search.py`.
 - `be/app/db/`, `be/app/core/`: tables and database sessions; configuration, passwords and tokens.
 - `be/app/cli/`: account commands, sample data and the OpenAPI export.
 - `be/migrations/`: Alembic migrations. Never edit one that has been committed; create a new one.

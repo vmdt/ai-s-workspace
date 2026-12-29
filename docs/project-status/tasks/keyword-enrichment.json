@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 32,
+  "revision": 35,
   "id": "keyword-enrichment",
   "title": "Enrich keywords automatically and show progress (US-ENR-01)",
   "kind": "feature",
   "status": "done",
-  "summary": "Built and checked on feat/keyword-enrichment, not pushed. Enrichment stays off until the project owner adds both keys and compares the models.",
+  "summary": "Rework done on feat/keyword-enrichment, not pushed: definitions are written through commandcode.ai. Enrichment stays off until the project owner adds both keys, checks the service's terms and compares the models.",
   "owner": "",
   "artifacts": [
     {
@@ -20,21 +20,15 @@
   "verification": [
     {
       "command": "make check",
-      "result": "failed",
-      "summary": "First run: 7 of 76 browser tests failed (slow test account setup, a race in a test, low memory)",
-      "at": "2026-12-29T05:43:41.148275Z"
-    },
-    {
-      "command": "make check",
       "result": "passed",
-      "summary": "Exit 0 on the code of 40d9739: 728 backend, 257 unit and 76 browser tests, 0 failed",
-      "at": "2026-12-29T05:43:41.148275Z"
+      "summary": "Exit 0 on 2026-12-29: 963 pytest, 257 vitest, 76 Playwright passed; lint, types and API contract OK. An earlier run failed on two browser tests that passed their time limit; fixed.",
+      "at": "2026-12-29T06:53:01.434510Z"
     }
   ],
   "blockedReason": "",
-  "completionNote": "All three acceptance criteria are covered by browser tests. The final review found no Critical or Important issues. NFR-02 is unproven until the model comparison runs with real keys. Existing development databases need make db once.",
+  "completionNote": "commandcode.ai replaces Anthropic's API behind the same writer interface. Reviewed: 0 critical, 1 important fixed. No real call has been made; NFR-02 is still unproven.",
   "createdAt": "2026-12-27T06:38:08.834829Z",
-  "updatedAt": "2026-12-29T05:43:41.148275Z",
+  "updatedAt": "2026-12-29T06:53:01.434510Z",
   "history": [
     {
       "at": "2026-12-27T06:38:08.834829Z",
@@ -149,6 +143,43 @@
           "result": "passed",
           "summary": "Exit 0 on the code of 40d9739: 728 backend, 257 unit and 76 browser tests, 0 failed",
           "at": "2026-12-29T05:43:41.148275Z"
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T06:14:18.793617Z",
+      "source": "project-status",
+      "note": "Rework requested by the project owner: switch the summary model to commandcode.ai. Same task, not a new one.",
+      "from": "done",
+      "to": "spec",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T06:18:43.096658Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Rework design approved by the project owner on 2026-12-29; spec section 7 and plan Task 6 updated.",
+      "from": "spec",
+      "to": "implementing",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T06:53:01.434510Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Rework finished.",
+      "from": "implementing",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "make check",
+          "result": "passed",
+          "summary": "Exit 0 on 2026-12-29: 963 pytest, 257 vitest, 76 Playwright passed; lint, types and API contract OK. An earlier run failed on two browser tests that passed their time limit; fixed.",
+          "at": "2026-12-29T06:53:01.434510Z"
         }
       ],
       "artifacts": []

@@ -11,15 +11,19 @@ from pathlib import Path
 from app.core.config import ConfigError, load_worker_settings
 from app.worker.research import NoSources, Sleep, Summary, find_pages, write_summary
 from app.worker.search import PROVIDERS, Pace, SearchBlocked, SearchProvider, ServiceError
-from app.worker.writer import ClaudeWriter, Writer, WriterBlocked
+from app.worker.writer import CommandCodeWriter, Writer, WriterBlocked, WriterLimited
 
 TARGET_SECONDS = 60
 
-# US dollars per million tokens, input and output, read on 2026-12-10.
+# US dollars per million tokens, input and output: commandcode.ai's list prices on 2026-12-29.
 PRICES = {
     "claude-opus-5-6": (4.0, 20.0),
     "claude-sonnet-5-6": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
+    # Its peak price. At other times it is half of this.
+    "deepseek/deepseek-v4-flash": (0.30, 1.20),
+    "z-ai/glm-5.3-flash": (0.15, 0.50),
+    "moonshotai/Kimi-K3": (3.0, 15.0),
 }
 
 
@@ -70,12 +74,12 @@ def compare(
             try:
                 summary = write_summary(writers[model], sleep, keyword, pages, "Comparison")
             except (ServiceError, NoSources) as error:
-                tally.blocked = isinstance(error, WriterBlocked)
+                tally.blocked = isinstance(error, (WriterBlocked, WriterLimited))
                 print(f"-- {model}\nFailed: {_describe(error)}\n")
                 continue
             # What a learner would wait: the shared search and this model's writing.
             seconds = search_seconds + clock() - started
-            cost = _cost(summary)
+            cost = _cost(model, summary)
             tally.seconds.append(seconds)
             tally.costs.append(cost)
             _print_summary(model, summary, seconds, cost)
@@ -84,9 +88,8 @@ def compare(
     return 1 if search_blocked or all(tally.blocked for tally in tallies.values()) else 0
 
 
-def _cost(summary: Summary) -> float | None:
-    # The model that answered, which can be a fallback with another price.
-    prices = PRICES.get(summary.draft.model)
+def _cost(model: str, summary: Summary) -> float | None:
+    prices = PRICES.get(model)
     if prices is None:
         return None
     draft = summary.draft
@@ -163,12 +166,12 @@ def main(argv: Sequence[str]) -> int:
         print("The keyword file is empty.", file=sys.stderr)
         return 1
 
-    anthropic_key = settings.anthropic_api_key.get_secret_value()
+    writer_key = settings.commandcode_api_key.get_secret_value()
     return compare(
         keywords,
         args.models,
         PROVIDERS[settings.search_provider](settings.search_api_key.get_secret_value()),
-        lambda model: ClaudeWriter(anthropic_key, model),
+        lambda model: CommandCodeWriter(writer_key, model),
         Pace(settings.search_requests_per_second),
     )
 

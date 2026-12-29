@@ -52,8 +52,8 @@ def search_answer(*results: object) -> Answer:
     return json_answer({"data": list(results)})
 
 
-def claude_message(*texts: str, stop_reason: str | None = "end_turn", model: str = MODEL) -> Answer:
-    """What Claude answers: one text block for each of `texts`."""
+def message_answer(*texts: str, stop_reason: str | None = "end_turn", model: str = MODEL) -> Answer:
+    """What the AI service answers: one text block for each of `texts`."""
     return json_answer(
         {
             "id": "msg_test",
@@ -68,16 +68,16 @@ def claude_message(*texts: str, stop_reason: str | None = "end_turn", model: str
     )
 
 
-def claude_definition(definition: str, source_numbers: list[int]) -> Answer:
-    return claude_message(
+def definition_answer(definition: str, source_numbers: list[int]) -> Answer:
+    return message_answer(
         json.dumps({"definition": definition, "source_numbers": source_numbers}),
     )
 
 
-def claude_error(status: int, message: str, error_code: str | None = None) -> Answer:
+def error_answer(status: int, message: str, code: str | None = None) -> Answer:
     error: dict[str, Any] = {"type": "api_error", "message": message}
-    if error_code is not None:
-        error["details"] = {"error_code": error_code}
+    if code is not None:
+        error["code"] = code
     return json_answer({"type": "error", "error": error, "request_id": "req_test"}, status)
 
 

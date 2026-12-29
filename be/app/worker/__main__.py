@@ -9,7 +9,7 @@ from app.db.session import make_engine, make_session_factory
 from app.worker.loop import Worker
 from app.worker.research import Researcher
 from app.worker.search import PROVIDERS, Pace
-from app.worker.writer import ClaudeWriter
+from app.worker.writer import CommandCodeWriter
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def _work(settings: WorkerSettings, stop: threading.Event) -> None:
     researcher = Researcher(
         session_factory,
         PROVIDERS[settings.search_provider](settings.search_api_key.get_secret_value()),
-        ClaudeWriter(settings.anthropic_api_key.get_secret_value(), settings.summary_model),
+        CommandCodeWriter(settings.commandcode_api_key.get_secret_value(), settings.summary_model),
         Pace(settings.search_requests_per_second, sleep=stop.wait),
         sleep=stop.wait,
     )

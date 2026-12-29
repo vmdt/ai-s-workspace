@@ -6,13 +6,13 @@
 
 **Goal:** After a learner saves a keyword, research starts by itself, its progress shows without a reload, and it ends in a short definition with real sources. The search service can be replaced with one adapter file and two settings.
 
-**Architecture:** `create_keyword` saves an `enrichment_run` row in the same transaction. A separate worker process claims rows, searches through an adapter, writes with Claude, and saves the result through user-scoped services. Server components render progress; one small client component polls and refreshes the page.
+**Architecture:** `create_keyword` saves an `enrichment_run` row in the same transaction. A separate worker process claims rows, searches through an adapter, writes through commandcode.ai, and saves the result through user-scoped services. Server components render progress; one small client component polls and refreshes the page.
 
 **Tech Stack:** Python 3.14, FastAPI, SQLAlchemy 2.1, Alembic, Postgres 18, `anthropic`, `httpx2`; Next.js 16.5, React 19, Tailwind CSS 4, `openapi-fetch`; Pytest, Vitest, Playwright.
 
 **Spec:** [docs/specs/2026-12-27-keyword-enrichment.md](../specs/2026-12-27-keyword-enrichment.md), approved 2026-12-27. It holds the exact UI copy (section 4), the rules (5), the adapter (6), the writer (7), the API and settings (8) and the data (9). Briefs quote them verbatim.
 
-**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29. All tasks done on 2026-12-29. Open for the project owner: the model comparison (NFR-02).
+**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29. All tasks done on 2026-12-29. Task 6 is a rework approved the same day: it replaces Anthropic's own API with commandcode.ai, and where it differs from Tasks 2 and 5, Task 6 counts. Open for the project owner: the model comparison (NFR-02).
 
 ## Global Constraints
 
@@ -54,7 +54,7 @@ Cases the spec implies but does not list. Each has a test in the task named.
 | `be/app/worker/research.py` | Create | One run from search to result, with retries |
 | `be/app/worker/search.py` | Create | The interface, its errors, the known adapters, the pace |
 | `be/app/worker/geekflare.py` | Create | The Geekflare adapter |
-| `be/app/worker/writer.py` | Create | The writer interface and Claude |
+| `be/app/worker/writer.py` | Create | The writer interface and commandcode.ai |
 | `be/app/worker/compare.py` | Create | The comparison command |
 | `be/pyproject.toml`, `be/uv.lock`, `be/.env.example`, `Makefile` | Modify | Dependencies, settings, third process |
 | `docs/design/keyword-enrichment/code.html` | Create | UI prototype |
@@ -276,3 +276,32 @@ Cases the spec implies but does not list. Each has a test in the task named.
 - [x] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
 - [x] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the keyword enrichment results`.
 - [x] **Step 5:** Report to the project owner and ask how to integrate the branch. Tell them what only they can do: run `make db`, add the new settings and both keys to `be/.env`, run the comparison, and choose the model. Until its result is in the spec, NFR-02 is unproven and enrichment stays off for the group.
+
+---
+
+### Task 6: Rework, write through commandcode.ai
+
+Spec rules 7 and 17 and sections 7, 8 and 11, as changed on 2026-12-29.
+
+**Files:** `writer.py`, `research.py`, `compare.py` and `__main__.py` in `be/app/worker/`, `be/app/core/config.py`, `be/.env.example`. Tests: `test_writer.py`, `test_research.py`, `test_worker_settings.py`, `test_compare.py`, `be/tests/integration/test_worker.py`, `be/tests/support/services.py`.
+
+**Interfaces:**
+
+- `CommandCodeWriter(api_key: str, model: str, base_url: str = "https://api.commandcode.ai/provider", timeout: float = 40.0)` replaces `ClaudeWriter`. The library adds `/v1/messages`.
+- `WriterLimited(WriterUnavailable)` is new, for 429. It is retried like its parent. When it is still there after the last try, `Researcher.run` returns `blocked`, and the comparison stops using that model.
+- `WorkerSettings.commandcode_api_key` (`COMMANDCODE_API_KEY`) replaces `anthropic_api_key`.
+
+**Decisions:**
+
+- The request goes through `client.messages.create`, not `beta`, with only `model`, `max_tokens` 8,000, `system` and `messages`, and the headers `CommandCode-Session-Id` (a new `uuid4`) and `x-cmd-zdr: 1`.
+- No `ANTHROPIC_*` variable changes the address, the key or a header, and no profile stored by Anthropic's tools is used. The library's tracing is off, and redirects are not followed.
+- The instructions end with the exact JSON shape. One code fence around the whole answer is removed before the check. Nothing else is repaired.
+- An answer without `content`, `usage` or `stop_reason` is `WriterUnavailable`, not an unexpected error. A missing model name is replaced with the requested one.
+- Errors follow the table in spec section 7. A code is read from `error.code`, or found in the message. The words looked for are `credit`, `usage limit`, `upgrade`, `unsupported model`, `session id` and `region`, without regard to case, only for 400, 403 and 429. A word or code in the message does not count when the request contains it. The cause that is logged is the status or a name from our own list, never text from the service.
+- The comparison counts the price of the requested model, because no fallback answers in its place. Prices are commandcode.ai's list prices, read on 2026-12-29.
+
+- [x] **Step 1:** Write the code. `uv run ruff check && uv run ruff format --check && uv run mypy` pass. No dependency changes.
+- [x] **Step 2:** Tests: the two headers, a different session each time, and exactly four body fields; every row of the error table; both error shapes; each word; a 429 that stays returns the run and pauses the worker, and one that passes does not; a code fence; missing fields; no `ANTHROPIC_*` value reaches the server; the setting's name; the comparison's prices. `uv run pytest` passes.
+- [x] **Step 3:** `opus-medium` reviews the diff against the spec and `REVIEW.md`. Two fix rounds at most.
+- [x] **Step 4:** `haiku-xhigh` runs `make check` on the final code, three runs at most in total, then reports the result either way. Run 1 failed: two long browser tests of `categories.spec.ts` passed their 10-second limit by about a second, with no step hanging. They now use `test.slow()`. Run 2 passed.
+- [x] **Step 5:** Commit `feat: write definitions through commandcode.ai`, then record `done`.

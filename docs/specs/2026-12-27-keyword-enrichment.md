@@ -2,7 +2,7 @@
 
 **Tracking ID:** keyword-enrichment
 
-Date: 2026-12-27. Status: approved by the project owner on 2026-12-27, built on 2026-12-29. The model comparison (NFR-02) is still open.
+Date: 2026-12-27. Status: approved by the project owner on 2026-12-27, built on 2026-12-29. Rework approved and built on 2026-12-29: definitions are written through commandcode.ai instead of Anthropic's own API (section 7). The model comparison (NFR-02) is still open.
 Story: [US-ENR-01 in Notion](https://app.notion.com/p/44147eb4cb2181fcbca2da762a966120). Requirements: FR-ENR-01, NFR-02, NFR-05, BR-02, BR-03, BR-05. Confirmed assumption: AS-02.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md), section 8.
 
@@ -45,9 +45,17 @@ US-ENR-05 must still be finished before the group gets AI.
 
 | Approach | Trade-off |
 | --- | --- |
-| **A search service behind an adapter, then Claude writes (chosen by the project owner)** | Two accounts. The search service can be replaced alone, and the model gets no tools while it reads untrusted pages |
+| **A search service behind an adapter, then a model writes (chosen by the project owner)** | Two accounts. The search service can be replaced alone, and the model gets no tools while it reads untrusted pages |
 | Claude searches with its built-in tool | One account, but search and writing can no longer be replaced separately, and the model gets a tool |
-| Geekflare's `groundedAnswer`, which returns an answer with sources | No Claude account. But the answer has no fixed structure, its language cannot be set, and the AI provider is not named. US-ENR-02 could not build on it |
+| Geekflare's `groundedAnswer`, which returns an answer with sources | One account. But the answer has no fixed structure, its language cannot be set, and the AI provider is not named. US-ENR-02 could not build on it |
+
+**Who runs the model** (rework, 2026-12-29)
+
+| Approach | Trade-off |
+| --- | --- |
+| **commandcode.ai's API, in the format of Anthropic's (chosen by the project owner)** | One key for Claude and several open models, and the same library. But one more company sees the texts, and its documents promise neither a fixed answer format nor a fallback for refusals |
+| Anthropic's own API, as first built | Enforces the answer format and has a fallback for refusals, but offers only Claude |
+| Both, chosen by a setting | Two sets of errors and tests to maintain, for a choice nobody asked for |
 
 **How a search service is replaced**
 
@@ -131,7 +139,7 @@ A section "Định nghĩa" under the date added.
 4. **Order:** first saved, first run, across all accounts. Five run at the same time.
 5. **One failure stays alone:** an error in one run never stops or changes another.
 6. **Automatic retry:** search and writing each get 3 tries, waiting 5 and then 15 seconds. A failed writing step does not search again. Only errors that may pass are retried. A request that a service rejects as invalid fails at once with `REQUEST_REJECTED`, so one bad keyword cannot hold up the queue.
-7. **Problems that are not the keyword's fault:** a wrong key, no credit left, a forbidden plan or an unknown model does not fail the run. It goes back to its place in the queue, the worker logs the cause and takes no new work for 15 minutes. It then tries a single run, and returns to five only when that run gets past the problem. Pages already found for a returned run stay in the worker's memory, so a problem with Claude does not spend search credits again. After a restart they are searched again.
+7. **Problems that are not the keyword's fault:** a wrong key, no credit left, a forbidden plan or an unknown model does not fail the run. Neither does a rate or usage limit of the writing service that is still there after the 3 tries. It goes back to its place in the queue, the worker logs the cause and takes no new work for 15 minutes. It then tries a single run, and returns to five only when that run gets past the problem. Pages already found for a returned run stay in the worker's memory, so a problem with the writer does not spend search credits again. After a restart they are searched again.
 8. **Daily limit:** when the runs first started since midnight in Vietnam reach `ENRICHMENT_DAILY_LIMIT`, runs that have not started wait in the queue until the next midnight. A run that had already started may continue, and is not counted again. Counting and claiming happen one at a time, so parallel claims cannot pass the limit.
 9. **No duplicate work:** a keyword has at most one unfinished run, and a run has at most one summary.
 10. **Crash:** a worker holds a run for 5 minutes at most, longer than the slowest possible run. After that another claim may continue it from the beginning. A worker that lost its claim cannot save anything. After 3 claims the run fails with `INTERRUPTED`.
@@ -141,7 +149,7 @@ A section "Định nghĩa" under the date added.
 14. **AS-02:** the definition is in Vietnamese, keeps original technical terms, has 2 to 4 sentences, and at most 1,000 characters. A longer one counts as an invalid answer and is retried. If a word has several meanings, it describes the one its sources support best, until US-ENR-02.
 15. **BR-02:** the worker writes only `enrichment_run`, `summary`, `source` and `keyword.current_summary_id`.
 16. **Ownership:** someone else's keyword gives the same `NOT_FOUND` as a missing one. Progress lists only the user's own runs.
-17. **What leaves the app:** only the keyword goes to the search service. The keyword and page texts go to Claude. No name, email or account ID is sent. Logs contain run IDs, durations and error types, never keys, keywords or page text.
+17. **What leaves the app:** only the keyword goes to the search service. The keyword and page texts go to commandcode.ai, which passes them to the company that runs the model. Every request asks for zero data retention. No name, email, account ID or run ID is sent. Logs contain run IDs, durations and error types, never keys, keywords or page text.
 
 ## 6. Search adapter
 
@@ -180,13 +188,31 @@ Checked on 2026-12-27 in the [search reference](https://docs.geekflare.com/endpo
 - The privacy policy does not mention training on search queries.
 - A free account that is unused for 90 days may be deleted.
 
-## 7. Writing with Claude
+## 7. Writing with commandcode.ai
 
-- One request per run, with structured output and no tools, through Anthropic's Python library. The answer holds the definition and the numbers of the sources it used.
-- The writer sits behind an interface of its own, for tests and for a later change of provider. Only Claude is built.
-- `SUMMARY_MODEL` chooses the model. It starts as `claude-opus-5-6`, and the project owner decides after the comparison. This model requires Anthropic to keep requests for 30 days.
+Facts about the service were read on 2026-12-29 in its [API](https://commandcode.ai/docs/provider), [prices and limits](https://commandcode.ai/docs/resources/pricing-limits), [terms](https://commandcode.ai/terms) and [privacy](https://commandcode.ai/privacy) pages.
+
+- One request per run, without tools, to `https://api.commandcode.ai/provider/v1/messages`. It has the format of Anthropic's API, so Anthropic's Python library sends it. The answer holds the definition and the numbers of the sources it used.
+- The writer sits behind an interface of its own, for tests and for a later change of provider. Only commandcode.ai is built.
+- `SUMMARY_MODEL` chooses the model, by its commandcode.ai ID. It starts as `claude-opus-5-6`, and the project owner decides after the comparison. Only models that answer at `/messages` work: Claude and some open models such as DeepSeek, GLM and Kimi, but not GPT or Gemini.
+- **Format:** the service does not document an enforced format, so the instructions ask for one JSON object and the worker checks it. A code fence around the object is accepted. Only documented fields are sent, so no effort level and no fallback for refusals.
+- **Session:** the service requires a `CommandCode-Session-Id`. Each request gets a new random one, because each is a conversation of its own.
+- **Retention:** each request carries `x-cmd-zdr: 1`. Without it the service keeps requests for up to 30 days. A model that cannot honour it is refused with 422. The service's pages do not say how this works for Claude Opus 5.6, for which Anthropic requires 30 days.
+- **Keys:** only `COMMANDCODE_API_KEY` is sent. Anthropic's library also reads keys, tokens and headers from the environment, and none of them may reach commandcode.ai. Redirects are not followed.
 - The library's own retries are off, so rule 6 is the only one that counts.
-- An overload, a rate limit, a timeout, a cut-off answer or one that does not match the schema may pass. A wrong key, no credit or an unknown model follows rule 7. Any other request that Claude rejects as invalid fails with `REQUEST_REJECTED`. A refusal fails with `AI_REFUSED`. Where the model supports it, Anthropic's own fallback for refusals is on.
+
+| Answer | Meaning |
+| --- | --- |
+| A timeout, a dropped connection, a redirect, 408, 409, 5xx, a cut-off answer, or one that does not have the format | May pass, rule 6 |
+| Any other 429 | May pass. After the third try, rule 7 |
+| 401, 402, 404, 422, or a 400, 403 or 429 that names an unknown model, a missing session, a plan upgrade, a region, credit, a usage limit or no provider without retention | Rule 7, without another try |
+| A refusal by the model, or 400 or 403 with `content_policy_refused` or `upstream_refused` | `AI_REFUSED` |
+| Any other answer from 400 to 499, an unexplained 403 included | `REQUEST_REJECTED` |
+
+- The service does not document its answer when credit or a plan's limit runs out, so the worker also looks for those words in the error. It ignores a word or code in that text if the request itself contains it, because the service may quote the request. It never logs that text.
+- An unexplained 403 fails only its own run. If it paused the worker instead, one keyword that the service refuses could hold up the queue for ever.
+
+**Before the group uses it,** the project owner checks two things. The terms allow use for "internal business or personal purposes" but not "for the benefit of a third party", and no page says whether an app with invited users is allowed: ask support@commandcode.ai. And the Go plan has no access to this API.
 
 **Time limits:** 20 seconds for a search and 40 for writing. The architecture says 10 for a search, but here it also reads three pages. Each limit covers the whole request. NFR-02 asks for 60 seconds from the start of processing in 90% of runs, so most runs must succeed on the first try.
 
@@ -209,15 +235,16 @@ This changes the contract, so approving this spec approves the change.
 | `SEARCH_PROVIDER` | Worker | `geekflare` |
 | `SEARCH_API_KEY` | Worker | None |
 | `SEARCH_REQUESTS_PER_SECOND` | Worker | `1` |
-| `ANTHROPIC_API_KEY` | Worker | None |
+| `COMMANDCODE_API_KEY` | Worker | None |
 | `SUMMARY_MODEL` | Worker | `claude-opus-5-6` |
 
 - The limit of 20 a day keeps a month of free search credits from being used up in a day or two. Raise it with a paid plan.
 - When enrichment is off, the worker says so and waits without doing anything, so `make dev` works without keys.
 - When it is on and a key is missing, the worker stops at start and names the setting, never its value.
 - The API never loads the keys.
+- `ANTHROPIC_API_KEY`, used before the rework, is no longer read.
 
-**New dependencies in `be/`,** also approved with this spec: `anthropic`, and `httpx2` for the search request. `anthropic` already brings `httpx2` with it.
+**New dependencies in `be/`,** also approved with this spec: `anthropic`, and `httpx2` for the search request. `anthropic` already brings `httpx2` with it. The rework adds none.
 
 ## 9. Data
 
@@ -274,13 +301,13 @@ Tests never call a real service. The worker runs with stand-ins for search and w
 | Data isolation | Integration: B never sees A's runs, summary or sources in any endpoint. A service call with the wrong `user_id` changes nothing |
 | Database guard | Integration: a run, summary or source that connects two accounts is refused |
 | Retry | Unit, with a fake clock: 5 and 15 seconds, 3 tries, no second search after a writing error |
-| Not the keyword's fault | Integration: no credit and a wrong key put the run back in its place and pause the worker. After the pause one run is tried, and a problem with Claude causes no second search |
+| Not the keyword's fault | Integration: no credit and a wrong key put the run back in its place and pause the worker. After the pause one run is tried, and a rate limit that stays does the same, and a problem with the writer causes no second search |
 | One bad keyword | Integration: a rejected request fails that run at once, and the next one runs |
 | Daily limit | Integration: the limit is reached, midnight in Vietnam, a retry is not counted twice, a started run may continue, and parallel claims do not pass the limit |
 | Crash and stop | Integration: a claim that ran out is taken again, the old worker cannot save, three claims fail, stopping puts runs back |
 | Same time | Integration: two claims never take the same run |
 | Adapters | One shared set of tests that every adapter must pass, run against Geekflare with recorded example responses and against the stand-in. Geekflare also: each status code, missing content, HTML and Markdown |
-| Writer | Unit, against a fake server: a valid answer, a schema failure, a cut-off answer, a refusal, an overload, a wrong key |
+| Writer | Unit, against a fake server: a valid answer, with and without a code fence, a wrong format, a cut-off answer, a refusal, an overload, a wrong key, no credit, each row of the table in section 7, the two headers, and no key or header from the environment |
 | Settings | Unit: off, on without a key, an unknown provider. No message or log contains a key |
 | Links and switch | Integration: a link gets no run, and neither does a keyword saved while enrichment is off |
 | Asking for progress | Unit, with a fake clock: every 3 seconds, stops when finished, pauses when hidden, survives an error, stops when signed out. E2E: an open category edit survives a refresh |

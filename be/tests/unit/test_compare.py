@@ -6,13 +6,13 @@ import pytest
 from app.core import config
 from app.worker import compare as comparison
 from app.worker.search import PROVIDERS, Pace, Page, SearchBlocked, SearchUnavailable
-from app.worker.writer import Draft, WriterBlocked, WriterRejected
+from app.worker.writer import Draft, WriterBlocked, WriterLimited, WriterRejected
 from tests.support.stand_ins import StandInSearch
 
 OPUS = "claude-opus-5-6"
 OTHER = "a-new-model"
 SEARCH_KEY = "search-key-1f9c2e7b"
-AI_KEY = "sk-ant-test-6b1d0a9e"
+AI_KEY = "cc-test-6b1d0a9e"
 
 
 class Clock:
@@ -46,8 +46,10 @@ class Writer:
         clock: Clock,
         seconds: dict[str, float] | None = None,
         failures: dict[str, Exception] | None = None,
+        answered_by: str | None = None,
     ) -> None:
         self.model = model
+        self.answered_by = answered_by or model
         self.clock = clock
         self.seconds = seconds or {}
         self.failures = failures or {}
@@ -58,7 +60,7 @@ class Writer:
         self.clock.now += self.seconds.get(keyword, 1)
         if keyword in self.failures:
             raise self.failures[keyword]
-        return Draft(f"{self.model} defines {keyword}.", [2], self.model, 120, 30)
+        return Draft(f"{self.model} defines {keyword}.", [2], self.answered_by, 120, 30)
 
 
 def run(
@@ -127,6 +129,32 @@ def test_one_search_per_keyword_and_the_table(
     ]
 
 
+def test_the_price_is_the_requested_models_whatever_name_answered(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    clock = Clock()
+    # A name with a much lower price.
+    writers = {OPUS: Writer(OPUS, clock, answered_by="claude-haiku-5-5")}
+
+    assert run(Search(clock), writers, ["one"]) == 0
+
+    output = capsys.readouterr().out
+    assert f"-- {OPUS}\nAnswered by: claude-haiku-5-5\n" in output
+    assert "Cost: 0.0011 USD\n" in output
+    assert totals(output, OPUS)[2] == "Total cost of finished definitions: 0.0011 USD"
+
+
+def test_a_model_of_another_maker_has_a_price(capsys: pytest.CaptureFixture[str]) -> None:
+    clock = Clock()
+    model = "moonshotai/Kimi-K3"
+
+    assert run(Search(clock), {model: Writer(model, clock)}, ["one"]) == 0
+
+    output = capsys.readouterr().out
+    assert "Cost: 0.0008 USD\n" in output
+    assert "Answered by" not in output
+
+
 def test_searches_keep_the_pace() -> None:
     clock = Clock()
     search = Search(clock)
@@ -160,19 +188,24 @@ def test_a_failure_counts_against_the_share(capsys: pytest.CaptureFixture[str]) 
     assert totals(output, OPUS)[-1] == "Within 60 s: 1 of 4 (25%)"
 
 
+@pytest.mark.parametrize(
+    ("error", "tries"),
+    [(WriterBlocked(404), 1), (WriterLimited(429), 3)],
+    ids=["blocked", "a limit that stays"],
+)
 def test_a_blocked_model_is_dropped_and_the_others_go_on(
-    capsys: pytest.CaptureFixture[str],
+    capsys: pytest.CaptureFixture[str], error: Exception, tries: int
 ) -> None:
     clock = Clock()
     search = Search(clock)
     writers = {
-        OPUS: Writer(OPUS, clock, failures={"one": WriterBlocked(404)}),
+        OPUS: Writer(OPUS, clock, failures={"one": error}),
         OTHER: Writer(OTHER, clock),
     }
 
     assert run(search, writers, ["one", "two"]) == 0
 
-    assert [keyword for keyword, _ in writers[OPUS].calls] == ["one"]
+    assert [keyword for keyword, _ in writers[OPUS].calls] == ["one"] * tries
     assert [keyword for keyword, _ in writers[OTHER].calls] == ["one", "two"]
     output = capsys.readouterr().out
     assert totals(output, OPUS)[0] == "Median time: none finished"
@@ -212,7 +245,7 @@ def environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         "SEARCH_PROVIDER": "geekflare",
         "SEARCH_API_KEY": SEARCH_KEY,
         "SEARCH_REQUESTS_PER_SECOND": "10000",
-        "ANTHROPIC_API_KEY": AI_KEY,
+        "COMMANDCODE_API_KEY": AI_KEY,
     }.items():
         monkeypatch.setenv(name, value)
 
@@ -237,7 +270,7 @@ def test_the_command(
         return Writer(model, clock)
 
     monkeypatch.setitem(PROVIDERS, "geekflare", make_search)
-    monkeypatch.setattr(comparison, "ClaudeWriter", make_writer)
+    monkeypatch.setattr(comparison, "CommandCodeWriter", make_writer)
     file = tmp_path / "keywords.txt"
     file.write_text("  one \n\ntwo\n", encoding="utf-8")
 
@@ -283,12 +316,12 @@ def test_the_command_needs_the_keys(
     capsys: pytest.CaptureFixture[str],
     environment: None,
 ) -> None:
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("COMMANDCODE_API_KEY", "")
 
     assert comparison.main(["--file", str(tmp_path / "none"), "--models", OPUS]) == 1
 
     error = capsys.readouterr().err
-    assert "ANTHROPIC_API_KEY" in error
+    assert "COMMANDCODE_API_KEY" in error
     assert SEARCH_KEY not in error
 
 
