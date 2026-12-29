@@ -10,18 +10,19 @@ Architecture and decisions: `docs/specs/2026-12-26-architecture.md`. Read it bef
 - Never push, merge or open a PR unless asked.
 
 ## Commands
-The app has two parts that run as separate processes: `fe/` (Next.js, port 3000) and `be/` (Python, port 8000). Run the `make` commands from the root.
+The app has two parts, `fe/` and `be/`, which run as three processes: the frontend (Next.js, port 3000), the API (Python, port 8000) and the worker (Python), which researches keywords. Run the `make` commands from the root.
 
 You need Node 24 (`nvm install`), `uv` and a running Docker.
 - Set up once: `make setup`. It also creates a missing `fe/.env` and `be/.env` from their examples.
 - Start the database and apply migrations: `make db`. If it fails because a table already exists, the database still has the tables of the old TypeScript backend: drop and recreate `ai_study`.
 - Create sample accounts, printing their passwords: `make seed`
-- Run both parts: `make dev`, then open http://localhost:3000. To run one alone: `npm run dev` in `fe/`, or `uv run python -m app --reload` in `be/`.
+- Run everything: `make dev`, then open http://localhost:3000. To run one alone: `npm run dev` in `fe/`, or `uv run python -m app --reload` (API) or `uv run python -m app.worker` (worker) in `be/`. The worker does not reload: restart it after changing its code. It does nothing until `ENRICHMENT_ENABLED` is true in `be/.env`.
 - After changing the API: `make api-types`, and commit both generated files
 - Final check: `make check` (types, lint, API contract, all tests, build)
 
 In `be/`:
 - Manage accounts: `uv run python -m app.cli user-create --email <email> --name <name>`, `uv run python -m app.cli user-reset-password --email <email>`
+- Compare Claude models: `uv run python -m app.worker.compare --file <keywords> --models <a,b>`. It costs money and search credits, so only the project owner runs it.
 - Test one file: `uv run pytest <path>`
 - Create a migration: `uv run alembic revision --autogenerate -m "<message>"`, then review it
 
@@ -32,6 +33,7 @@ In `fe/`:
 ## Architecture
 - `be/app/api/`: HTTP routes. Get data only through `be/app/services/`.
 - `be/app/services/`: business rules and all queries on users' data.
+- `be/app/worker/`: takes queued keywords, searches the web through an adapter, writes definitions with Claude, and saves them through `be/app/services/`. A new search service needs one adapter file and one line in `PROVIDERS` in `search.py`.
 - `be/app/db/`, `be/app/core/`: tables and database sessions; configuration, passwords and tokens.
 - `be/app/cli/`: account commands, sample data and the OpenAPI export.
 - `be/migrations/`: Alembic migrations. Never edit one that has been committed; create a new one.
@@ -42,7 +44,7 @@ In `fe/`:
 ## Mandatory rules
 - Never commit secrets or real customer data.
 - Only `be/` connects to the database. Inside it, `be/app/api/` never does.
-- Every service function that reads or writes a user's data takes `db`, then `user_id`. The API takes `user_id` from the session, never from the request.
+- Every service function that reads or writes a user's data takes `db`, then `user_id`. The API takes `user_id` from the session, never from the request. One exception: `be/app/services/enrichment_queue.py` claims runs across accounts, and only `be/app/worker/` may import it.
 - Every service function ends its transaction before it returns, reads included. Otherwise parallel requests can stall the backend.
 - Every endpoint that needs sign-in declares `CurrentUser`. Every page that needs sign-in calls `requireUser` itself, before reading data. Do not rely on a layout or `proxy.ts`.
 - Every domain table has a required `user_id`, and foreign keys between domain tables include it.

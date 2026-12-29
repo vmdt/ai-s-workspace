@@ -10,14 +10,14 @@
       "label": "",
       "source": "focus",
       "startedAt": "2026-12-27T05:57:20.879Z",
-      "endedAt": "2026-12-29T04:37:36.770Z",
+      "endedAt": "2026-12-29T05:43:40.772Z",
       "models": {
         "claude-opus-5-6": {
-          "requests": 82,
-          "input": 186,
-          "cacheWrite": 644494,
-          "cacheRead": 19121311,
-          "output": 109054
+          "requests": 116,
+          "input": 264,
+          "cacheWrite": 800257,
+          "cacheRead": 29054527,
+          "output": 148848
         }
       }
     },
@@ -474,6 +474,310 @@
           "cacheWrite": 113180,
           "cacheRead": 4168678,
           "output": 46141
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a7b4333afcf15c601",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Task 4: collect frontend context",
+      "startedAt": "2026-12-29T04:37:40.973Z",
+      "endedAt": "2026-12-29T04:40:11.508Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 10,
+          "input": 20,
+          "cacheWrite": 96562,
+          "cacheRead": 533409,
+          "output": 38797
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a9878231baddc563e",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 4: build the screens",
+      "startedAt": "2026-12-29T04:41:47.036Z",
+      "endedAt": "2026-12-29T04:48:56.251Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 22,
+          "input": 48,
+          "cacheWrite": 158266,
+          "cacheRead": 2426023,
+          "output": 40858
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a0551a3e4e5201575",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 4: review the screens",
+      "startedAt": "2026-12-29T04:49:35.822Z",
+      "endedAt": "2026-12-29T04:57:48.623Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 13,
+          "input": 32,
+          "cacheWrite": 137111,
+          "cacheRead": 1176506,
+          "output": 32536
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "af386839ea9e37749",
+      "step": "task-4",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 4: test the screens",
+      "startedAt": "2026-12-29T04:49:35.842Z",
+      "endedAt": "2026-12-29T05:00:44.528Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 12,
+          "input": 24,
+          "cacheWrite": 141848,
+          "cacheRead": 1445423,
+          "output": 43636
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "af2bf20c2df3de76f",
+      "step": "task-4",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate backend and react-dom facts",
+      "startedAt": "2026-12-29T04:51:15.388Z",
+      "endedAt": "2026-12-29T04:53:16.749Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 15,
+          "input": 30,
+          "cacheWrite": 88257,
+          "cacheRead": 858556,
+          "output": 26540
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "acdf47dfc7e11ad3d",
+      "step": "task-4",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Check router.refresh failure behaviour",
+      "startedAt": "2026-12-29T04:54:16.598Z",
+      "endedAt": "2026-12-29T04:56:27.428Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 22,
+          "input": 44,
+          "cacheWrite": 90049,
+          "cacheRead": 1616644,
+          "output": 26714
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "adca110180991443e",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Final review of the branch",
+      "startedAt": "2026-12-29T05:01:15.470Z",
+      "endedAt": "2026-12-29T05:07:43.128Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 9,
+          "input": 20,
+          "cacheWrite": 158756,
+          "cacheRead": 761842,
+          "output": 17570
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a7fd6c3468dba4351",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "List tests and import rules",
+      "startedAt": "2026-12-29T05:02:16.822Z",
+      "endedAt": "2026-12-29T05:05:35.881Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 15,
+          "input": 30,
+          "cacheWrite": 90785,
+          "cacheRead": 912184,
+          "output": 39276
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a3692a61936b244ce",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Task 5: enforce the queue import rule",
+      "startedAt": "2026-12-29T05:08:00.146Z",
+      "endedAt": "2026-12-29T05:10:21.564Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 6,
+          "input": 12,
+          "cacheWrite": 53792,
+          "cacheRead": 214927,
+          "output": 7337
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a4bc7a9cef2d68791",
+      "step": "task-5",
+      "source": "parent",
+      "agentType": "haiku-xhigh",
+      "label": "Locate seed tests and import tests",
+      "startedAt": "2026-12-29T05:08:03.700Z",
+      "endedAt": "2026-12-29T05:09:15.325Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 10,
+          "input": 20,
+          "cacheWrite": 56437,
+          "cacheRead": 472986,
+          "output": 13750
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a769ad320be2ae6ca",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Run make check",
+      "startedAt": "2026-12-29T05:10:35.932Z",
+      "endedAt": "2026-12-29T05:15:41.411Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 12,
+          "input": 26,
+          "cacheWrite": 55110,
+          "cacheRead": 474949,
+          "output": 17009
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a9ded0e0814f49517",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "opus-medium",
+      "label": "Debug slow browser test setup",
+      "startedAt": "2026-12-29T05:16:11.832Z",
+      "endedAt": "2026-12-29T05:32:34.216Z",
+      "models": {
+        "claude-opus-5-6": {
+          "requests": 15,
+          "input": 36,
+          "cacheWrite": 108625,
+          "cacheRead": 1114524,
+          "output": 16231
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a044ac0776b100f91",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Locate session renew code",
+      "startedAt": "2026-12-29T05:23:24.019Z",
+      "endedAt": "2026-12-29T05:24:07.561Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 14,
+          "cacheWrite": 56064,
+          "cacheRead": 275419,
+          "output": 8121
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a43b9d08a0a47c1af",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "sonnet-high",
+      "label": "Fix the session renewal race in tests",
+      "startedAt": "2026-12-29T05:32:55.202Z",
+      "endedAt": "2026-12-29T05:38:47.398Z",
+      "models": {
+        "claude-sonnet-5-6": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite": 69611,
+          "cacheRead": 424839,
+          "output": 15653
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "ad17589d4fe252896",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Find cookie-clearing browser tests",
+      "startedAt": "2026-12-29T05:32:59.454Z",
+      "endedAt": "2026-12-29T05:34:57.539Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 10,
+          "input": 20,
+          "cacheWrite": 72289,
+          "cacheRead": 498440,
+          "output": 25109
+        }
+      }
+    },
+    {
+      "session": "114fe8e5-a4e9-4bc6-acfd-0e046168d35e",
+      "agent": "a8795327db0c2114a",
+      "step": "task-5",
+      "source": "marker",
+      "agentType": "haiku-xhigh",
+      "label": "Run make check again",
+      "startedAt": "2026-12-29T05:39:01.071Z",
+      "endedAt": "2026-12-29T05:43:23.514Z",
+      "models": {
+        "claude-haiku-5-5": {
+          "requests": 7,
+          "input": 16,
+          "cacheWrite": 51517,
+          "cacheRead": 229588,
+          "output": 7948
         }
       }
     }

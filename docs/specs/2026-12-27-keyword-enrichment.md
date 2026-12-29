@@ -2,7 +2,7 @@
 
 **Tracking ID:** keyword-enrichment
 
-Date: 2026-12-27. Status: approved by the project owner on 2026-12-27.
+Date: 2026-12-27. Status: approved by the project owner on 2026-12-27, built on 2026-12-29. The model comparison (NFR-02) is still open.
 Story: [US-ENR-01 in Notion](https://app.notion.com/p/44147eb4cb2181fcbca2da762a966120). Requirements: FR-ENR-01, NFR-02, NFR-05, BR-02, BR-03, BR-05. Confirmed assumption: AS-02.
 Shared architecture: [2026-12-26-architecture.md](2026-12-26-architecture.md), section 8.
 
@@ -297,6 +297,11 @@ Tests never call a real service. The worker runs with stand-ins for search and w
 - Three pages are read per keyword. Fewer would save credits but give a thinner definition.
 - The limits: 20 runs a day, a 15-minute pause, 5 minutes per claim, 20 seconds for a search.
 - Enrichment is off until it is turned on by a setting.
+
+**For later stories**
+
+- US-CAP-05: deleting a keyword or an account for good at the moment its result is saved can deadlock, because the two lock the rows in opposite order. Postgres then ends one of them. Lock the run first, or try the delete again. Nothing in the app deletes them today.
+- US-ENR-03: keywords saved while enrichment was off have no run. "Thử lại" could offer one.
 
 ## 13. Changes to the architecture document
 

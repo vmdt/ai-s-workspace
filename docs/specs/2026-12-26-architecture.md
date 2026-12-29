@@ -1,6 +1,6 @@
 # AI Study Workspace architecture
 
-Date: 2026-12-26. Status: first version approved 2026-12-26. Revised 2026-12-26 for the [frontend and backend split](2026-12-26-fe-be-split.md), approved the same day.
+Date: 2026-12-26. Status: first version approved 2026-12-26. Revised 2026-12-26 for the [frontend and backend split](2026-12-26-fe-be-split.md), approved the same day. Revised 2026-12-29 with the decisions of [US-ENR-01](2026-12-27-keyword-enrichment.md).
 Scope: the shared architecture for the 21 MVP stories. Each story gets its own spec, starting with [sign-in (US-CAP-01)](2026-12-26-sign-in.md).
 Source requirements: [Notion backlog](https://app.notion.com/p/44147eb4cb2181bab4beedd4e4b5c6f4), [requirements document (Vietnamese)](https://claude.ai/artifact/B9HU4Etj8cx1U4qG8Ffreb), [mock UI](https://claude.ai/artifact/VjoxuNQ9k1BFpYeAe1tpCz).
 
@@ -84,7 +84,9 @@ The frontend never opens a database connection. Neither the frontend nor the API
 | Backend | Python 3.14, FastAPI, Pydantic | Generates the API contract from the code |
 | Database | Postgres 18, SQLAlchemy 2, Alembic | Mature, with typed queries and reviewed migrations |
 | Sign-in | Our own code, Argon2id through `argon2-cffi` | See ADR-010 |
-| Job queue | Postgres | No Redis. US-ENR-01 chooses the library, or uses `enrichment_run` rows directly |
+| Job queue | Postgres, `enrichment_run` rows claimed with `for update skip locked` | No Redis and no queue library. The row that shows progress is also the job |
+| Web search | Geekflare, behind an adapter | The project owner has free credit. Another service needs one adapter file and two settings |
+| LLM | Claude, through `anthropic`. The model is a setting | The project owner picks it after comparing models on the same keywords |
 | API types | `openapi-typescript`, `openapi-fetch` | The frontend fails its type check when the contract changes |
 | Mind map | React Flow (`@xyflow/react`) | MIT license. We build branch collapsing ourselves, because the ready-made example is in the paid Pro package |
 | Tests | Pytest, Vitest, Playwright | Backend against real Postgres, frontend units, and end-to-end |
@@ -108,7 +110,7 @@ The full layout is in the [split spec](2026-12-26-fe-be-split.md).
 
 1. Every domain table has a required `user_id` column.
 2. Only the backend connects to the database, and its HTTP routes contain no queries. Ruff blocks database imports in `be/app/api/`.
-3. Every function that reads or writes a user's data takes `user_id` right after the database session. In the API it always comes from the session, never from data the browser sends.
+3. Every function that reads or writes a user's data takes `user_id` right after the database session. In the API it always comes from the session, never from data the browser sends. One exception: `enrichment_queue.py` claims the next run across accounts, because the queue is shared. It reads only `enrichment_run`, returns the run's `user_id`, and only the worker may import it.
 4. Every API endpoint that needs sign-in checks the session itself. The frontend redirects signed-out visitors for convenience only. `proxy.ts` forwards requests and makes no access decisions.
 5. Foreign keys between domain tables include `user_id`, so the database refuses to connect data from two accounts.
 6. Someone else's data and data that does not exist give the same "not found" result.
@@ -169,7 +171,7 @@ erDiagram
 | `category`, `tag` | The normalized name is unique per user. Deleting a category moves its keywords to Uncategorized | FR-ORG-02, BR-04 |
 | `keyword`, `keyword_tag` | Category and tag assignments record their origin, `ai` or `user`. AI may replace only values with origin `ai` | BR-02, FR-ORG-01 |
 | `folder` | `parent_id`. Moves that create a cycle are refused. Deleting a folder moves its keywords to the parent, or to No folder at the top level | FR-ORG-03, BR-04, AS-08 |
-| `enrichment_run` | At most one unfinished run per keyword | FR-ENR-01, FR-ENR-03 |
+| `enrichment_run` | At most one unfinished run per keyword. A failed run has an `error_code`, which the frontend turns into text | FR-ENR-01, FR-ENR-03 |
 | `summary` | Each successful run creates a new version. The old one is replaced only after the new one is saved | FR-ENR-02, FR-ENR-03 |
 | `source` | Page name and URL come from real search results | BR-03 |
 | `note` | Fully separate from `summary`. AI never writes to this table | BR-02 |
@@ -190,7 +192,7 @@ Deleting a keyword only sets `deleted_at`, so Undo restores its notes and links 
 
 ## 8. AI enrichment flow
 
-This section sets the frame for wave 3 onward. US-ENR-01 gets its own spec.
+This section sets the frame for wave 3 onward. [US-ENR-01](2026-12-27-keyword-enrichment.md) builds the first part, without the personal quota (US-ENR-05) and without several meanings (US-ENR-02).
 
 ```mermaid
 sequenceDiagram
@@ -200,9 +202,9 @@ sequenceDiagram
   participant K as Worker
   participant X as Search and LLM
   U->>W: Add a keyword
-  W->>D: Save keyword, run and job in one transaction
+  W->>D: Save keyword and its queued run in one transaction
   W-->>U: Keyword saved
-  K->>D: Take the job, check the quota
+  K->>D: Take the run, check the quota
   alt No runs left
     K->>D: Set to waiting for quota
   else Runs left
@@ -223,12 +225,12 @@ sequenceDiagram
 - **No duplicate work:** a worker that receives the same run again continues it and never creates a second summary.
 - **Quota:** charged once per run, with a single conditional update. Automatic retries cost nothing extra. At reset time, waiting runs are queued again in their original order.
 - **Parallelism:** the worker runs 5 jobs at a time. One failure does not affect the others.
-- **Timeouts:** 10 seconds for search, 40 seconds for the LLM.
-- **Real sources:** search results are numbered. The LLM returns only numbers, and the system fills in the page name and URL. Unknown numbers are dropped. With no source left, the summary is labeled as having no verified source.
+- **Timeouts:** 20 seconds for search, which also reads the pages, and 40 seconds for the LLM.
+- **Real sources:** search results are numbered. The LLM returns only numbers, and the system fills in the page name and URL. Unknown numbers are dropped. With no source left, the run fails with `NO_SOURCES`, so nothing without a source is shown.
 - **Web content is untrusted data:** the LLM gets no tools. Its output must match a fixed schema before it is saved, is shown as plain text, and may only carry `http` or `https` links.
 - **Several meanings:** the result is a list of meanings. The learner picks one, and only then does the system write the summary.
 
-The LLM and search providers are chosen in the US-ENR-01 spec, based on measured Vietnamese quality, speed and price.
+`python -m app.worker.compare` measures Vietnamese quality, speed and price of several models on the same keywords.
 
 ## 9. Mind map
 

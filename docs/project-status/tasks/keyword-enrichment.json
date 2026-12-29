@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": 30,
+  "revision": 32,
   "id": "keyword-enrichment",
   "title": "Enrich keywords automatically and show progress (US-ENR-01)",
   "kind": "feature",
-  "status": "implementing",
-  "summary": "Tasks 1 to 3 are done (API, worker, accepted prototype). In progress: the screens and browser tests (Task 4).",
+  "status": "done",
+  "summary": "Built and checked on feat/keyword-enrichment, not pushed. Enrichment stays off until the project owner adds both keys and compares the models.",
   "owner": "",
   "artifacts": [
     {
@@ -17,11 +17,24 @@
       "path": "docs/plans/2026-12-27-keyword-enrichment.md"
     }
   ],
-  "verification": [],
+  "verification": [
+    {
+      "command": "make check",
+      "result": "failed",
+      "summary": "First run: 7 of 76 browser tests failed (slow test account setup, a race in a test, low memory)",
+      "at": "2026-12-29T05:43:41.148275Z"
+    },
+    {
+      "command": "make check",
+      "result": "passed",
+      "summary": "Exit 0 on the code of 40d9739: 728 backend, 257 unit and 76 browser tests, 0 failed",
+      "at": "2026-12-29T05:43:41.148275Z"
+    }
+  ],
   "blockedReason": "",
-  "completionNote": "",
+  "completionNote": "All three acceptance criteria are covered by browser tests. The final review found no Critical or Important issues. NFR-02 is unproven until the model comparison runs with real keys. Existing development databases need make db once.",
   "createdAt": "2026-12-27T06:38:08.834829Z",
-  "updatedAt": "2026-12-29T04:37:36.991459Z",
+  "updatedAt": "2026-12-29T05:43:41.148275Z",
   "history": [
     {
       "at": "2026-12-27T06:38:08.834829Z",
@@ -106,6 +119,42 @@
       "blockedReason": "",
       "verification": [],
       "artifacts": []
+    },
+    {
+      "at": "2026-12-29T05:01:10.803892Z",
+      "source": "fable-opus-orchestrator",
+      "note": "Task 4 committed after review; 257 frontend unit tests and 76 browser tests passed",
+      "from": "implementing",
+      "to": "implemented",
+      "blockedReason": "",
+      "verification": [],
+      "artifacts": []
+    },
+    {
+      "at": "2026-12-29T05:43:41.148275Z",
+      "source": "verification-before-completion",
+      "note": "Final review and make check passed",
+      "from": "implemented",
+      "to": "done",
+      "blockedReason": "",
+      "verification": [
+        {
+          "command": "make check",
+          "result": "failed",
+          "summary": "First run: 7 of 76 browser tests failed (slow test account setup, a race in a test, low memory)",
+          "at": "2026-12-29T05:43:41.148275Z"
+        },
+        {
+          "command": "make check",
+          "result": "passed",
+          "summary": "Exit 0 on the code of 40d9739: 728 backend, 257 unit and 76 browser tests, 0 failed",
+          "at": "2026-12-29T05:43:41.148275Z"
+        }
+      ],
+      "artifacts": []
     }
+  ],
+  "requiredChecks": [
+    "make check"
   ]
 }

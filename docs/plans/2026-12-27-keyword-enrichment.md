@@ -12,7 +12,7 @@
 
 **Spec:** [docs/specs/2026-12-27-keyword-enrichment.md](../specs/2026-12-27-keyword-enrichment.md), approved 2026-12-27. It holds the exact UI copy (section 4), the rules (5), the adapter (6), the writer (7), the API and settings (8) and the data (9). Briefs quote them verbatim.
 
-**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29.
+**Status:** plan approved by the project owner on 2026-12-27; UI prototype accepted on 2026-12-29. All tasks done on 2026-12-29. Open for the project owner: the model comparison (NFR-02).
 
 ## Global Constraints
 
@@ -271,8 +271,8 @@ Cases the spec implies but does not list. Each has a test in the task named.
 
 ### Task 5: Final review and check
 
-- [ ] **Step 1:** The root updates `AGENTS.md` (the worker, its command, the exception for `enrichment_queue.py`) and the architecture document (spec section 13).
-- [ ] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
-- [ ] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
-- [ ] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the keyword enrichment results`.
-- [ ] **Step 5:** Report to the project owner and ask how to integrate the branch. Tell them what only they can do: run `make db`, add the new settings and both keys to `be/.env`, run the comparison, and choose the model. Until its result is in the spec, NFR-02 is unproven and enrichment stays off for the group.
+- [x] **Step 1:** The root updates `AGENTS.md` (the worker, its command, the exception for `enrichment_queue.py`) and the architecture document (spec section 13).
+- [x] **Step 2:** `opus-medium` reviews the whole branch against the spec, this plan and `REVIEW.md`. Fix every Critical and Important finding, in two rounds at most.
+- [x] **Step 3:** `haiku-xhigh` runs `make check` once on the final code. Expected: exit status 0.
+- [x] **Step 4:** Tick the finished steps, set the status lines of the spec and this plan, record `done` in the tracker with the result of `make check`, and commit: `docs: record the keyword enrichment results`.
+- [x] **Step 5:** Report to the project owner and ask how to integrate the branch. Tell them what only they can do: run `make db`, add the new settings and both keys to `be/.env`, run the comparison, and choose the model. Until its result is in the spec, NFR-02 is unproven and enrichment stays off for the group.
