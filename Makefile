@@ -18,12 +18,13 @@ db:
 	docker compose up -d --wait
 	$(BE) uv run alembic upgrade head
 
-# Runs both parts. When one stops, so does the other.
+# Runs the backend, the worker and the frontend. When one stops, so do the others.
 dev:
 	@trap 'kill $$(jobs -p) 2>/dev/null; wait' EXIT; trap 'exit 130' INT TERM; \
 	($(BE) exec uv run python -m app --reload) & \
+	($(BE) exec uv run python -m app.worker) & \
 	($(FE) exec npm run dev) & \
-	while [ $$(jobs -pr | wc -l) -eq 2 ]; do sleep 1; done; exit 1
+	while [ $$(jobs -pr | wc -l) -eq 3 ]; do sleep 1; done; exit 1
 
 # Recreates the sample accounts and prints their passwords.
 seed:
